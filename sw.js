@@ -367,7 +367,8 @@
 // v339 (24-nov-2026): admin.html cambió (CORE_ASSETS) -- las tablas del cruce de roster de un clan llevan embudo de orden y filtro, y el cuadro del filtro es opaco (§PF582).
 // v340 (24-nov-2026): assets/styles.css cambió (CORE_ASSETS) -- el encabezado fijo del Log de Guerra (Histórico) tiene fondo opaco y ya no deja ver los valores al desplazar (§PF583).
 // v341 (28-nov-2026): directorio.html cambió y se agregó assets/js/features/promedio-general-guerra.js (CORE_ASSETS) -- los cuadritos de promedio de «Ingresos recientes» pasan a ser el promedio general de todos los registros, con la lógica de perfil.html (§PF590).
-const CACHE_NAME = 'terna-static-v341';
+// v342 (28-nov-2026): directorio.html cambió (CORE_ASSETS) -- en las tarjetas de «Ingresos recientes», el bloque «Promedio general por día» va arriba y «Semana actual» (con su desglose) debajo (pedido de la usuaria, §PF590).
+const CACHE_NAME = 'terna-static-v342';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

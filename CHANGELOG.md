@@ -18,6 +18,8 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 - **`directorio.html` (`nuevoCardHtml()`, `ingresoStatHtml()`, carga del módulo, CSS de `nc-stat-prom`), `test/directorio-promedio-semana-dom.test.js`, `sw.js` v341:** corrige §PF566 y §PF574: los tres cuadritos de promedio de «Ingresos recientes» ya no son el promedio de la semana en curso sino el promedio general por día de todos los registros de Guerra del jugador (`historialGuerra` del backend), en su propio bloque «Promedio general por día» con el título de días contados y fecha de inicio. `§PF590`.
 
+- **`directorio.html` (`nuevoCardHtml()`), `test/directorio-promedio-semana-dom.test.js`, `sw.js` v342:** en cada tarjeta de «Ingresos recientes», el bloque «Promedio general por día» sube y «Semana actual» (con su desglose J, V, S, D) queda debajo; solo cambia el orden, no los valores ni el estilo (pedido de la usuaria). `§PF590`.
+
 ## 24-nov-2026
 
 - **`assets/styles.css` (`.tabla-scroll-wrap .tbl-log-guerra.hist-tabla thead th` y su variante `th.log-sep`), `test/guerra-log-aspecto-historial.test.js`, `sw.js` v340:** en «Log de Guerra (Histórico)» de `guerra.html`, el encabezado fijo ya no deja ver los valores al desplazar: el fondo morado translúcido de `.hist-tabla thead th` pisaba el fondo opaco del encabezado inmovilizado; ahora el tinte va sobre una base opaca. `§PF583`.

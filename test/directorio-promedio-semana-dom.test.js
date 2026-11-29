@@ -74,7 +74,8 @@ const ingreso = (historialGuerra, extra) => Object.assign({
   historialGuerra
 }, extra || {});
 // Valor y título de un cuadrito del bloque «Promedio general por día».
-const bloque = h => { const i = h.indexOf('Promedio general por día'); return i < 0 ? '' : h.slice(i); };
+// Desde su título hasta el siguiente subtítulo («Semana actual»), porque el bloque va ANTES de la semana (29-nov-2026).
+const bloque = h => { const i = h.indexOf('Promedio general por día'); if (i < 0) return ''; const f = h.indexOf('nc-subtitulo', i); return f < 0 ? h.slice(i) : h.slice(i, f); };
 const cuadrito = (h, etiqueta) => {
   const m = bloque(h).match(new RegExp(`<div class="nc-stat"(?: title="([^"]*)")?><b>([^<]*)</b><span>${etiqueta}</span></div>`));
   return m ? { titulo: m[1] || '', valor: m[2] } : null;
@@ -89,10 +90,10 @@ test('los tres cuadritos son el promedio general de todos los registros, no el d
   assert.ok(!h.includes('Ataques promedio'), 'ya no hay cuadritos «… promedio» dentro de la semana actual');
 });
 
-test('el promedio va en su propio bloque «Promedio general por día», después de la semana y de su desglose', () => {
+test('el promedio va en su propio bloque «Promedio general por día», antes de la semana y de su desglose', () => {
   const h = crear(false)(ingreso(SEM1.concat(SEM2)));
   const iSemana = h.indexOf('Semana actual'), iDesglose = h.indexOf('nc-desglose'), iProm = h.indexOf('Promedio general por día');
-  assert.ok(iSemana >= 0 && iDesglose > iSemana && iProm > iDesglose, 'orden: semana, desglose, promedio general');
+  assert.ok(iProm >= 0 && iSemana > iProm && iDesglose > iSemana, 'orden: promedio general, semana, desglose');
   const semana = h.slice(iSemana, iDesglose);
   assert.equal((semana.match(/class="nc-stat /g) || []).length, 3, 'la cuadrícula de la semana tiene solo Ataques, Medallas y Barcos');
   assert.equal((bloque(h).match(/class="nc-stat"/g) || []).length, 3);
