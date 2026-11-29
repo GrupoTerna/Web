@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { loadBrowserScriptsWithDom, loadBrowserScript } = require('./load-browser-script');
 
-// NUEVO (28-nov-2026, §PF589): el módulo assets/js/features/promedio-general-guerra.js (cuadritos «Promedio general por día» de «Ingresos
+// NUEVO (28-nov-2026, §PF590): el módulo assets/js/features/promedio-general-guerra.js (cuadritos «Promedio general por día» de «Ingresos
 // recientes» en directorio.html) es una COPIA de la lógica de promedio de perfil.html. Esta prueba corre las dos con los mismos
 // historiales (aleatorios y con semilla fija, para que sea repetible) y exige el mismo valor, los mismos días contados y la misma fecha de
 // inicio en Ataques, Medallas y Barcos. Si alguien cambia las reglas en una sola, esta prueba falla.

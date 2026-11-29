@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-// CORREGIDO (28-nov-2026, §PF589; antes §PF566): los tres cuadritos de promedio de las tarjetas de «Ingresos recientes» NO son el
+// CORREGIDO (28-nov-2026, §PF590; antes §PF566): los tres cuadritos de promedio de las tarjetas de «Ingresos recientes» NO son el
 // promedio de la semana en curso. Son el PROMEDIO GENERAL POR DÍA de todos los registros diarios de Guerra del jugador
 // (historialGuerra, que manda webIngresosRecientes), con la lógica de las gráficas grandes de perfil.html: solo las semanas posteriores
 // al corte por topes y sin los días sin dato. Solo las minigráficas de perfil.html usan el promedio de la semana.

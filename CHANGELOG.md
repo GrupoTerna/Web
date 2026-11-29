@@ -14,9 +14,9 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 ## 28-nov-2026
 
-- **`assets/js/features/promedio-general-guerra.js` (nuevo: `promedioGeneralGuerraCalcular()`), `test/promedio-general-guerra-paridad.test.js`:** módulo con la lógica de promedio general de las gráficas grandes de `perfil.html` (valor diario desde el acumulado, corte común por topes, días sin dato fuera); la prueba de paridad corre las dos con 400 historiales aleatorios y exige el mismo resultado. `§PF589`.
+- **`assets/js/features/promedio-general-guerra.js` (nuevo: `promedioGeneralGuerraCalcular()`), `test/promedio-general-guerra-paridad.test.js`:** módulo con la lógica de promedio general de las gráficas grandes de `perfil.html` (valor diario desde el acumulado, corte común por topes, días sin dato fuera); la prueba de paridad corre las dos con 400 historiales aleatorios y exige el mismo resultado. `§PF590`.
 
-- **`directorio.html` (`nuevoCardHtml()`, `ingresoStatHtml()`, carga del módulo, CSS de `nc-stat-prom`), `test/directorio-promedio-semana-dom.test.js`, `sw.js` v341:** corrige §PF566 y §PF574: los tres cuadritos de promedio de «Ingresos recientes» ya no son el promedio de la semana en curso sino el promedio general por día de todos los registros de Guerra del jugador (`historialGuerra` del backend), en su propio bloque «Promedio general por día» con el título de días contados y fecha de inicio. `§PF589`.
+- **`directorio.html` (`nuevoCardHtml()`, `ingresoStatHtml()`, carga del módulo, CSS de `nc-stat-prom`), `test/directorio-promedio-semana-dom.test.js`, `sw.js` v341:** corrige §PF566 y §PF574: los tres cuadritos de promedio de «Ingresos recientes» ya no son el promedio de la semana en curso sino el promedio general por día de todos los registros de Guerra del jugador (`historialGuerra` del backend), en su propio bloque «Promedio general por día» con el título de días contados y fecha de inicio. `§PF590`.
 
 ## 24-nov-2026
 

@@ -2835,8 +2835,8 @@ function renderComparativaSemanal(container, miembrosTodos){
  */
 function ingresoStatHtml(valor, label, opts){
   const txt = (valor === undefined || valor === null || valor === '') ? '—' : fmtNum(valor);
-  const cls = (opts && opts.semana) ? ' nc-stat-semana' : ''; // 28-nov-2026 (§PF589): se quitó opts.promedio (etiqueta en dos líneas de los cuadritos de promedio de la semana): el promedio general lleva etiquetas cortas
-  const tit = (opts && opts.titulo) ? ` title="${esc(opts.titulo)}"` : ''; // 28-nov-2026 (§PF589): texto al pasar el cursor (días contados y desde cuándo, en el promedio general)
+  const cls = (opts && opts.semana) ? ' nc-stat-semana' : ''; // 28-nov-2026 (§PF590): se quitó opts.promedio (etiqueta en dos líneas de los cuadritos de promedio de la semana): el promedio general lleva etiquetas cortas
+  const tit = (opts && opts.titulo) ? ` title="${esc(opts.titulo)}"` : ''; // 28-nov-2026 (§PF590): texto al pasar el cursor (días contados y desde cuándo, en el promedio general)
   return `<div class="nc-stat${cls}"${tit}><b>${esc(txt)}</b><span>${esc(label)}</span></div>`;
 }
 
@@ -2923,7 +2923,7 @@ function nuevoCardHtml(n){
   const wspOk = n.tieneWsp === true; // 22-oct-2026: solo llega con sesión de admin (el backend lo quita para el público); es un ícono informativo, sin enlace ni número
   const incluido = ingresoIncluido(n);
   const sem = n.guerraSemana || {};
-  // 28-nov-2026 (corrección de la usuaria a lo de §PF566 y §PF574, opción A): los tres cuadritos de promedio NO son los de la semana en curso. Son el PROMEDIO GENERAL POR DÍA de todos los registros diarios de Guerra del jugador (n.historialGuerra, que manda webIngresosRecientes), con la misma lógica de las gráficas grandes de perfil.html: solo las semanas posteriores al corte por topes, sin los días sin dato (promedioGeneralGuerraCalcular(), assets/js/features/promedio-general-guerra.js). Sin ningún día que cuente, o si el backend no manda el historial: null y el cuadrito dice «—». Solo las minigráficas de perfil.html usan el promedio de la semana. Va aquí dentro (sin helper de nivel superior) porque las pruebas extraen esta función por nombre. [→ Contexto_Base_Web.md §PF589]
+  // 28-nov-2026 (corrección de la usuaria a lo de §PF566 y §PF574, opción A): los tres cuadritos de promedio NO son los de la semana en curso. Son el PROMEDIO GENERAL POR DÍA de todos los registros diarios de Guerra del jugador (n.historialGuerra, que manda webIngresosRecientes), con la misma lógica de las gráficas grandes de perfil.html: solo las semanas posteriores al corte por topes, sin los días sin dato (promedioGeneralGuerraCalcular(), assets/js/features/promedio-general-guerra.js). Sin ningún día que cuente, o si el backend no manda el historial: null y el cuadrito dice «—». Solo las minigráficas de perfil.html usan el promedio de la semana. Va aquí dentro (sin helper de nivel superior) porque las pruebas extraen esta función por nombre. [→ Contexto_Base_Web.md §PF590]
   const promGeneral = (typeof promedioGeneralGuerraCalcular === 'function' && Array.isArray(n.historialGuerra) && n.historialGuerra.length) ? promedioGeneralGuerraCalcular(n.historialGuerra) : null;
   const promCuadrito = (campo, label) => {
     const r = promGeneral && promGeneral[campo];

@@ -1,5 +1,5 @@
 /* promedio-general-guerra.js — promedio general por día de Ataques, Medallas y Barcos de UN jugador, con la MISMA lógica de las
- * gráficas grandes de perfil.html (renderMetricaSemanal / renderMetricasSemanales). [→ Contexto_Base_Web.md §PF589]
+ * gráficas grandes de perfil.html (renderMetricaSemanal / renderMetricasSemanales). [→ Contexto_Base_Web.md §PF590]
  *
  * Lo usa directorio.html (cuadritos «Promedio general» de «Ingresos recientes»), que recibe de webIngresosRecientes el historial
  * diario de cada ingreso en `historialGuerra`: la lista { semana: 'dd/MM/yyyy', periodIndex, ataques, puntaje, barcos } con los
