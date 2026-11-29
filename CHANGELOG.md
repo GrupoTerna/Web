@@ -12,6 +12,12 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 **Los pendientes del frontend ya no se llevan aquí: están en `Pendientes.md` del repo `Backend`** (grupo C, «Solo falta probar en navegador o celular», y los de Apps Script que también tocan a `Web`). Al abrir uno nuevo se agrega allí con su `§PF`; al cerrarlo se borra de allí y se anota en su sección del contexto. La lista anterior de esta sección (93 entradas) sigue en git: `git show 3c35049:CHANGELOG.md`. `[→ Contexto_Base_Web.md §PF547]`
 
+## 28-nov-2026
+
+- **`assets/js/features/promedio-general-guerra.js` (nuevo: `promedioGeneralGuerraCalcular()`), `test/promedio-general-guerra-paridad.test.js`:** módulo con la lógica de promedio general de las gráficas grandes de `perfil.html` (valor diario desde el acumulado, corte común por topes, días sin dato fuera); la prueba de paridad corre las dos con 400 historiales aleatorios y exige el mismo resultado. `§PF589`.
+
+- **`directorio.html` (`nuevoCardHtml()`, `ingresoStatHtml()`, carga del módulo, CSS de `nc-stat-prom`), `test/directorio-promedio-semana-dom.test.js`, `sw.js` v341:** corrige §PF566 y §PF574: los tres cuadritos de promedio de «Ingresos recientes» ya no son el promedio de la semana en curso sino el promedio general por día de todos los registros de Guerra del jugador (`historialGuerra` del backend), en su propio bloque «Promedio general por día» con el título de días contados y fecha de inicio. `§PF589`.
+
 ## 24-nov-2026
 
 - **`assets/styles.css` (`.tabla-scroll-wrap .tbl-log-guerra.hist-tabla thead th` y su variante `th.log-sep`), `test/guerra-log-aspecto-historial.test.js`, `sw.js` v340:** en «Log de Guerra (Histórico)» de `guerra.html`, el encabezado fijo ya no deja ver los valores al desplazar: el fondo morado translúcido de `.hist-tabla thead th` pisaba el fondo opaco del encabezado inmovilizado; ahora el tinte va sobre una base opaca. `§PF583`.

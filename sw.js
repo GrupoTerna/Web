@@ -366,7 +366,8 @@
 // v327 (22-nov-2026): perfil.html cambió (CORE_ASSETS) -- en la serie azul (clanes externos) de las gráficas del perfil, los ataques en 0 de las temporadas 64 a 68 de RoyaleAPI ya no se dibujan (son «sin dato»), la fama hasta la temporada 72 se compara con 9000 y no con 3600, y no se marca «más barcos que ataques» cuando los ataques son «sin dato».
 // v339 (24-nov-2026): admin.html cambió (CORE_ASSETS) -- las tablas del cruce de roster de un clan llevan embudo de orden y filtro, y el cuadro del filtro es opaco (§PF582).
 // v340 (24-nov-2026): assets/styles.css cambió (CORE_ASSETS) -- el encabezado fijo del Log de Guerra (Histórico) tiene fondo opaco y ya no deja ver los valores al desplazar (§PF583).
-const CACHE_NAME = 'terna-static-v340';
+// v341 (28-nov-2026): directorio.html cambió y se agregó assets/js/features/promedio-general-guerra.js (CORE_ASSETS) -- los cuadritos de promedio de «Ingresos recientes» pasan a ser el promedio general de todos los registros, con la lógica de perfil.html (§PF589).
+const CACHE_NAME = 'terna-static-v341';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y
@@ -399,6 +400,7 @@ const CORE_ASSETS = [
   'assets/js/features/timeline-svg.js',
   'assets/js/features/vista-grafica.js',
   'assets/js/features/mini-historial.js',
+  'assets/js/features/promedio-general-guerra.js',
   'assets/js/features/roster-tabla.js',
   'assets/js/features/grid-guerra.js',
   'assets/js/features/join-modal.js',

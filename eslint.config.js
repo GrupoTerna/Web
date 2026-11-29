@@ -28,7 +28,7 @@ const GLOBALES_COMPARTIDOS = [
   'fmtFechaVigenciaCorta', 'fmtNum', 'guerraAValoresDiarios', 'gridHorizontalMediosSvg', 'hayBajoMinimo', 'htmlTooltipPuntoSerie', 'iconoBadgeClanHtml', 'initJoinModal',
   'joinModalTriggerEl', 'lineaMinimoSvg', 'lineasTemporalesSvg', 'marcarNavActiva', 'minimoMetricaGuerra', 'normalizarTag', 'obtenerTooltipGrafica', 'posicionarTooltipGrafica', 'ordenClanIndex',
   'ordenarClanes', 'pintarFiltroLetra', 'pisoEjeConNegativos', 'primerLunesDelMesJS', 'primeraLetraFiltro', 'sincronizarScrollHorizontal', 'traducirNombreCarta',
-  'urlValida',
+  'urlValida', 'promedioGeneralGuerraCalcular',
   // 6-nov-2026: estado de página que grid-guerra.js lee y que declara cada página que lo carga (guerra.html y clan.html).
   'DIAS', 'letraSeleccionadaPend', 'letraSeleccionadaActivos', 'letraSeleccionadaTemporada', 'busquedaPend', 'busquedaActivos', 'busquedaTemporada', 'soloCeroActivos', 'soloCeroTemporada', 'filtroAtaquesActivos', 'filtroAtaquesTemporada',
   'botonHistJugador', 'coincideBusqueda', 'normalizarBusqueda', 'pintarBuscadorTabla', 'textoCuentaBuscador',

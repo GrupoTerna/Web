@@ -5,14 +5,16 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-// NUEVO (23-nov-2026, pedido de la usuaria): «en los cuadritos de las tarjetas de ingresos recientes de directorio, agrega un
-// cuadrito para ataques promedio, medallas promedio y barcos promedio». Cada tarjeta de «Ingresos recientes» trae, debajo de
-// Ataques / Medallas / Barcos de la semana, tres cuadritos con el PROMEDIO POR DÍA de esa semana: media de los días jugados que
-// traen dato en guerraSemanaDias (un día no jugado, null, no cuenta; un 0 real sí), a 2 decimales; sin ningún dato, «—».
-// Se extraen nuevoCardHtml() e ingresoStatHtml() del <script> inline REAL, con el resto de ayudantes simulados.
-// LÍMITE: texto de la tarjeta; no mide el dibujo (ancho de la etiqueta en una o dos líneas) ni prueba el backend.
+// CORREGIDO (28-nov-2026, §PF589; antes §PF566): los tres cuadritos de promedio de las tarjetas de «Ingresos recientes» NO son el
+// promedio de la semana en curso. Son el PROMEDIO GENERAL POR DÍA de todos los registros diarios de Guerra del jugador
+// (historialGuerra, que manda webIngresosRecientes), con la lógica de las gráficas grandes de perfil.html: solo las semanas posteriores
+// al corte por topes y sin los días sin dato. Solo las minigráficas de perfil.html usan el promedio de la semana.
+// Se extraen nuevoCardHtml() e ingresoStatHtml() del <script> inline REAL, con el módulo real assets/js/features/promedio-general-guerra.js
+// y el resto de ayudantes simulados. La paridad con perfil.html está en promedio-general-guerra-paridad.test.js.
+// LÍMITE: texto de la tarjeta; no mide el dibujo ni prueba el backend.
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'directorio.html'), 'utf8');
+const modulo = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'features', 'promedio-general-guerra.js'), 'utf8');
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 const grande = scripts.find(t => t.includes('function nuevoCardHtml'));
 assert.ok(grande, 'no se encontró nuevoCardHtml en directorio.html');
@@ -29,7 +31,7 @@ function extraerFuncion(src, nombre){
   throw new Error(`llaves sin cerrar en ${nombre}`);
 }
 
-function crear(congelada){
+function crear(congelada, conModulo = true){
   const codigo = `
     let ingresosOcultarAdmins = false, ingresosOcultarConWsp = false, ingresosOcultarSinPendientes = false, ingresosFiltros = { barcos: false, sinBarcos: false, inactivo: false, alerta: false };
     const ingresosClanesOcultos = new Set(), claveClanMiembro = () => 'clan';
@@ -48,6 +50,7 @@ function crear(congelada){
     const ingresoIncluido = () => true;
     const esCuentaAdminIngreso = () => false;
     const ingBadgeRivalHtml = () => '';
+    ${conModulo ? modulo : ''}
     ${extraerFuncion(grande, 'ingresoStatHtml')}
     ${extraerFuncion(grande, 'fechaIngresoTexto')}
     ${extraerFuncion(grande, 'desgloseDiasHtml')}
@@ -57,67 +60,90 @@ function crear(congelada){
 }
 
 const DIAS = ['Jueves', 'Viernes', 'Sábado', 'Domingo'];
-const ingreso = (dias) => ({
+// 01/10/2026 es jueves. Contadores ACUMULADOS de cada semana, como los manda el backend (historialRanking / historialGuerra).
+const reg = (fecha, periodIndex, ataques, puntaje, barcos) => ({ semana: fecha, periodIndex, ataques, puntaje, barcos });
+// Semana 1 (01-04/10): ataques por día 4, 4, 2, 3; medallas 800, 900, 900, 900; barcos 2, 3, 2, 3.
+const SEM1 = [reg('01/10/2026', 3, 4, 800, 2), reg('02/10/2026', 4, 8, 1700, 5), reg('03/10/2026', 5, 10, 2600, 7), reg('04/10/2026', 6, 13, 3500, 10)];
+// Semana 2 (08-11/10): 4 ataques, 900 medallas y 4 barcos cada día.
+const SEM2 = [reg('08/10/2026', 10, 4, 900, 4), reg('09/10/2026', 11, 8, 1800, 8), reg('10/10/2026', 12, 12, 2700, 12), reg('11/10/2026', 13, 16, 3600, 16)];
+const ingreso = (historialGuerra, extra) => Object.assign({
   tag: '#A1', nombre: 'Ana', clan: 'Terna', fechaIngreso: '16/10/2026',
   guerraSemana: { ataques: 12, puntaje: 3400, barcos: 5 },
-  guerraSemanaDias: dias === undefined ? { dias: DIAS, ataques: [4, 4, 4, 0], puntaje: [900, 800, 900, 800], barcos: [1, 2, 1, 1] } : dias
-});
-// Valor y etiqueta de un cuadrito (el espacio de no ruptura de la etiqueta se normaliza a espacio normal).
+  // la semana en curso trae otros valores: NO deben influir en el promedio
+  guerraSemanaDias: { dias: DIAS, ataques: [0, 0, 0, 0], puntaje: [0, 0, 0, 0], barcos: [0, 0, 0, 0] },
+  historialGuerra
+}, extra || {});
+// Valor y título de un cuadrito del bloque «Promedio general por día».
+const bloque = h => { const i = h.indexOf('Promedio general por día'); return i < 0 ? '' : h.slice(i); };
 const cuadrito = (h, etiqueta) => {
-  const m = h.replace(/\u00a0/g, ' ').match(new RegExp(`<div class="([^"]*)"><b>([^<]*)</b><span>${etiqueta}</span></div>`));
-  return m ? { clase: m[1], valor: m[2] } : null;
+  const m = bloque(h).match(new RegExp(`<div class="nc-stat"(?: title="([^"]*)")?><b>([^<]*)</b><span>${etiqueta}</span></div>`));
+  return m ? { titulo: m[1] || '', valor: m[2] } : null;
 };
 
-test('la tarjeta trae los tres cuadritos de promedio por día, después de Ataques, Medallas y Barcos, en la misma cuadrícula', () => {
-  const h = crear(false)(ingreso());
-  assert.deepEqual(cuadrito(h, '⚔️ Ataques promedio'), { clase: 'nc-stat nc-stat-semana nc-stat-prom', valor: '3' }, '(4+4+4+0)/4');
-  assert.deepEqual(cuadrito(h, '⭐ Medallas promedio'), { clase: 'nc-stat nc-stat-semana nc-stat-prom', valor: '850' }, '(900+800+900+800)/4');
-  assert.deepEqual(cuadrito(h, '🚢 Barcos promedio'), { clase: 'nc-stat nc-stat-semana nc-stat-prom', valor: '1.25' }, '(1+2+1+1)/4');
-  const i = h.indexOf('<div class="nc-stats-grid nc-stats-semana">');
-  const fin = h.indexOf('nc-desglose');
-  const cuadricula = h.slice(i, fin).replace(/\u00a0/g, ' ');
-  const orden = ['⚔️ Ataques<', '⭐ Medallas<', '🚢 Barcos<', '⚔️ Ataques promedio<', '⭐ Medallas promedio<', '🚢 Barcos promedio<'].map(t => cuadricula.indexOf(t));
-  assert.ok(orden.every(k => k >= 0), 'faltan cuadritos en la cuadrícula de la semana');
-  assert.deepEqual(orden, [...orden].sort((a, b) => a - b), 'primero los tres totales y después los tres promedios');
-  assert.equal((cuadricula.match(/class="nc-stat /g) || []).length, 6);
+test('los tres cuadritos son el promedio general de todos los registros, no el de la semana en curso', () => {
+  const h = crear(false)(ingreso(SEM1.concat(SEM2)));
+  // ataques por día: 4,4,2,3,4,4,4,4 = 29 / 8; medallas: 800,900,900,900,900,900,900,900 = 7100 / 8; barcos: 2,3,2,3,4,4,4,4 = 26 / 8
+  assert.equal(cuadrito(h, '⚔️ Ataques').valor, '3.63');
+  assert.equal(cuadrito(h, '⭐ Medallas').valor, '887.5');
+  assert.equal(cuadrito(h, '🚢 Barcos').valor, '3.25');
+  assert.ok(!h.includes('Ataques promedio'), 'ya no hay cuadritos «… promedio» dentro de la semana actual');
 });
 
-test('el emoji va pegado a la primera palabra (espacio de no ruptura), para que no quede solo en una línea', () => {
-  const h = crear(false)(ingreso());
-  for (const et of ['⚔️\u00a0Ataques promedio', '⭐\u00a0Medallas promedio', '🚢\u00a0Barcos promedio']) assert.ok(h.includes(`<span>${et}</span>`), et);
+test('el promedio va en su propio bloque «Promedio general por día», después de la semana y de su desglose', () => {
+  const h = crear(false)(ingreso(SEM1.concat(SEM2)));
+  const iSemana = h.indexOf('Semana actual'), iDesglose = h.indexOf('nc-desglose'), iProm = h.indexOf('Promedio general por día');
+  assert.ok(iSemana >= 0 && iDesglose > iSemana && iProm > iDesglose, 'orden: semana, desglose, promedio general');
+  const semana = h.slice(iSemana, iDesglose);
+  assert.equal((semana.match(/class="nc-stat /g) || []).length, 3, 'la cuadrícula de la semana tiene solo Ataques, Medallas y Barcos');
+  assert.equal((bloque(h).match(/class="nc-stat"/g) || []).length, 3);
 });
 
-test('un día no jugado (null) no cuenta; un 0 real sí', () => {
-  const h = crear(false)(ingreso({ dias: DIAS, ataques: [4, 0, null, null], puntaje: [700, 0, null, null], barcos: [2, 1, null, null] }));
-  assert.equal(cuadrito(h, '⚔️ Ataques promedio').valor, '2', '(4+0)/2, no /4');
-  assert.equal(cuadrito(h, '⭐ Medallas promedio').valor, '350');
-  assert.equal(cuadrito(h, '🚢 Barcos promedio').valor, '1.5');
+test('el título de cada cuadrito dice cuántos días cuenta y desde cuándo', () => {
+  const h = crear(false)(ingreso(SEM1.concat(SEM2)));
+  assert.equal(cuadrito(h, '⚔️ Ataques').titulo, '8 días con dato, desde el 01/10/2026');
+  const uno = crear(false)(ingreso([reg('01/10/2026', 3, 4, 800, 2)]));
+  assert.equal(cuadrito(uno, '⚔️ Ataques').titulo, '1 día con dato, desde el 01/10/2026');
 });
 
-test('promedio con decimales: redondeado a 2', () => {
-  const h = crear(false)(ingreso({ dias: DIAS, ataques: [4, 4, 3, null], puntaje: [900, 900, 700, null], barcos: [1, 1, 1, null] }));
-  assert.equal(cuadrito(h, '⚔️ Ataques promedio').valor, '3.67');
-  assert.equal(cuadrito(h, '⭐ Medallas promedio').valor, '833.33');
+test('los registros de antes del último exceso quedan fuera del promedio, en las tres métricas', () => {
+  // un registro semanal de la época vieja (domingo 27/09 con 14 ataques «diarios», 3000 medallas, 6 barcos) pasa los topes
+  const vieja = [reg('27/09/2026', 2, 14, 3000, 6)];
+  const h = crear(false)(ingreso(vieja.concat(SEM1, SEM2)));
+  assert.equal(cuadrito(h, '⚔️ Ataques').valor, '3.63', 'igual que sin la época vieja: la semana vieja y las anteriores no cuentan');
+  assert.equal(cuadrito(h, '⭐ Medallas').valor, '887.5');
+  // un exceso SOLO en barcos de la semana 1 (3 barcos con solo 2 ataques ese día) saca esa semana también de ataques y medallas: el corte es común
+  const exceso = SEM1.map(r => Object.assign({}, r));
+  exceso[2] = reg('03/10/2026', 5, 10, 2600, 8); // el barco del día pasa de 2 a 3 sobre los 2 ataques de ese día
+  const h2 = crear(false)(ingreso(exceso.concat(SEM2)));
+  assert.equal(cuadrito(h2, '⚔️ Ataques').valor, '4', 'solo cuenta la semana 2 (sin el corte común saldrían 3.63)');
+  assert.equal(cuadrito(h2, '⭐ Medallas').valor, '900');
+  assert.equal(cuadrito(h2, '🚢 Barcos').valor, '4');
 });
 
-test('sin ningún día con dato, o sin guerraSemanaDias: «—», nunca 0 ni NaN', () => {
-  for (const dias of [null, { dias: DIAS, ataques: [null, null, null, null], puntaje: [null, null, null, null], barcos: [null, null, null, null] }, { dias: [], ataques: [], puntaje: [], barcos: [] }]) {
-    const h = crear(false)(ingreso(dias));
-    for (const et of ['⚔️ Ataques promedio', '⭐ Medallas promedio', '🚢 Barcos promedio']) assert.equal(cuadrito(h, et).valor, '—', et);
+test('sin historial, historial vacío o antiguo (sin historialGuerra): «—», nunca 0 ni NaN', () => {
+  for (const hist of [undefined, null, [], 'x']) {
+    const h = crear(false)(ingreso(hist));
+    for (const et of ['⚔️ Ataques', '⭐ Medallas', '🚢 Barcos']) assert.deepEqual(cuadrito(h, et), { titulo: '', valor: '—' }, et);
+    assert.ok(!h.includes('NaN'));
   }
-  assert.ok(!crear(false)(ingreso(null)).includes('NaN'));
+  // sin el módulo cargado (por ejemplo, una copia vieja de la página) tampoco se rompe
+  const sin = crear(false, false)(ingreso(SEM1));
+  assert.equal(cuadrito(sin, '⚔️ Ataques').valor, '—');
 });
 
-test('en guerra congelada (lunes a miércoles) los cuadritos de promedio siguen, con los días de la última guerra', () => {
-  const h = crear(true)(ingreso());
+test('si el exceso está en la última semana no queda ningún día: «—»', () => {
+  const h = crear(false)(ingreso([reg('27/09/2026', 2, 14, 3000, 6)]));
+  assert.equal(cuadrito(h, '⚔️ Ataques').valor, '—');
+});
+
+test('en guerra congelada el promedio general es el mismo (no depende de la semana mostrada)', () => {
+  const h = crear(true)(ingreso(SEM1.concat(SEM2)));
   assert.ok(h.includes('Última guerra (hasta el domingo)'));
-  assert.equal(cuadrito(h, '⚔️ Ataques promedio').valor, '3');
+  assert.equal(cuadrito(h, '⚔️ Ataques').valor, '3.63');
 });
 
-test('el CSS deja partir en dos líneas solo la etiqueta de los cuadritos de promedio; los de siempre siguen en una', () => {
-  const prom = html.match(/\.nuevo-card \.nc-stat-semana\.nc-stat-prom span\{([^}]*)\}/);
-  assert.ok(prom, 'falta la regla .nc-stat-semana.nc-stat-prom span');
-  assert.match(prom[1], /white-space:\s*normal/);
+test('la regla CSS de la etiqueta en dos líneas ya no existe y la de la semana sigue en una línea', () => {
+  assert.ok(!/nc-stat-prom/.test(html), 'quedó algún resto de nc-stat-prom');
   const base = html.match(/\.nuevo-card \.nc-stat-semana span\{([^}]*)\}/);
-  assert.match(base[1], /white-space:\s*nowrap/, 'los tres cuadritos de siempre conservan la etiqueta en una línea');
+  assert.match(base[1], /white-space:\s*nowrap/);
 });

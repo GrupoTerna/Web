@@ -489,8 +489,6 @@
   /* 6-nov-2026 (pedido de la usuaria, §PF396): en «Semana actual» el emoji de «⚔️ Ataques», «⭐ Medallas» y «🚢 Barcos» bajaba solo a otra línea porque la etiqueta partía en el espacio. Ahora la etiqueta va en UNA línea (nowrap) y su letra se ajusta al ancho de la cuadrícula (unidades cqw; 11px de respaldo si el navegador no las soporta). */
   .nuevo-card .nc-stats-semana{container-type:inline-size;}
   .nuevo-card .nc-stat-semana span{white-space:nowrap; overflow-wrap:normal; letter-spacing:0; font-size:11px; font-size:clamp(8px, calc(4.7cqw - 2px), 13px);}
-  /* 23-nov-2026 (pedido de la usuaria): los cuadritos «Ataques / Medallas / Barcos promedio» llevan una etiqueta más larga: pueden partirse en dos líneas (el emoji va pegado a la primera palabra con un espacio de no ruptura, así nunca queda solo en una línea). [→ Contexto_Base_Web.md §PF566] */
-  .nuevo-card .nc-stat-semana.nc-stat-prom span{white-space:normal;}
   .nuevo-card .nc-subtitulo{font-family:var(--f-mono); font-size:13px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--purple-light); margin-top:12px;}
   .nuevo-card .nc-subtitulo + .nc-stats-grid{margin-top:6px;}
   /* Desglose diario (jueves a domingo) de la semana actual, igual al de index: una fila por métrica, una columna por día. Un día sin jugar llega como null y se muestra "—". */
@@ -921,6 +919,7 @@
 <script src="assets/js/features/timeline-svg.js"></script>
 <script src="assets/js/features/vista-grafica.js"></script>
 <script src="assets/js/features/mini-historial.js"></script>
+<script src="assets/js/features/promedio-general-guerra.js"></script>
 <!-- FIX (B-5, 18-sep-2026): join-modal.js reemplaza la lógica que antes
      vivía aquí mismo (abrirModalUnirse/cerrarModalUnirse sin trampa de foco
      ni devolución de foco), ahora compartida con index.html y ya con las
@@ -2836,8 +2835,9 @@ function renderComparativaSemanal(container, miembrosTodos){
  */
 function ingresoStatHtml(valor, label, opts){
   const txt = (valor === undefined || valor === null || valor === '') ? '—' : fmtNum(valor);
-  const cls = ((opts && opts.semana) ? ' nc-stat-semana' : '') + ((opts && opts.promedio) ? ' nc-stat-prom' : ''); // 23-nov-2026: opts.promedio = cuadrito de promedio por día (etiqueta en dos líneas)
-  return `<div class="nc-stat${cls}"><b>${esc(txt)}</b><span>${esc(label)}</span></div>`;
+  const cls = (opts && opts.semana) ? ' nc-stat-semana' : ''; // 28-nov-2026 (§PF589): se quitó opts.promedio (etiqueta en dos líneas de los cuadritos de promedio de la semana): el promedio general lleva etiquetas cortas
+  const tit = (opts && opts.titulo) ? ` title="${esc(opts.titulo)}"` : ''; // 28-nov-2026 (§PF589): texto al pasar el cursor (días contados y desde cuándo, en el promedio general)
+  return `<div class="nc-stat${cls}"${tit}><b>${esc(txt)}</b><span>${esc(label)}</span></div>`;
 }
 
 /** Cuadrícula compacta con el desglose diario (jueves a domingo) de Ataques/Puntaje/Barcos de la semana actual — misma función que tenía index.html (desgloseDiasHtml). Si el backend no manda guerraSemanaDias, no dibuja nada. */
@@ -2923,12 +2923,12 @@ function nuevoCardHtml(n){
   const wspOk = n.tieneWsp === true; // 22-oct-2026: solo llega con sesión de admin (el backend lo quita para el público); es un ícono informativo, sin enlace ni número
   const incluido = ingresoIncluido(n);
   const sem = n.guerraSemana || {};
-  // 23-nov-2026 (pedido de la usuaria, «agrega un cuadrito para ataques promedio, medallas promedio y barcos promedio»): promedio POR DÍA de la semana que muestra la tarjeta (la actual, o la última guerra si está congelada)
-  // = media de los días jugados que traen dato en guerraSemanaDias (un día no jugado, null, no cuenta; un 0 real sí), a 2 decimales. Sin ningún día con dato: null y el cuadrito dice «—». Va aquí dentro (sin helper de nivel superior) porque las pruebas extraen esta función por nombre. [→ Contexto_Base_Web.md §PF566]
-  const promDiasSemana = campo => {
-    const gd = n.guerraSemanaDias;
-    const v = (gd && Array.isArray(gd[campo])) ? gd[campo].filter(x => x !== null && x !== undefined && x !== '').map(Number).filter(x => isFinite(x)) : [];
-    return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 100) / 100 : null;
+  // 28-nov-2026 (corrección de la usuaria a lo de §PF566 y §PF574, opción A): los tres cuadritos de promedio NO son los de la semana en curso. Son el PROMEDIO GENERAL POR DÍA de todos los registros diarios de Guerra del jugador (n.historialGuerra, que manda webIngresosRecientes), con la misma lógica de las gráficas grandes de perfil.html: solo las semanas posteriores al corte por topes, sin los días sin dato (promedioGeneralGuerraCalcular(), assets/js/features/promedio-general-guerra.js). Sin ningún día que cuente, o si el backend no manda el historial: null y el cuadrito dice «—». Solo las minigráficas de perfil.html usan el promedio de la semana. Va aquí dentro (sin helper de nivel superior) porque las pruebas extraen esta función por nombre. [→ Contexto_Base_Web.md §PF589]
+  const promGeneral = (typeof promedioGeneralGuerraCalcular === 'function' && Array.isArray(n.historialGuerra) && n.historialGuerra.length) ? promedioGeneralGuerraCalcular(n.historialGuerra) : null;
+  const promCuadrito = (campo, label) => {
+    const r = promGeneral && promGeneral[campo];
+    const hay = !!r && r.n > 0 && r.valor !== null;
+    return ingresoStatHtml(hay ? r.valor : null, label, hay ? { titulo: `${r.n} ${r.n === 1 ? 'día' : 'días'} con dato, desde el ${r.desde}` } : undefined);
   };
   const fecha = fechaIngresoTexto(n);
   return `
@@ -2960,11 +2960,14 @@ function nuevoCardHtml(n){
           ${ingresoStatHtml(sem.ataques, '⚔️ Ataques', { semana: true })}
           ${ingresoStatHtml(sem.puntaje, '⭐ Medallas', { semana: true })}
           ${ingresoStatHtml(sem.barcos, '🚢 Barcos', { semana: true })}
-          ${ingresoStatHtml(promDiasSemana('ataques'), '⚔️\u00a0Ataques promedio', { semana: true, promedio: true })}
-          ${ingresoStatHtml(promDiasSemana('puntaje'), '⭐\u00a0Medallas promedio', { semana: true, promedio: true })}
-          ${ingresoStatHtml(promDiasSemana('barcos'), '🚢\u00a0Barcos promedio', { semana: true, promedio: true })}
         </div>
         ${desgloseDiasHtml(n.guerraSemanaDias)}
+        <div class="nc-subtitulo">Promedio general por día</div>
+        <div class="nc-stats-grid">
+          ${promCuadrito('ataques', '⚔️ Ataques')}
+          ${promCuadrito('puntaje', '⭐ Medallas')}
+          ${promCuadrito('barcos', '🚢 Barcos')}
+        </div>
       </div>`;
 }
 
