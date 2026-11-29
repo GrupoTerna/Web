@@ -12,6 +12,12 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 **Los pendientes del frontend ya no se llevan aquí: están en `Pendientes.md` del repo `Backend`** (grupo C, «Solo falta probar en navegador o celular», y los de Apps Script que también tocan a `Web`). Al abrir uno nuevo se agrega allí con su `§PF`; al cerrarlo se borra de allí y se anota en su sección del contexto. La lista anterior de esta sección (93 entradas) sigue en git: `git show 3c35049:CHANGELOG.md`. `[→ Contexto_Base_Web.md §PF547]`
 
+## 29-nov-2026
+
+- **`Paginas.md` (nuevo), `scripts/generar-paginas.js` (nuevo):** catálogo generado de las 13 páginas (título, descripción, scripts propios y endpoints del backend) para el pendiente `PF591` A.1; el script cruza los endpoints con `Base/src/38_Web_Endpoints.gs` si `Backend` está al lado y descarta los `id` de elementos HTML (`adminBienvenida` no es un endpoint). No cambia ninguna página ni `sw.js`.
+
+- **`README.md` (tabla «Qué hay aquí»):** agrega la fila de `Paginas.md` y nombra `generar-paginas.js` entre los scripts.
+
 ## 28-nov-2026
 
 - **`assets/js/features/promedio-general-guerra.js` (nuevo: `promedioGeneralGuerraCalcular()`), `test/promedio-general-guerra-paridad.test.js`:** módulo con la lógica de promedio general de las gráficas grandes de `perfil.html` (valor diario desde el acumulado, corte común por topes, días sin dato fuera); la prueba de paridad corre las dos con 400 historiales aleatorios y exige el mismo resultado. `§PF590`.
