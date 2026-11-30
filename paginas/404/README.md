@@ -1,0 +1,38 @@
+# `404.html` — Página no encontrada
+
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 30-nov-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+
+La página que buscas no existe en el portal de la Familia Terna. Vuelve al inicio o consulta el directorio de clanes.
+
+| Dato | Valor |
+|---|---|
+| Archivo | [`404.html`](../../404.html) (6 KB, con su JavaScript dentro) |
+| Título | Página no encontrada — Familia Terna |
+| ¿La indexan los buscadores? | Sí, no está excluida en `robots.txt` |
+| Endpoints del backend | 0 |
+| Última entrada del CHANGELOG | 19-oct-2026 (3 entradas con esta página) |
+
+## Encabezados fijos del HTML
+
+Son los `h1` y `h2` escritos en el HTML; los que arma el JavaScript al cargar los datos no aparecen aquí.
+
+- h1: Esta página no existe
+
+## Scripts
+
+- **Propios de la página:** ninguno (solo los compartidos).
+- **Compartidos** (los cargan casi todas las páginas): `assets/common.js`, `assets/js/core/api.js`, `assets/js/core/auth.js`, `assets/js/core/config.js`, `assets/js/data/cards-es.js`, `assets/js/data/clan-badges.js`, `assets/js/features/clan-card.js`, `assets/js/features/inactivos.js`, `assets/js/features/timeline-svg.js`, `assets/js/ui/effects.js`, `assets/js/ui/filters.js`, `assets/js/ui/tables.js`, `assets/js/util.js`.
+
+## Endpoints del backend
+
+Ninguno en el HTML: esta página no llama al Web App de Apps Script con un nombre de acción propio (puede leer los JSON estáticos o los scripts compartidos).
+
+## Pruebas
+
+Ninguna prueba de `test/` nombra esta página.
+
+## Dónde está el detalle
+
+- Cómo funciona y por qué se decidió así: [`Contexto_Base_Web.md`](https://github.com/GrupoTerna/Backend/blob/main/Contexto_Base_Web.md) (repo `Backend`); busca `404.html`.
+- Qué se cambió y cuándo: [`CHANGELOG.md`](../../CHANGELOG.md).
+- Lo que falta probar: `Pendientes.md` del repo `Backend`, grupo C; esta página no tiene apartado propio (se mira «Varias páginas u otros»).

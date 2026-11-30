@@ -1,28 +1,28 @@
 # Páginas del sitio
 
-> **Generado, no se edita a mano.** Para regenerarlo: `node scripts/generar-paginas.js` (con el repo `Backend` clonado al lado, cruza también los endpoints). Última generación: 29-nov-2026 (Lima).
+> **Generado, no se edita a mano.** Para regenerarlo: `node scripts/generar-paginas.js` (con el repo `Backend` clonado al lado, cruza también los endpoints). Última generación: 30-nov-2026 (Lima).
 
-Cada página es un `.html` de la raíz con su JavaScript dentro; no hay paso de compilación. El detalle de cómo funciona cada una está en [`Contexto_Base_Web.md`](https://github.com/GrupoTerna/Backend/blob/main/Contexto_Base_Web.md) (repo `Backend`) y su historial en [`CHANGELOG.md`](CHANGELOG.md).
+Cada página es un `.html` de la raíz con su JavaScript dentro; no hay paso de compilación. El detalle de cómo funciona cada una está en [`Contexto_Base_Web.md`](https://github.com/GrupoTerna/Backend/blob/main/Contexto_Base_Web.md) (repo `Backend`) y su historial en [`CHANGELOG.md`](CHANGELOG.md). **Cada página tiene además su propio README en `paginas/<página>/README.md`** (enlazado en la tabla).
 
 **Scripts compartidos** (los cargan casi todas las páginas): `assets/common.js`, `assets/js/core/api.js`, `assets/js/core/auth.js`, `assets/js/core/config.js`, `assets/js/data/cards-es.js`, `assets/js/data/clan-badges.js`, `assets/js/features/clan-card.js`, `assets/js/features/inactivos.js`, `assets/js/features/timeline-svg.js`, `assets/js/ui/effects.js`, `assets/js/ui/filters.js`, `assets/js/ui/tables.js`, `assets/js/util.js`.
 
 ## Resumen
 
-| Página | Título | Tamaño | Endpoints | Scripts propios |
-|---|---|---|---|---|
-| `404.html` | Página no encontrada — Familia Terna | 6 KB | 0 | 0 |
-| `admin.html` | Admin — Familia Terna | 553 KB | 45 | 0 |
-| `clan.html` | Clan — Familia Terna | 58 KB | 4 | 4 |
-| `comunidad.html` | Comunidad — Familia Terna | 30 KB | 1 | 0 |
-| `directorio.html` | Directorio — Familia Terna | 242 KB | 9 | 5 |
-| `guerra.html` | Guerra en Vivo — Familia Terna | 192 KB | 12 | 3 |
-| `index.html` | Familia Terna — Comunidad Clash Royale | 83 KB | 5 | 2 |
-| `mensajes.html` | Mensajes — Familia Terna | 41 KB | 3 | 0 |
-| `noticias.html` | Noticias — Familia Terna | 41 KB | 2 | 0 |
-| `perfil.html` | Perfil de jugador — Familia Terna | 532 KB | 10 | 2 |
-| `permisos.html` | Permisos — Familia Terna | 32 KB | 3 | 0 |
-| `sorteo.html` | Ruleta de Sorteo — Familia Terna | 109 KB | 0 | 0 |
-| `torneos.html` | Torneos — Familia Terna | 41 KB | 2 | 1 |
+| Página | Título | Tamaño | Endpoints | Scripts propios | README |
+|---|---|---|---|---|---|
+| `404.html` | Página no encontrada — Familia Terna | 6 KB | 0 | 0 | [`paginas/404/`](paginas/404/README.md) |
+| `admin.html` | Admin — Familia Terna | 553 KB | 45 | 0 | [`paginas/admin/`](paginas/admin/README.md) |
+| `clan.html` | Clan — Familia Terna | 58 KB | 4 | 4 | [`paginas/clan/`](paginas/clan/README.md) |
+| `comunidad.html` | Comunidad — Familia Terna | 30 KB | 1 | 0 | [`paginas/comunidad/`](paginas/comunidad/README.md) |
+| `directorio.html` | Directorio — Familia Terna | 242 KB | 9 | 5 | [`paginas/directorio/`](paginas/directorio/README.md) |
+| `guerra.html` | Guerra en Vivo — Familia Terna | 192 KB | 12 | 3 | [`paginas/guerra/`](paginas/guerra/README.md) |
+| `index.html` | Familia Terna — Comunidad Clash Royale | 83 KB | 5 | 2 | [`paginas/index/`](paginas/index/README.md) |
+| `mensajes.html` | Mensajes — Familia Terna | 41 KB | 3 | 0 | [`paginas/mensajes/`](paginas/mensajes/README.md) |
+| `noticias.html` | Noticias — Familia Terna | 41 KB | 2 | 0 | [`paginas/noticias/`](paginas/noticias/README.md) |
+| `perfil.html` | Perfil de jugador — Familia Terna | 536 KB | 10 | 2 | [`paginas/perfil/`](paginas/perfil/README.md) |
+| `permisos.html` | Permisos — Familia Terna | 32 KB | 3 | 0 | [`paginas/permisos/`](paginas/permisos/README.md) |
+| `sorteo.html` | Ruleta de Sorteo — Familia Terna | 109 KB | 0 | 0 | [`paginas/sorteo/`](paginas/sorteo/README.md) |
+| `torneos.html` | Torneos — Familia Terna | 41 KB | 2 | 1 | [`paginas/torneos/`](paginas/torneos/README.md) |
 
 ## Una sección por página
 

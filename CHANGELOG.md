@@ -14,7 +14,13 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 ## 30-nov-2026
 
+- **`Paginas.md` (columna «README» en la tabla de resumen y párrafo que avisa de los README por página), `scripts/generar-paginas.js` (reescrito: además de `Paginas.md` escribe `paginas/<página>/README.md`; nuevas lecturas de `robots.txt`, `CHANGELOG.md`, `test/` y `Pendientes.md` de `Backend`):** el catálogo enlaza ahora el README de cada página; pedido de la usuaria, `PF598` punto 2. No cambia ninguna página ni `sw.js`.
+
+- **`paginas/*/README.md` (nuevos, 13: `404`, `admin`, `clan`, `comunidad`, `directorio`, `guerra`, `index`, `mensajes`, `noticias`, `perfil`, `permisos`, `sorteo` y `torneos`):** un README por página, generado por `scripts/generar-paginas.js`, con descripción, tamaño, si `robots.txt` pide no indexarla, encabezados fijos del HTML, scripts propios y compartidos, endpoints del backend cruzados con `38_Web_Endpoints.gs`, pruebas de `test/` que la nombran, última entrada del CHANGELOG y dónde está su apartado en `Pendientes.md`. `PF598` punto 2.
+
 - **`perfil.html` (`_mazoBatallaHtml()` nueva y `pintarBatallasRecientes()`: cada fila va ahora dentro de `.bt-item`; CSS `.bt-mazo*` y `.bt-carta*`), `test/perfil-mazo-batalla-dom.test.js` (nuevo), `sw.js` v346:** en «Batallas más recientes», cada batalla lleva debajo, plegado, el mazo que se usó en ella (con 8 cartas) o «Cartas usadas en esta batalla (n)» (duelos de guerra con 16 o 24 cartas y barcos, sin separarlas en mazos), más la tropa de torre tras una línea. Pedido de la usuaria: se muestra junto a su batalla y nunca como «los mazos del jugador» (la nota lo aclara). No marca evolución ni héroe. Usa `mazoBatalla` de `webBattlelogJugador` (`Backend`, `_webMazoDeBatalla_()`, `§PF598`); sin él (backend sin subir) no se pinta nada. El mazo que el jugador tiene ahora sigue siendo solo `currentDeck` (en la API no hay mazos de guerra ni guardados). Probado con jsdom y una función simulada, no en navegador real.
+
+- **`README.md` (tabla «Qué hay aquí»):** agrega la fila de `paginas/` y actualiza la de `scripts/` (`generar-paginas.js` escribe también los README por página). `PF598` punto 2.
 
 ## 29-nov-2026
 
