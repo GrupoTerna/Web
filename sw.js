@@ -369,7 +369,8 @@
 // v341 (28-nov-2026): directorio.html cambió y se agregó assets/js/features/promedio-general-guerra.js (CORE_ASSETS) -- los cuadritos de promedio de «Ingresos recientes» pasan a ser el promedio general de todos los registros, con la lógica de perfil.html (§PF590).
 // v342 (28-nov-2026): directorio.html cambió (CORE_ASSETS) -- en las tarjetas de «Ingresos recientes», el bloque «Promedio general por día» va arriba y «Semana actual» (con su desglose) debajo (pedido de la usuaria, §PF590).
 // v343 (29-nov-2026): directorio.html cambió (CORE_ASSETS) -- cada tarjeta de «Ingresos recientes» lleva la pastilla «🚫 Vetar» (solo con la función «Vetar»), que abre el formulario de veto de las cuentas inactivas (pedido de la usuaria, §PF592).
-const CACHE_NAME = 'terna-static-v343';
+// v344 (29-nov-2026): directorio.html cambió (CORE_ASSETS) -- en «Ingresos recientes», las tarjetas desmarcadas van después de todas las visibles y cada grupo se ordena por clan, XP y nombre (antes: clan primero y luego visibilidad; pedido de la usuaria, §PF593).
+const CACHE_NAME = 'terna-static-v344';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

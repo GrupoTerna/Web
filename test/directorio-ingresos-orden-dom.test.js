@@ -6,8 +6,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { loadBrowserScriptsWithDom } = require('./load-browser-script');
 
-// NUEVO (18-nov-2026, pedido de la usuaria): en «Ingresos recientes» de directorio.html, al apagar una tarjeta (desmarcar su casilla) esta baja al final de su clan.
-// Orden de las tarjetas: 1) clan, 2) visibles antes que apagadas, 3) XP de mayor a menor, 4) nombre.
+// NUEVO (18-nov-2026, pedido de la usuaria): en «Ingresos recientes» de directorio.html, al apagar una tarjeta (desmarcar su casilla) esta baja.
+// CAMBIO (29-nov-2026, pedido de la usuaria, §PF593): antes bajaba solo al final de su clan; ahora va después de TODAS las visibles.
+// Orden de las tarjetas: 1) visibles antes que apagadas, 2) clan, 3) XP de mayor a menor, 4) nombre.
 // Se extraen del <script> inline REAL las funciones por nombre (si se renombran, falla a propósito).
 // LÍMITE: DOM simulado, no un navegador; no prueba el aspecto ni el salto visual de la tarjeta.
 
@@ -68,24 +69,31 @@ test('con todo marcado: por clan, luego XP de mayor a menor y al final nombre; s
   assert.deepEqual(orden(w), ['#A2', '#A3', '#A1', '#A4', '#B2', '#B1']);
 });
 
-test('al apagar una tarjeta baja al final de su clan, sin cambiar de clan', () => {
+test('al apagar una tarjeta baja después de todas las visibles, aunque sea de otro clan', () => {
   const w = montar();
   w.__t.quitar('#A2');
-  assert.deepEqual(orden(w), ['#A3', '#A1', '#A4', '#A2', '#B2', '#B1']);
+  assert.deepEqual(orden(w), ['#A3', '#A1', '#A4', '#B2', '#B1', '#A2']);
 });
 
-test('las apagadas se ordenan entre sí por XP y nombre; al volver a marcar la tarjeta regresa a su lugar', () => {
+test('las apagadas se ordenan entre sí por clan, XP y nombre; al volver a marcar la tarjeta regresa a su lugar', () => {
   const w = montar();
   w.__t.quitar('#A1');
   w.__t.quitar('#A3');
-  assert.deepEqual(orden(w), ['#A2', '#A4', '#A3', '#A1', '#B2', '#B1']);
+  assert.deepEqual(orden(w), ['#A2', '#A4', '#B2', '#B1', '#A3', '#A1']);
   w.__t.poner('#A3');
-  assert.deepEqual(orden(w), ['#A2', '#A3', '#A4', '#A1', '#B2', '#B1']);
+  assert.deepEqual(orden(w), ['#A2', '#A3', '#A4', '#B2', '#B1', '#A1']);
   w.__t.poner('#A1');
   assert.deepEqual(orden(w), ['#A2', '#A3', '#A1', '#A4', '#B2', '#B1']);
 });
 
-test('apagar la tarjeta de un clan no mueve las del otro y el XP se compara como número, no como texto', () => {
+test('apagadas de varios clanes: primero todas las visibles (por clan) y luego todas las apagadas (también por clan)', () => {
+  const w = montar();
+  w.__t.quitar('#A3');
+  w.__t.quitar('#B2');
+  assert.deepEqual(orden(w), ['#A2', '#A1', '#A4', '#B1', '#A3', '#B2']);
+});
+
+test('el XP se compara como número, no como texto, y la visibilidad manda sobre el clan', () => {
   const w = montar([
     { tag: '#X1', nombre: 'Uno', clan: 'Terna 2', nivelXp: '9' },
     { tag: '#X2', nombre: 'Dos', clan: 'Terna 2', nivelXp: '100' },

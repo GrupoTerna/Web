@@ -3194,12 +3194,12 @@ function xpIngresoNumero(n){
   const v = Number(n && n.nivelXp);
   return (n && n.nivelXp !== null && n.nivelXp !== undefined && n.nivelXp !== '' && Number.isFinite(v)) ? v : -Infinity;
 }
-/** 18-nov-2026 (pedido de la usuaria): orden de las tarjetas de «Ingresos recientes»: 1) clan (orden fijo de la Familia, ordenClanIndex), 2) visibles antes que apagadas (marcadas antes que desmarcadas u ocultas), 3) XP de mayor a menor, 4) nombre. */
+/** Orden de las tarjetas de «Ingresos recientes»: 1) visibles antes que apagadas (marcadas antes que desmarcadas u ocultas), 2) clan (orden fijo de la Familia, ordenClanIndex), 3) XP de mayor a menor, 4) nombre. 18-nov-2026: el orden era clan y luego visibilidad; 29-nov-2026 (pedido de la usuaria, §PF593): la visibilidad pasa a ser el primer criterio, así que todas las apagadas quedan después de todas las visibles, cada grupo ordenado por clan, XP y nombre. */
 function compararTarjetasIngresos(a, b){
-  const porClan = ordenClanIndex(a.clan) - ordenClanIndex(b.clan);
-  if (porClan !== 0) return porClan;
   const va = ingresoIncluido(a) ? 0 : 1, vb = ingresoIncluido(b) ? 0 : 1;
   if (va !== vb) return va - vb;
+  const porClan = ordenClanIndex(a.clan) - ordenClanIndex(b.clan);
+  if (porClan !== 0) return porClan;
   const xa = xpIngresoNumero(a), xb = xpIngresoNumero(b);
   if (xa !== xb) return xa < xb ? 1 : -1;
   return (a.nombre || '').localeCompare(b.nombre || '', 'es', { sensitivity: 'base' });

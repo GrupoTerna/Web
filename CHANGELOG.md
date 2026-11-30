@@ -14,6 +14,7 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 ## 29-nov-2026
 
+- **`directorio.html` (`compararTarjetasIngresos()`), `test/directorio-ingresos-orden-dom.test.js`, `sw.js` v344:** en «Ingresos recientes», la visibilidad pasa a ser el primer criterio de orden: las tarjetas desmarcadas van después de todas las visibles y cada grupo se ordena por clan, XP y nombre (antes: clan primero y luego visibilidad); pedido de la usuaria, `§PF593`.
 - **`directorio.html` (`nuevoCardHtml()`: constante local `vetarOk` y pastilla nueva; clic delegado junto a `mostrarBotonActualizarIngresos()`; CSS `.nc-vetar`), `test/directorio-ingreso-vetar-dom.test.js` (nuevo), `sw.js` v343:** cada tarjeta de «Ingresos recientes» lleva la pastilla «🚫 Vetar» (solo con la función «Vetar» y si la cuenta tiene Tag), que abre el formulario de veto de las cuentas inactivas (`_toggleFormVetarInactivo()` de `inactivos.js`) y llama a `webAdminVetar`; pedido de la usuaria, `§PF592`.
 - **`Paginas.md` (nuevo), `scripts/generar-paginas.js` (nuevo):** catálogo generado de las 13 páginas (título, descripción, scripts propios y endpoints del backend) para el pendiente `PF591` A.1; el script cruza los endpoints con `Base/src/38_Web_Endpoints.gs` si `Backend` está al lado y descarta los `id` de elementos HTML (`adminBienvenida` no es un endpoint). No cambia ninguna página ni `sw.js`.
 
