@@ -35,3 +35,26 @@ test('el CSS deja la etiqueta de la pastilla de semana en una línea y con letra
   assert.match(etiqueta[1], /font-size:\s*11px/, 'falta el tamaño de respaldo para navegadores sin unidades cqw');
   assert.match(etiqueta[1], /font-size:\s*clamp\([^)]*cqw[^)]*\)/);
 });
+
+// NUEVO (29-nov-2026, pedido de la usuaria): los tres cuadritos de «Promedio general por día» llevan la misma regla de una línea
+// que los de «Semana actual» (mismo problema: el emoji de «⚔️ Ataques», «⭐ Medallas» y «🚢 Barcos» bajaba solo a otra línea).
+test('la cuadrícula de «Promedio general por día» lleva la clase que la hace contenedor de ancho', () => {
+  const i = html.indexOf('<div class="nc-subtitulo">Promedio general por día</div>');
+  assert.ok(i > 0, 'no se encontró el subtítulo «Promedio general por día» en nuevoCardHtml()');
+  assert.match(html.slice(i, i + 200), /<div class="nc-stats-grid nc-stats-linea">/);
+});
+
+test('el CSS deja la etiqueta de los cuadritos de promedio en una línea y con letra ajustable, igual que la semana', () => {
+  const contenedor = html.match(/\.nuevo-card \.nc-stats-linea\{([^}]*)\}/);
+  assert.ok(contenedor, 'falta la regla .nc-stats-linea');
+  assert.match(contenedor[1], /container-type:\s*inline-size/);
+  const etiqueta = html.match(/\.nuevo-card \.nc-stats-linea \.nc-stat span\{([^}]*)\}/);
+  assert.ok(etiqueta, 'falta la regla .nc-stats-linea .nc-stat span');
+  assert.match(etiqueta[1], /white-space:\s*nowrap/);
+  assert.match(etiqueta[1], /overflow-wrap:\s*normal/);
+  assert.match(etiqueta[1], /font-size:\s*11px/);
+  assert.match(etiqueta[1], /font-size:\s*clamp\([^)]*cqw[^)]*\)/);
+  // la misma letra que la de la semana, para que los dos bloques se vean iguales
+  const semana = html.match(/\.nuevo-card \.nc-stat-semana span\{([^}]*)\}/);
+  assert.equal(etiqueta[1].trim(), semana[1].trim());
+});
