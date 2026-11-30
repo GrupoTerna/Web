@@ -371,7 +371,8 @@
 // v343 (29-nov-2026): directorio.html cambió (CORE_ASSETS) -- cada tarjeta de «Ingresos recientes» lleva la pastilla «🚫 Vetar» (solo con la función «Vetar»), que abre el formulario de veto de las cuentas inactivas (pedido de la usuaria, §PF592).
 // v344 (29-nov-2026): directorio.html cambió (CORE_ASSETS) -- en «Ingresos recientes», las tarjetas desmarcadas van después de todas las visibles y cada grupo se ordena por clan, XP y nombre (antes: clan primero y luego visibilidad; pedido de la usuaria, §PF593).
 // v345 (29-nov-2026): directorio.html cambió (CORE_ASSETS) -- en «Ingresos recientes», los cuadritos de «Promedio general por día» (⚔️ Ataques, ⭐ Medallas y 🚢 Barcos) dejan el emoji y la etiqueta en una sola línea, igual que los de «Semana actual» (pedido de la usuaria).
-const CACHE_NAME = 'terna-static-v345';
+// v346 (30-nov-2026): perfil.html cambió (CORE_ASSETS) -- cada batalla de «Batallas más recientes» muestra, plegado, el mazo o las cartas que se usaron en esa batalla (§PF598).
+const CACHE_NAME = 'terna-static-v346';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

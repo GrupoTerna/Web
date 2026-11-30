@@ -12,6 +12,10 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 **Los pendientes del frontend ya no se llevan aquí: están en `Pendientes.md` del repo `Backend`** (grupo C, «Solo falta probar en navegador o celular», y los de Apps Script que también tocan a `Web`). Al abrir uno nuevo se agrega allí con su `§PF`; al cerrarlo se borra de allí y se anota en su sección del contexto. La lista anterior de esta sección (93 entradas) sigue en git: `git show 3c35049:CHANGELOG.md`. `[→ Contexto_Base_Web.md §PF547]`
 
+## 30-nov-2026
+
+- **`perfil.html` (`_mazoBatallaHtml()` nueva y `pintarBatallasRecientes()`: cada fila va ahora dentro de `.bt-item`; CSS `.bt-mazo*` y `.bt-carta*`), `test/perfil-mazo-batalla-dom.test.js` (nuevo), `sw.js` v346:** en «Batallas más recientes», cada batalla lleva debajo, plegado, el mazo que se usó en ella (con 8 cartas) o «Cartas usadas en esta batalla (n)» (duelos de guerra con 16 o 24 cartas y barcos, sin separarlas en mazos), más la tropa de torre tras una línea. Pedido de la usuaria: se muestra junto a su batalla y nunca como «los mazos del jugador» (la nota lo aclara). No marca evolución ni héroe. Usa `mazoBatalla` de `webBattlelogJugador` (`Backend`, `_webMazoDeBatalla_()`, `§PF598`); sin él (backend sin subir) no se pinta nada. El mazo que el jugador tiene ahora sigue siendo solo `currentDeck` (en la API no hay mazos de guerra ni guardados). Probado con jsdom y una función simulada, no en navegador real.
+
 ## 29-nov-2026
 
 - **`directorio.html` (`compararTarjetasIngresos()`), `test/directorio-ingresos-orden-dom.test.js`, `sw.js` v344:** en «Ingresos recientes», la visibilidad pasa a ser el primer criterio de orden: las tarjetas desmarcadas van después de todas las visibles y cada grupo se ordena por clan, XP y nombre (antes: clan primero y luego visibilidad); pedido de la usuaria, `§PF593`.

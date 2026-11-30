@@ -1120,6 +1120,18 @@
     padding:7px 12px; border-radius:8px; background:rgba(255,255,255,.03); border:1px solid var(--line); white-space:nowrap;
   }
   .bt-marcador img{height:15px; width:auto; vertical-align:-2px;}
+  /* §PF598 (30-nov-2026, pedido de la usuaria): el mazo que se usó en cada batalla, plegado debajo de su fila. Son las cartas de ESA batalla, no los mazos del jugador. */
+  #mBatallasRecientesWrap .bt-item{display:flex; flex-direction:column; gap:4px;}
+  .bt-mazo{margin:0 6px; font-size:13px; color:var(--text-dim);}
+  .bt-mazo > summary{cursor:pointer; padding:4px 2px; font-family:var(--f-mono); color:var(--text-faint);}
+  .bt-mazo > summary:hover, .bt-mazo[open] > summary{color:var(--text);}
+  .bt-mazo-cartas{display:flex; flex-wrap:wrap; align-items:flex-start; gap:6px; padding:8px 2px 4px;}
+  .bt-carta{position:relative; flex:0 0 auto; width:48px; text-align:center;}
+  .bt-carta img{display:block; width:48px; height:auto; border-radius:6px;}
+  .bt-carta-niv{display:block; margin-top:2px; font-family:var(--f-mono); font-size:11px; font-weight:700; color:var(--text-dim);}
+  .bt-carta-sin-img{display:flex; align-items:center; justify-content:center; width:48px; height:57px; border:1px solid var(--line); border-radius:6px; font-size:10px; line-height:1.1; padding:2px; box-sizing:border-box; overflow:hidden;}
+  .bt-mazo-sep{align-self:stretch; width:1px; margin:0 4px; background:var(--line-strong);}
+  .bt-mazo-nota{margin:2px 0 6px; font-size:12px; color:var(--text-faint);}
   .bt-meta{flex-shrink:0; display:flex; flex-direction:row; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;}
   .bt-badge{font-family:var(--f-mono); font-size:13px; font-weight:700; letter-spacing:.03em; padding:3px 9px; border-radius:999px; border:1px solid var(--line-strong); color:var(--text-dim); white-space:nowrap;}
   @media (max-width:640px){
@@ -7035,6 +7047,38 @@ document.getElementById('mForzarCofresBtn').addEventListener('click', function()
  * @param {Array<Object>} batallas - ver forma exacta en el docblock de
  *   _webBattlelogJugador() (34_Web_API.gs).
  */
+/**
+ * _mazoBatallaHtml(mazo)  [→ Contexto_Base_Web.md §PF598]
+ * 30-nov-2026 (pedido de la usuaria: «muestra los mazos en battlelogs, junto a su batalla», pero «no lo usado en una batalla» como si fuera un mazo del jugador):
+ * pinta, plegado bajo la fila de una batalla, el conjunto de cartas que el jugador USÓ en esa batalla (b.mazoBatalla = { cartas, torres }, que manda
+ * _webBattlelogJugador(), 37_Web_API.gs). Con 8 cartas dice «Mazo usado en esta batalla»; con otra cantidad (duelos de guerra con 16 o 24, barcos con 12 o 8)
+ * dice «Cartas usadas en esta batalla (n)» y NO las separa en mazos, porque no está comprobado cómo se reparten. No marca evolución ni héroe: en el battlelog
+ * no está probado que `evolutionLevel` signifique «equipada». Los mazos que el jugador tiene ahora son otra cosa (renderMazoActual()). Devuelve '' si no hay cartas.
+ */
+function _mazoBatallaHtml(mazo){
+  if (!mazo || !Array.isArray(mazo.cartas) || !mazo.cartas.length) return '';
+  const tile = function(rc){
+    let d = null;
+    try { d = _cartaMazoFallback(rc); } catch (e) { d = null; }
+    const nombre = (d && d.name) || String((rc && rc.name) || 'Carta');
+    const nivel = (d && d.nivel != null && d.nivel !== '') ? ('Nivel ' + d.nivel) : '';
+    const icono = (d && d.icon) || (rc && rc.iconUrls && rc.iconUrls.medium) || '';
+    const tip = esc(nombre + (nivel ? ' · ' + nivel : ''));
+    const img = (icono && urlValida(icono))
+      ? '<img src="' + esc(icono) + '" alt="' + esc(nombre) + '" loading="lazy" decoding="async">'
+      : '<span class="bt-carta-sin-img">' + esc(nombre) + '</span>';
+    return '<div class="bt-carta" title="' + tip + '">' + img + (d && d.nivel != null && d.nivel !== '' ? '<span class="bt-carta-niv">' + esc(String(d.nivel)) + '</span>' : '') + '</div>';
+  };
+  const n = mazo.cartas.length;
+  const titulo = (n === 8) ? 'Mazo usado en esta batalla' : 'Cartas usadas en esta batalla (' + n + ')';
+  const torres = Array.isArray(mazo.torres) ? mazo.torres : [];
+  const cuerpo = mazo.cartas.map(tile).join('') + (torres.length ? '<span class="bt-mazo-sep" aria-hidden="true"></span>' + torres.map(tile).join('') : '');
+  return '<details class="bt-mazo"><summary>🃏 ' + esc(titulo) + '</summary>'
+    + '<div class="bt-mazo-cartas">' + cuerpo + '</div>'
+    + '<p class="bt-mazo-nota">Son las cartas que esta cuenta usó en esta batalla; no son sus mazos actuales ni todos los que tiene.' + (torres.length ? ' Tras la línea va la tropa de torre.' : '') + '</p>'
+    + '</details>';
+}
+
 function pintarBatallasRecientes(batallas){
   var wrap = document.getElementById('mBatallasRecientesWrap');
   wrap.style.display = 'block';
@@ -7155,7 +7199,9 @@ function pintarBatallasRecientes(batallas){
     var arenaHtml = b.arenaTxt ? `<span title="${esc(arenaTip)}">${esc(b.arenaTxt)}</span>` : '<span>—</span>';
     var claseResultado = esDefensaBarco ? 'bt-empate' : ('bt-' + (b.resultado === 'victoria' || b.resultado === 'derrota' || b.resultado === 'empate' ? b.resultado : 'empate'));
 
+    var mazoHtml = _mazoBatallaHtml(b.mazoBatalla); // §PF598: cartas usadas en esta batalla (vacío si el backend no las manda)
     return `
+      <div class="bt-item">
       <div class="bt-row ${claseResultado}">
         <div class="bt-vs">${vsHtml}</div>
         <div class="bt-modo">${modoHtml}</div>
@@ -7163,6 +7209,8 @@ function pintarBatallasRecientes(batallas){
         <div class="bt-marcador">${marcadorHtml}</div>
         <div class="bt-resultado"${esDefensaBarco ? ' title="Defensa de barco: el barco del clan fue atacado; este jugador no atacó."' : ''}>${esc(txtResultado)}</div>
         <div class="bt-fecha">${b.fecha ? esc(b.fecha) : 'Fecha no registrada'}${badgesExtra ? ` <span class="bt-meta">${badgesExtra}</span>` : ''}</div>
+      </div>
+      ${mazoHtml}
       </div>`;
   }).join('')}</div>`;
 }
