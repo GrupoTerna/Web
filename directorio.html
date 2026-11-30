@@ -498,6 +498,10 @@
   .nuevo-card .dd-label{text-align:left; color:var(--text-dim); font-weight:600; white-space:nowrap; padding-right:4px;}
   .nuevo-card .dd-blank{color:var(--text-faint);}
   /* FIX (20-sep-2026 v3, pedido usuario — "para no hacer tan largos los botones, solo los íconos pequeños al lado del clan [...] y se evita la última fila"): RoyaleAPI y CWStats pasan de dos botones con texto en una fila propia al final a dos íconos junto al nombre del clan. El texto queda en aria-label/title para lectores de pantalla y al pasar el mouse. */
+  /* 29-nov-2026 (§PF592): pastilla «🚫 Vetar» de la tarjeta (usa .inactivo-btn-vetar de styles.css) y su formulario, que se abre debajo. */
+  .nuevo-card .nc-vetar{margin-top:8px;}
+  .nuevo-card .nc-vetar .inactivo-btn-vetar{padding:4px 12px; min-height:28px;}
+  .nuevo-card .nc-vetar .js-ing-vetar-wrap{margin-top:8px; text-align:left;}
   .nuevo-card .nc-clan-row{display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:4px 8px; margin-top:6px;}
   .nuevo-card .links{display:inline-flex; align-items:center; gap:4px;}
   .nuevo-card .links a{display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border:1px solid var(--line); border-radius:var(--radius-sm); transition:all .18s ease;}
@@ -2920,6 +2924,7 @@ function nuevoCardHtml(n){
   const cwOk = urlValida(n.cwstats);
   const histOk = !!n.tag; // 23-oct-2026 (tanda 2): el 📈 va siempre que haya Tag, tenga o no WhatsApp
   const alertaOk = !!n.tag && typeof esAdminLogueado === 'function' && esAdminLogueado() && !!alertaClanesDe(n.tag); // 5-nov-2026 (§PF383): el ⚠️ va entre CWStats y WhatsApp (orden RoyaleAPI, CWStats, ⚠️, WhatsApp, 📈)
+  const vetarOk = !!n.tag && typeof adminPuedeVetar === 'function' && adminPuedeVetar(); // 29-nov-2026 (pedido de la usuaria, §PF592): «🚫 Vetar» solo con la función «Vetar» (el backend vuelve a validarla en webAdminVetar)
   const wspOk = n.tieneWsp === true; // 22-oct-2026: solo llega con sesión de admin (el backend lo quita para el público); es un ícono informativo, sin enlace ni número
   const incluido = ingresoIncluido(n);
   const sem = n.guerraSemana || {};
@@ -2947,6 +2952,10 @@ function nuevoCardHtml(n){
             ${histOk ? botonHistJugador({ tag: n.tag, nombre: n.nombre }, { sinWsp: true, sinAlerta: true }) : ''}
           </div>` : ''}
         </div>
+        ${vetarOk ? `<div class="nc-vetar">
+          <button type="button" class="js-ing-vetar-btn inactivo-btn-vetar" data-tag="${esc(n.tag)}" aria-label="Vetar a ${esc(n.nombre)}">🚫 Vetar</button>
+          <div class="js-ing-vetar-wrap" style="display:none;"></div>
+        </div>` : ''}
         ${ingBadgeRivalHtml(n.esRivalTemporada, n.clanRivalDetectado, n.clanesRivalesDetectados)}
         <div class="nc-stats-grid">
           ${ingresoStatHtml(n.copas, '🏆 Copas')}
@@ -3590,6 +3599,17 @@ async function mostrarBotonActualizarIngresos(){
   }catch(err){ /* sin botón */ }
 }
 mostrarBotonActualizarIngresos();
+
+/* 29-nov-2026 (pedido de la usuaria, §PF592): «🚫 Vetar» en cada tarjeta de «Ingresos recientes». Reutiliza el formulario y el envío de la vista de cuentas inactivas
+   (_toggleFormVetarInactivo() y _enviarVetoInactivo(), assets/js/features/inactivos.js): pide la Razón, un Comentario opcional y confirmación, y llama a webAdminVetar.
+   Al vetar, la pastilla pasa a «🚫 Vetado» y queda bloqueada. El clic se escucha en el documento porque las tarjetas se repintan. */
+document.addEventListener('click', e => {
+  const btn = e.target && e.target.closest ? e.target.closest('.js-ing-vetar-btn') : null;
+  if (!btn) return;
+  const wrap = btn.closest('.nc-vetar') ? btn.closest('.nc-vetar').querySelector('.js-ing-vetar-wrap') : null;
+  if (!wrap || typeof _toggleFormVetarInactivo !== 'function') return;
+  _toggleFormVetarInactivo(wrap, btn.dataset.tag, btn);
+});
 
 inicializarToggleGraficasIngresos();
 // FIX (20-sep-2026, pedido usuario — el botón de index.html lleva a directorio.html#ingresosRecientes): el ancla se calcula antes de que el directorio y los ingresos terminen de pintarse (la página crece después), así que el navegador queda en otra zona. Al terminar ambas cargas se vuelve a posicionar en la sección.

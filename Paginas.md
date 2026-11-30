@@ -14,7 +14,7 @@ Cada página es un `.html` de la raíz con su JavaScript dentro; no hay paso de 
 | `admin.html` | Admin — Familia Terna | 553 KB | 45 | 0 |
 | `clan.html` | Clan — Familia Terna | 58 KB | 4 | 4 |
 | `comunidad.html` | Comunidad — Familia Terna | 30 KB | 1 | 0 |
-| `directorio.html` | Directorio — Familia Terna | 240 KB | 9 | 5 |
+| `directorio.html` | Directorio — Familia Terna | 241 KB | 9 | 5 |
 | `guerra.html` | Guerra en Vivo — Familia Terna | 192 KB | 12 | 3 |
 | `index.html` | Familia Terna — Comunidad Clash Royale | 83 KB | 5 | 2 |
 | `mensajes.html` | Mensajes — Familia Terna | 41 KB | 3 | 0 |
