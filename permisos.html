@@ -40,6 +40,37 @@
     padding:12px 14px; font-size:13px; color:var(--text-dim); margin-top:14px; line-height:1.5;
   }
 
+  /* §PF602 (30-nov-2026): sección «Accesos y actividad» (webAccesosListar). */
+  .accesos-panel{
+    border:1px solid var(--line); border-radius:var(--radius-sm); padding:16px 18px; margin-top:18px;
+  }
+  .accesos-cab{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+  .accesos-cab h2{font-size:18px; margin:0; color:var(--text);}
+  .accesos-nota{font-size:13px; color:var(--text-dim); line-height:1.5; margin:8px 0 0;}
+  .accesos-resumen{display:flex; gap:10px; flex-wrap:wrap; margin:12px 0; font-size:13px; color:var(--text-dim);}
+  .accesos-resumen .chip{border:1px solid var(--line); border-radius:999px; padding:3px 12px; background:var(--bg-2);}
+  .accesos-tabla-wrap{overflow-x:auto; max-width:100%;}
+  .accesos-tabla{width:100%; border-collapse:collapse; font-size:13px; min-width:640px;}
+  .accesos-tabla th{
+    text-align:left; font-weight:600; color:var(--text-faint); padding:8px 10px;
+    border-bottom:1px solid var(--line-strong); white-space:nowrap;
+  }
+  .accesos-tabla td{padding:9px 10px; border-bottom:1px solid var(--line); color:var(--text-dim); vertical-align:top;}
+  .accesos-tabla tr.es-tu td:first-child{border-left:3px solid var(--gold);}
+  .accesos-tabla .nom{color:var(--text); font-weight:700;}
+  .accesos-tabla .rel{display:block; color:var(--text-faint); font-size:12px;}
+  .estado-acceso{
+    display:inline-block; border-radius:999px; padding:2px 10px; font-size:12px; font-weight:600;
+    border:1px solid var(--line); white-space:nowrap;
+  }
+  .estado-acceso.en_linea{color:var(--ok); border-color:var(--ok);}
+  .estado-acceso.reciente{color:var(--gold); border-color:var(--gold);}
+  .estado-acceso.desconectado{color:var(--text-faint);}
+  .estado-acceso.nunca{color:var(--text-faint); border-style:dashed;}
+  .accesos-tabla details summary{cursor:pointer; color:var(--purple-light);}
+  .accesos-tabla details ul{margin:6px 0 0; padding-left:18px;}
+  .fallo-aviso{color:var(--danger);}
+
   .permisos-filtro{
     display:flex; gap:10px; align-items:center; margin:18px 0 4px; flex-wrap:wrap;
   }
@@ -180,6 +211,16 @@
     <div class="permiso-nota">
       Marca o desmarca lo que cada administrador puede hacer desde el panel web. Cada casilla de <b>Funciones</b> es una acción puntual (por ejemplo, vetar o registrar un miembro nuevo); las de <b>Clanes</b> indican en qué clanes puede tomar decisiones; las de <b>Categorías</b> controlan qué contenido de mensajes puede ver en su propio panel. Los cambios se guardan de inmediato al presionar «Guardar» y quedan anotados en el registro del sistema con quién los hizo — nadie queda sin rastro. Ningún cambio afecta las contraseñas ni los datos de contacto de nadie.
     </div>
+
+    <section class="accesos-panel" id="accesosPanel" aria-labelledby="accesosTitulo">
+      <div class="accesos-cab">
+        <h2 id="accesosTitulo">Accesos y actividad</h2>
+        <button type="button" class="btn-icono" id="btnRecargarAccesos" title="Actualizar accesos" aria-label="Actualizar accesos de administradores">↻ Actualizar</button>
+      </div>
+      <p class="accesos-nota">Quién ingresó a la web y cuándo. <b>En línea</b> es actividad en los últimos 5 minutos; <b>Reciente</b>, en los últimos 30. La hora es la de Lima. Solo cuenta a quienes tienen usuario (administradores), y se actualiza sola cada minuto mientras esta pestaña está visible.</p>
+      <div class="accesos-resumen" id="accesosResumen" aria-live="polite"></div>
+      <div id="accesosLista"><div class="empty">Cargando accesos…</div></div>
+    </section>
 
     <div class="permisos-filtro">
       <input type="text" id="permisosFiltro" placeholder="Buscar administrador por nombre o tag…" aria-label="Buscar administrador por nombre o tag" autocomplete="off">
@@ -350,7 +391,91 @@ async function verificarAccesoYCargar(){
   }
 
   cargarListado();
+  cargarAccesos();
+  iniciarRefrescoAccesos();
 }
+
+/* ---------- Accesos y actividad (§PF602) ---------- */
+
+const ACCESOS_ESTADO_TXT = { en_linea:'En línea', reciente:'Reciente', desconectado:'Desconectado', nunca:'Nunca ingresó' };
+const ACCESOS_ORDEN_ESTADO = { en_linea:0, reciente:1, desconectado:2, nunca:3 };
+let ACCESOS_TIMER = null;
+
+/** «hace 3 min», «hace 2 h», «hace 5 d»; '' si no hay dato. `ahora` es la hora del servidor. */
+function accesoRelativo(ms, ahora){
+  if(!ms) return '';
+  const seg = Math.max(0, Math.round((ahora - ms) / 1000));
+  if(seg < 60) return 'hace instantes';
+  if(seg < 3600) return `hace ${Math.floor(seg / 60)} min`;
+  if(seg < 86400) return `hace ${Math.floor(seg / 3600)} h`;
+  return `hace ${Math.floor(seg / 86400)} d`;
+}
+
+function pintarAccesos(data){
+  const resumen = document.getElementById('accesosResumen');
+  const cont = document.getElementById('accesosLista');
+  const admins = Array.isArray(data.admins) ? data.admins.slice() : [];
+  const r = data.resumen || {};
+  resumen.innerHTML =
+    `<span class="chip">En línea ahora: <b>${esc(String(r.enLinea || 0))}</b></span>` +
+    `<span class="chip">Administradores: <b>${esc(String(r.total || admins.length))}</b></span>` +
+    `<span class="chip">Nunca ingresaron: <b>${esc(String(r.nuncaIngresaron || 0))}</b></span>` +
+    `<span class="chip">Al ${esc(data.ahoraTxt || '')}</span>`;
+  if(!admins.length){
+    cont.innerHTML = '<div class="empty">No hay administradores registrados todavía.</div>';
+    return;
+  }
+  admins.sort((a, b) => {
+    const d = (ACCESOS_ORDEN_ESTADO[a.estado] ?? 9) - (ACCESOS_ORDEN_ESTADO[b.estado] ?? 9);
+    if(d) return d;
+    if(a.ultimaActividad !== b.ultimaActividad) return (b.ultimaActividad || 0) - (a.ultimaActividad || 0);
+    return (a.nombre || '').localeCompare(b.nombre || '');
+  });
+  const filas = admins.map(a => {
+    const hist = (a.historial || []).length
+      ? `<details><summary>Ver ${esc(String(a.historial.length))}</summary><ul>${a.historial.map(h => `<li>${esc(h)}</li>`).join('')}</ul></details>`
+      : '<span class="rel">—</span>';
+    const fallos = a.fallos
+      ? `<span class="${a.fallosSeguidos ? 'fallo-aviso' : ''}">${esc(String(a.fallos))}</span><span class="rel">${a.fallosSeguidos ? `${esc(String(a.fallosSeguidos))} seguidos · ` : ''}último ${esc(a.ultimoFalloTxt)}</span>`
+      : '0';
+    return `<tr class="${a.esTu ? 'es-tu' : ''}">
+      <td><span class="nom">${esc(a.nombre)}</span>${a.esTu ? ' <span class="tag-tu">Tú</span>' : ''}<span class="rel">${esc(a.id)}${a.celularFin ? ` · cel. …${esc(a.celularFin)}` : ''}</span></td>
+      <td><span class="estado-acceso ${esc(a.estado)}">${esc(ACCESOS_ESTADO_TXT[a.estado] || a.estado)}</span></td>
+      <td>${a.ultimoIngreso ? `${esc(a.ultimoIngresoTxt)}<span class="rel">${esc(accesoRelativo(a.ultimoIngreso, data.ahora))}</span>` : '—'}</td>
+      <td>${a.ultimaActividad ? `${esc(a.ultimaActividadTxt)}<span class="rel">${esc(accesoRelativo(a.ultimaActividad, data.ahora))}</span>` : '—'}</td>
+      <td>${esc(String(a.ingresos || 0))}</td>
+      <td>${fallos}</td>
+      <td>${hist}</td>
+    </tr>`;
+  }).join('');
+  cont.innerHTML = `<div class="accesos-tabla-wrap"><table class="accesos-tabla">
+    <thead><tr><th scope="col">Administrador</th><th scope="col">Estado</th><th scope="col">Último ingreso</th><th scope="col">Última actividad</th><th scope="col">Ingresos</th><th scope="col">Fallos</th><th scope="col">Historial</th></tr></thead>
+    <tbody>${filas}</tbody></table></div>`;
+}
+
+async function cargarAccesos(){
+  const cont = document.getElementById('accesosLista');
+  try{
+    const data = await apiGetAuth('webAccesosListar', {});
+    if(manejarRespuestaAuth(data)) return;
+    if(!data || !data.ok){
+      if(/no tienes acceso/i.test(String((data && data.error) || ''))){ mostrarSinAcceso(); return; }
+      cont.innerHTML = `<div class="msg msg-error">${esc((data && data.error) || 'No se pudieron cargar los accesos.')}</div>`;
+      return;
+    }
+    pintarAccesos(data);
+  }catch(err){
+    cont.innerHTML = `<div class="msg msg-error">Error de conexión: ${esc(err.message)}</div>`;
+  }
+}
+
+/** Refresco cada 60 s, solo con la pestaña visible; al volver a verla se actualiza de inmediato. */
+function iniciarRefrescoAccesos(){
+  if(ACCESOS_TIMER) return;
+  ACCESOS_TIMER = setInterval(() => { if(document.visibilityState === 'visible') cargarAccesos(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') cargarAccesos(); });
+}
+document.getElementById('btnRecargarAccesos').addEventListener('click', () => cargarAccesos());
 
 async function cargarListado(){
   const cont = document.getElementById('permisosLista');

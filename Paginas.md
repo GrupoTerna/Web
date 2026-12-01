@@ -20,7 +20,7 @@ Cada página es un `.html` de la raíz con su JavaScript dentro; no hay paso de 
 | `mensajes.html` | Mensajes — Familia Terna | 41 KB | 3 | 0 | [`paginas/mensajes/`](paginas/mensajes/README.md) |
 | `noticias.html` | Noticias — Familia Terna | 41 KB | 2 | 0 | [`paginas/noticias/`](paginas/noticias/README.md) |
 | `perfil.html` | Perfil de jugador — Familia Terna | 536 KB | 10 | 2 | [`paginas/perfil/`](paginas/perfil/README.md) |
-| `permisos.html` | Permisos — Familia Terna | 32 KB | 3 | 0 | [`paginas/permisos/`](paginas/permisos/README.md) |
+| `permisos.html` | Permisos — Familia Terna | 39 KB | 4 | 0 | [`paginas/permisos/`](paginas/permisos/README.md) |
 | `sorteo.html` | Ruleta de Sorteo — Familia Terna | 109 KB | 0 | 0 | [`paginas/sorteo/`](paginas/sorteo/README.md) |
 | `torneos.html` | Torneos — Familia Terna | 41 KB | 2 | 1 | [`paginas/torneos/`](paginas/torneos/README.md) |
 
@@ -97,7 +97,7 @@ Cada página es un `.html` de la raíz con su JavaScript dentro; no hay paso de 
 
 - **Título:** Permisos — Familia Terna.
 - **Scripts propios:** ninguno (solo los compartidos).
-- **Endpoints del backend** (3): `webAdminMisPermisos`, `webPermisosGuardar`, `webPermisosListar`.
+- **Endpoints del backend** (4): `webAccesosListar`, `webAdminMisPermisos`, `webPermisosGuardar`, `webPermisosListar`.
 
 ### `sorteo.html`
 

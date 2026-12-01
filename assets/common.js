@@ -7,6 +7,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   marcarNavActiva();
   actualizarNavCta();
+  if (typeof iniciarLatidoAdmin === 'function') iniciarLatidoAdmin(); // §PF602: latido de actividad del admin (auth.js)
   fitOneLineAll();
 });
 window.addEventListener('resize', () => {

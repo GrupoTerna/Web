@@ -147,3 +147,38 @@ function cerrarSesionAdmin(){
     return Promise.resolve();
   }
 }
+
+/**
+ * iniciarLatidoAdmin() — §PF602 (30-nov-2026)
+ * Mientras haya sesión de admin y la pestaña esté visible, manda `webAdminPing` cada 3 minutos para que el
+ * backend anote la «última actividad» (estado «En línea» del panel de permisos, 61_Registro_Accesos.gs).
+ * Una pestaña abierta pero oculta no cuenta como conectada. Si el backend dice que la sesión venció, se detiene
+ * (el aviso de sesión vencida ya lo da cada página al usar su token). No hace nada fuera del navegador.
+ * NO se arranca al cargar este archivo (en las pruebas con jsdom un intervalo vivo cuelga el proceso): lo arranca
+ * assets/common.js en DOMContentLoaded. El intervalo existe aunque aún no haya sesión: cada tick mira el token, así que
+ * un inicio de sesión sin recargar la página también queda cubierto.
+ */
+const LATIDO_ADMIN_MS = 3 * 60 * 1000;
+let _latidoAdminTimer = null;
+function _latidoAdminEnviar(){
+  try{
+    if(typeof document === 'undefined' || document.visibilityState !== 'visible') return;
+    if(!localStorage.getItem(SESSION_KEY_ADMIN) || typeof apiGetAuth !== 'function') return;
+    Promise.resolve(apiGetAuth('webAdminPing', {})).then(function(res){
+      if(res && res.ok === false && res.sesionVencida && _latidoAdminTimer){
+        clearInterval(_latidoAdminTimer);
+        _latidoAdminTimer = null;
+      }
+    }, function(){ /* sin red: el siguiente latido lo reintenta */ });
+  }catch(_){ /* nunca debe romper la página */ }
+}
+function iniciarLatidoAdmin(){
+  try{
+    if(_latidoAdminTimer || typeof document === 'undefined' || typeof setInterval !== 'function') return;
+    _latidoAdminTimer = setInterval(_latidoAdminEnviar, LATIDO_ADMIN_MS);
+    if(_latidoAdminTimer && typeof _latidoAdminTimer.unref === 'function') _latidoAdminTimer.unref();
+    document.addEventListener('visibilitychange', function(){
+      if(document.visibilityState === 'visible') _latidoAdminEnviar();
+    });
+  }catch(_){ /* se ignora */ }
+}

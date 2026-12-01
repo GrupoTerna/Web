@@ -4,11 +4,11 @@
 
 | Dato | Valor |
 |---|---|
-| Archivo | [`permisos.html`](../../permisos.html) (32 KB, con su JavaScript dentro) |
+| Archivo | [`permisos.html`](../../permisos.html) (39 KB, con su JavaScript dentro) |
 | Título | Permisos — Familia Terna |
 | ¿La indexan los buscadores? | No: `robots.txt` pide que no (`Disallow: /permisos.html`) |
-| Endpoints del backend | 3 |
-| Última entrada del CHANGELOG | 06-nov-2026 (13 entradas con esta página) |
+| Endpoints del backend | 4 |
+| Última entrada del CHANGELOG | 30-nov-2026 (15 entradas con esta página) |
 
 ## Encabezados fijos del HTML
 
@@ -16,6 +16,7 @@ Son los `h1` y `h2` escritos en el HTML; los que arma el JavaScript al cargar lo
 
 - h1: No tienes acceso a esta sección
 - h1: Permisos de administradores
+- h2: Accesos y actividad
 
 ## Scripts
 
@@ -26,6 +27,7 @@ Son los `h1` y `h2` escritos en el HTML; los que arma el JavaScript al cargar lo
 
 Nombres de acción que el HTML manda al Web App (`Base/src/38_Web_Endpoints.gs` del repo `Backend`):
 
+- `webAccesosListar`
 - `webAdminMisPermisos`
 - `webPermisosGuardar`
 - `webPermisosListar`
@@ -38,6 +40,7 @@ Pruebas de `test/` que nombran esta página (se corren con `npm test`):
 
 - [`test/clanes-por-tag-6d.test.js`](../../test/clanes-por-tag-6d.test.js)
 - [`test/nav-permisos-dom.test.js`](../../test/nav-permisos-dom.test.js)
+- [`test/permisos-accesos-dom.test.js`](../../test/permisos-accesos-dom.test.js)
 
 ## Dónde está el detalle
 
