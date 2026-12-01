@@ -1,0 +1,127 @@
+/* PDF de la temporada (30-nov-2026, §PF599 punto 2, pedido de la usuaria).
+ * Genera, en el navegador y sin pedir nada nuevo al backend, una tabla de TODOS los clanes con las columnas N.º, Tag, Nombre, Rango y Clan,
+ * seguidas de las cuadrículas de Ataques, Barcos y Medallas, una columna por semana ya jugada de la temporada elegida en «Valores semanales»
+ * (lo que no se jugó no sale como 0: la celda queda vacía) y el resumen de cada una (Total o Prom). Los datos son los mismos que pinta guerra.html.
+ * Cómo se hace el PDF: con la impresión del navegador («Guardar como PDF»), no con una librería. Motivos: la CSP de guerra.html solo deja cargar
+ * scripts propios y los nombres de los jugadores traen emojis y símbolos que una fuente estándar de PDF no dibuja.
+ * Los datos que recibe son los de guerra.html (controlTemporada, semanasTemporada); usa esc() y fmtNum() de util.js. */
+
+const PDF_TEMPORADA_ID = 'pdfTemporadaImpresion';
+const PDF_TEMPORADA_PAGINA_ID = 'pdfTemporadaPagina';
+const PDF_TEMPORADA_UMBRAL = 16;
+let _pdfTemporadaDatos = null;
+let _pdfTemporadaLimpiar = null;
+
+/** Los datos que usa el botón; guerra.html los registra cada vez que pinta «Valores semanales». `opc`: { clanes:[{ nombre, filas }], semanas:[etiquetas], temporada, umbral }. */
+function registrarPdfTemporada(opc){
+  _pdfTemporadaDatos = opc && Array.isArray(opc.clanes) && Array.isArray(opc.semanas) && opc.semanas.length ? opc : null;
+  const btn = document.getElementById('pdfTemporadaBtn');
+  if (btn) btn.hidden = !_pdfTemporadaDatos;
+}
+
+function _pdfNumONull(x){ return (x === null || x === undefined) ? null : (Number(x) || 0); }
+function _pdfDiasOpc(m, i){
+  const arr = Array.isArray(m && m.opc) ? m.opc : [];
+  const o = arr[i];
+  const c = Array.isArray(o) ? o.length : (Number(o) || 0);
+  return Math.max(0, Math.min(4, c));
+}
+/** Celda de una semana. Ataques (conColor) usa los mismos criterios que la pantalla: verde desde el umbral (que baja 4 por cada día opcional), amarillo parcial,
+ * rojo el 0 y gris el 0 de una semana con los 4 días opcionales (el clan ya había cruzado la meta: no hacía falta atacar). `null` = no estuvo: vacía. */
+function _pdfCeldaSemana(m, i, conColor, umbral){
+  const sem = m && Array.isArray(m.semanas) ? m.semanas : [];
+  const n = _pdfNumONull(sem[i]);
+  if (n === null) return '<td></td>';
+  if (!conColor) return `<td>${esc(fmtNum(n))}</td>`;
+  const opc = _pdfDiasOpc(m, i);
+  let clase = 'pdf-t-parc';
+  if (n === 0 && opc === 4) clase = 'pdf-t-opc';
+  else if (n >= umbral - 4 * opc) clase = 'pdf-t-full';
+  else if (n === 0) clase = 'pdf-t-cero';
+  return `<td class="${clase}">${n}</td>`;
+}
+function _pdfCeldaResumen(m){
+  const x = _pdfNumONull(m && (m.resumen ?? m.total ?? m.prom));
+  return `<td class="pdf-t-res">${x === null ? '' : esc(fmtNum(x))}</td>`;
+}
+function _pdfFecha(sep){
+  try{ return new Date().toLocaleDateString(sep ? 'sv-SE' : 'es-PE', { timeZone:'America/Lima', ...(sep ? {} : { day:'2-digit', month:'2-digit', year:'numeric' }) }); }
+  catch(e){ return ''; }
+}
+/** Título del documento; el navegador lo propone como nombre del archivo PDF. */
+function tituloPdfTemporada(opc){
+  const sem = opc.semanas;
+  const rango = sem.length > 1 ? `${sem[0]} a ${sem[sem.length - 1]}` : sem[0];
+  return `Guerra - ${opc.temporada ? 'Temporada ' + opc.temporada + ' - ' : ''}${rango} - ${_pdfFecha(true)}`.replace(/[\\/:*?"<>|]/g, '-');
+}
+
+/** Arma el HTML del PDF (tabla de todos los clanes). Es pura: no toca el documento. */
+function htmlPdfTemporada(opc){
+  const semanas = opc.semanas;
+  const umbral = Number.isFinite(opc.umbral) ? opc.umbral : PDF_TEMPORADA_UMBRAL;
+  const nCols = semanas.length + 1;
+  const grupos = [
+    { clave:'ataques', nombre:'Ataques', color:true, clase:'pdf-g-atq' },
+    { clave:'barcos', nombre:'Barcos', color:false, clase:'pdf-g-brc' },
+    { clave:'puntaje', nombre:'Medallas', color:false, clase:'pdf-g-pje' },
+  ];
+  const resumenDe = { ataques:'Total', barcos:'Total', puntaje:'Prom' };
+  const encabezado1 = `<tr><th rowspan="2">N.º</th><th rowspan="2">Tag</th><th rowspan="2">Nombre</th><th rowspan="2">Rango</th><th rowspan="2">Clan</th>`
+    + grupos.map(g => `<th class="${g.clase}" colspan="${nCols}">${g.nombre}</th>`).join('') + '</tr>';
+  const encabezado2 = '<tr>' + grupos.map(g => semanas.map(s => `<th class="${g.clase}">${esc(s)}</th>`).join('') + `<th class="${g.clase}">${resumenDe[g.clave]}</th>`).join('') + '</tr>';
+  let n = 0;
+  const filas = [];
+  opc.clanes.forEach(c => {
+    (c.filas || []).forEach(f => {
+      n++;
+      const nombre = esc(f.nombre || f.tag || '—') + (f.activo === false ? ' <span class="pdf-t-inact">(inactivo)</span>' : '');
+      const celdas = grupos.map(g => semanas.map((s, i) => _pdfCeldaSemana(f[g.clave], i, g.color, umbral)).join('') + _pdfCeldaResumen(f[g.clave])).join('');
+      filas.push(`<tr><td class="pdf-t-n">${n}</td><td class="pdf-t-tag">${esc(f.tag || '')}</td><td class="pdf-t-nom">${nombre}</td><td>${esc(f.rango || '—')}</td><td class="pdf-t-clan">${esc(c.nombre)}</td>${celdas}</tr>`);
+    });
+  });
+  const cabecera = `<h1>Guerra · Valores semanales${opc.temporada ? ' · Temporada ' + esc(opc.temporada) : ''}</h1>`
+    + `<p class="pdf-t-sub">Semanas jugadas: ${esc(semanas.join(', '))} · ${n} jugador(es) · generado el ${esc(_pdfFecha(false))} (hora de Lima). La celda vacía es una semana en que el jugador no estuvo en el clan o que aún no se juega.</p>`
+    + `<p class="pdf-t-sub"><span class="pdf-t-leyenda pdf-t-full">verde</span> semana completa · <span class="pdf-t-leyenda pdf-t-parc">amarillo</span> ataques parciales · <span class="pdf-t-leyenda pdf-t-cero">rojo</span> no atacó · <span class="pdf-t-leyenda pdf-t-opc">gris</span> el clan ya había cruzado la meta y atacar era opcional.</p>`;
+  return `${cabecera}<table class="pdf-t"><thead>${encabezado1}${encabezado2}</thead><tbody>${filas.join('')}</tbody></table>`;
+}
+
+/** Abre la impresión del navegador con solo la tabla del PDF visible; al terminar deja la página como estaba. */
+function imprimirPdfTemporada(){
+  if (!_pdfTemporadaDatos) return false;
+  if (typeof _pdfTemporadaLimpiar === 'function') _pdfTemporadaLimpiar();
+  const opc = _pdfTemporadaDatos;
+  const cont = document.createElement('div');
+  cont.id = PDF_TEMPORADA_ID;
+  cont.className = 'pdf-temporada-print';
+  cont.innerHTML = htmlPdfTemporada(opc);
+  const pagina = document.createElement('style');
+  pagina.id = PDF_TEMPORADA_PAGINA_ID;
+  pagina.textContent = '@page{size:A4 landscape;margin:8mm}';
+  const tituloOriginal = document.title;
+  document.body.appendChild(cont);
+  document.head.appendChild(pagina);
+  document.body.classList.add('imprimiendo-pdf-temporada');
+  document.title = tituloPdfTemporada(opc);
+  let limpiado = false;
+  const limpiar = () => {
+    if (limpiado) return;
+    limpiado = true;
+    window.removeEventListener('afterprint', limpiar);
+    cont.remove();
+    pagina.remove();
+    document.body.classList.remove('imprimiendo-pdf-temporada');
+    document.title = tituloOriginal;
+    if (_pdfTemporadaLimpiar === limpiar) _pdfTemporadaLimpiar = null;
+  };
+  _pdfTemporadaLimpiar = limpiar;
+  window.addEventListener('afterprint', limpiar);
+  try{ window.print(); }
+  catch(e){ limpiar(); return false; }
+  setTimeout(limpiar, 60000); // por si el navegador no avisa que terminó la impresión (algunos móviles)
+  return true;
+}
+
+document.addEventListener('click', e => {
+  const b = e.target && e.target.closest && e.target.closest('#pdfTemporadaBtn');
+  if (b) imprimirPdfTemporada();
+});
