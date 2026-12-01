@@ -12,6 +12,14 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 **Los pendientes del frontend ya no se llevan aquí: están en `Pendientes.md` del repo `Backend`** (grupo C, «Solo falta probar en navegador o celular», y los de Apps Script que también tocan a `Web`). Al abrir uno nuevo se agrega allí con su `§PF`; al cerrarlo se borra de allí y se anota en su sección del contexto. La lista anterior de esta sección (93 entradas) sigue en git: `git show 3c35049:CHANGELOG.md`. `[→ Contexto_Base_Web.md §PF547]`
 
+## 1-dic-2026
+
+- **`assets/js/features/pdf-temporada.js` (nuevo: `registrarPdfTemporada()`, `htmlPdfTemporada()`, `imprimirPdfTemporada()`), `assets/styles.css` (bloque `#pdfTemporadaImpresion`, solo al imprimir), `guerra.html` (botón `#pdfTemporadaBtn` en «Valores semanales» y llamada a `registrarPdfTemporada()` al pintar la sección):** botón «📄 PDF» que abre la impresión del navegador con una tabla de todos los clanes: N.º, Tag, Nombre, Rango y Clan, más Ataques, Barcos y Medallas por semana jugada con su Total o Prom; semana no jugada vacía, el 0 de una semana con los 4 días opcionales en gris. Pedido de la usuaria; `PF599` punto 2.
+
+- **`sw.js` v348:** `guerra.html`, `assets/styles.css` y `assets/js/features/pdf-temporada.js` (nuevo, en `CORE_ASSETS`). `PF599`.
+
+- **`test/pdf-temporada-dom.test.js` (nuevo, 11 pruebas):** columnas, numeración continua, celdas vacías, colores, escape del nombre, título del archivo y limpieza tras imprimir. `PF599`.
+
 ## 30-nov-2026
 
 - **`assets/common.js` (en `DOMContentLoaded` llama a `iniciarLatidoAdmin()`), `assets/js/core/auth.js` (`iniciarLatidoAdmin()`, `_latidoAdminEnviar()` y `LATIDO_ADMIN_MS`, nuevas al final del archivo):** con sesión de admin y la pestaña visible, manda `webAdminPing` cada 3 minutos (y de inmediato al volver a ver la pestaña) para que el backend anote la última actividad; se detiene si el backend responde `sesionVencida`; no hace nada sin sesión ni fuera del navegador. El arranque está en `common.js` y no en `auth.js` a propósito: un intervalo creado al cargar `auth.js` dejaba colgadas tres pruebas con jsdom (`nav-permisos-dom`, `noticias-pagina-dom`, `inactivos-dom`). `PF602`.

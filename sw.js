@@ -373,7 +373,8 @@
 // v345 (29-nov-2026): directorio.html cambió (CORE_ASSETS) -- en «Ingresos recientes», los cuadritos de «Promedio general por día» (⚔️ Ataques, ⭐ Medallas y 🚢 Barcos) dejan el emoji y la etiqueta en una sola línea, igual que los de «Semana actual» (pedido de la usuaria).
 // v346 (30-nov-2026): perfil.html cambió (CORE_ASSETS) -- cada batalla de «Batallas más recientes» muestra, plegado, el mazo o las cartas que se usaron en esa batalla (§PF598).
 // v347 (30-nov-2026): permisos.html, assets/common.js y assets/js/core/auth.js cambiaron (CORE_ASSETS) -- permisos.html trae la sección «Accesos y actividad» (webAccesosListar) y auth.js (arrancado desde common.js) manda un latido (webAdminPing) cada 3 min con sesión de admin y la pestaña visible, para el estado «En línea» (§PF602).
-const CACHE_NAME = 'terna-static-v347';
+// v348 (1-dic-2026): guerra.html, assets/styles.css y el nuevo assets/js/features/pdf-temporada.js cambiaron (CORE_ASSETS) -- «Valores semanales» trae el botón «📄 PDF» con la tabla de todos los clanes (Ataques, Barcos y Medallas de las semanas jugadas) para guardar como PDF (§PF599).
+const CACHE_NAME = 'terna-static-v348';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y
@@ -409,6 +410,7 @@ const CORE_ASSETS = [
   'assets/js/features/promedio-general-guerra.js',
   'assets/js/features/roster-tabla.js',
   'assets/js/features/grid-guerra.js',
+  'assets/js/features/pdf-temporada.js',
   'assets/js/features/join-modal.js',
   'assets/Im%C3%A1genes/Logo%20Terna/logo-cuadrado.jpg',
   'assets/Im%C3%A1genes/Logo%20Terna/icon-192.png',
