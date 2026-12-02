@@ -7272,7 +7272,8 @@ async function verHistorialGuerraPerfil(){
   try{
     var data = await apiGet('webHistorialGuerraComparador', { tag1: TAG_PERFIL, tag2: '' }, { conSesion: true });
     if (!data || data.error) throw new Error((data && data.error) || 'sin respuesta');
-    var regs = histSoloGuerra(Array.isArray(data.a) ? data.a : []);
+    // 2-dic-2026 (§PF611): además de los días, las semanas anteriores que solo existen en RoyaleAPI (`sa`, con su insignia y contando 4 días cada una), igual que el modal 📈.
+    var regs = histConSemanasApi(histSoloGuerra(Array.isArray(data.a) ? data.a : []), data.sa);
     histPintarEn(wrap, regs, HIST_FILAS_INICIALES);
   }catch(err){
     wrap.innerHTML = `<div class="empty">${esc(msgErrorJson(err, 'No se pudo cargar el historial de guerra'))}</div>`;

@@ -323,12 +323,13 @@ function histClaseColorAtaques(r){
   if (!r) return '';
   if (histEsFalta(r)) return 'hist-cero';
   const a = r.ataques || 0;
+  if (histEsApi(r)) return a >= HIST_ATAQUES_SEMANA_API ? 'hist-a4' : (a >= 1 ? 'hist-a13' : ''); // semana: verde con los 16, amarillo con menos
   if (a >= HIST_ATAQUES_MAX) return 'hist-a4';
   if (a >= 1) return 'hist-a13'; // 1, 2 o 3 ataques: amarillo (la usuaria confirmó el 22-oct-2026 que el 1 también va en amarillo)
   return '';
 }
 function histCerrar(){ const f = document.getElementById('histFondo'); if (f) f.classList.remove('abierto'); histSolicitud++; histCerrarPop(); } // 5-nov-2026 (§PF375): sin error si Esc llega antes de que exista la ventana del 📈
-let histTag = '', histNombre = '', histRegsA = [];
+let histTag = '', histNombre = '', histRegsA = [], histSemanasA = []; // histSemanasA: semanas de RoyaleAPI (`sa`) del jugador abierto, ya sin las que tienen detalle diario
 /* Solo días de guerra (jueves a domingo): un registro de lunes a miércoles es entrenamiento y no se muestra ni se cuenta. */
 function histSoloGuerra(regs){
   const guerra = (Array.isArray(regs) ? regs : []).filter(r => {
@@ -339,22 +340,36 @@ function histSoloGuerra(regs){
   });
   return guerraAValoresDiarios(guerra); // util.js: fame y barcos del día (el backend los manda acumulados de la semana)
 }
+/* 2-dic-2026 (pedido de la usuaria, §PF611): semanas anteriores a junio que solo existen en RoyaleAPI, como TOTAL semanal sin detalle por día. El backend las manda aparte (`sa`, solo con un jugador y solo las semanas sin detalle diario). Cada una vale HIST_DIAS_API días de guerra en los conteos y lleva `fuenteApi: true`, que es lo que la distingue de una fila diaria: insignia en la tabla, sin «completo/incompleto» y fuera del análisis por día. NUNCA pasan por histSoloGuerra() (convertiría su fame y sus barcos como si fueran acumulados). `fecha` es el domingo de esa semana. */
+const HIST_DIAS_API = 4;
+const HIST_ATAQUES_SEMANA_API = HIST_ATAQUES_MAX * HIST_DIAS_API; // 16: lo máximo de una semana
+const histEsApi = r => !!r && r.fuenteApi === true;
+function histSemanasApi(sa){
+  return (Array.isArray(sa) ? sa : []).filter(w => w && w.fecha && Number(w.temporada) > 0 && Number(w.semana) > 0).map(w => ({
+    fecha: String(w.fecha), temporada: Number(w.temporada), semana: Number(w.semana), clan: String(w.clan || ''),
+    ataques: Number(w.ataques) || 0, fame: Number(w.fame) || 0, barcos: Number(w.barcos) || 0, fuenteApi: true
+  }));
+}
+/* Filas diarias (ya pasadas por histSoloGuerra) + semanas de RoyaleAPI, en una sola lista para histPintarEn(). */
+function histConSemanasApi(diarios, sa){ return (Array.isArray(diarios) ? diarios : []).concat(histSemanasApi(sa)); }
 /* Un día con `opcional: true` (meta ya cruzada por el clan) con 0 ataques no cuenta como falta. */
-const histEsFalta = r => !r.ataques && r.opcional !== true;
+const histEsFalta = r => !r.ataques && r.opcional !== true; // una semana de RoyaleAPI con 0 ataques cuenta sus 4 días como 0 (histStats)
 /* Día en curso (aún no cerrado): su fila se sombrea. Si tiene menos de 4 ataques y no es opcional, el número lleva un asterisco en superíndice con su nota al pie. El 0 se sigue mostrando tal como está registrado. */
 function histHoyIso(){ const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}`; }
-const histPendiente = (r, hoyIso) => !!r && r.fecha === hoyIso && r.opcional !== true && (r.ataques || 0) < HIST_ATAQUES_MAX;
+const histPendiente = (r, hoyIso) => !!r && !histEsApi(r) && r.fecha === hoyIso && r.opcional !== true && (r.ataques || 0) < HIST_ATAQUES_MAX;
 const HIST_ASTERISCO = '<sup class="hist-ast" title="Día en curso: todavía tiene ataques pendientes" aria-hidden="true">*</sup><span class="hist-sr"> (día en curso, con ataques pendientes)</span>';
 function histStats(regs){
-  const n = regs.length;
+  const peso = r => histEsApi(r) ? HIST_DIAS_API : 1;
+  const n = regs.reduce((a, r) => a + peso(r), 0);
   const t = (k) => regs.reduce((a, r) => a + (r[k] || 0), 0);
-  return { n, ceros: regs.filter(histEsFalta).length, atq: t('ataques'), fame: t('fame'), barcos: t('barcos') };
+  const semApi = regs.filter(histEsApi);
+  return { n, ceros: regs.reduce((a, r) => a + (histEsFalta(r) ? peso(r) : 0), 0), atq: t('ataques'), fame: t('fame'), barcos: t('barcos'), semApi: semApi.length, diasApi: semApi.length * HIST_DIAS_API };
 }
 /* 23-nov-2026 (pedido de la usuaria): pastilla Todos / Completos / Incompletos y su análisis por día de la semana y por barcos. Incompleto = día de guerra ya cerrado y obligatorio con menos de 4 ataques, incluidos los 0. Completo = 4 ataques o día opcional (meta ya cruzada). El día en curso con menos de 4 no es ni una cosa ni otra (todavía puede atacar). El estado vive a nivel de módulo para que sobreviva a «Ver más» y a cada repintado; histAbrir() lo vuelve a «Todos» al abrir otro jugador. [→ Contexto_Base_Web.md §PF560] */
 let histFiltroAtaques = 'todos'; // 'todos' | 'completos' | 'incompletos'
 /* Día con `opcional: true` = el clan ya había cruzado la meta antes de ese día de guerra: sus ataques ya no son obligatorios y el día cuenta como COMPLETO tenga 0, 1, 2, 3 o 4 ataques (pedido de la usuaria, 23-nov-2026). Si el clan cruzó al cerrar el sábado, el domingo es opcional, pero jueves a sábado siguen siendo obligatorios: un sábado con 3 ataques sigue incompleto aunque el domingo se haga 1 y la suma dé 12; cada día se juzga por separado, nunca se suman ataques de un día al otro. */
-const histEsCompleto = r => !!r && (r.opcional === true || (r.ataques || 0) >= HIST_ATAQUES_MAX);
-const histEsIncompleto = (r, hoyIso) => !!r && r.opcional !== true && (r.ataques || 0) < HIST_ATAQUES_MAX && !histPendiente(r, hoyIso);
+const histEsCompleto = r => !!r && !histEsApi(r) && (r.opcional === true || (r.ataques || 0) >= HIST_ATAQUES_MAX);
+const histEsIncompleto = (r, hoyIso) => !!r && !histEsApi(r) && r.opcional !== true && (r.ataques || 0) < HIST_ATAQUES_MAX && !histPendiente(r, hoyIso);
 const HIST_DIAS_GUERRA = ['J', 'V', 'S', 'D'];
 /* Por cada día de la semana de guerra: días cerrados que contaban (sin opcionales ni el día en curso), cuántos quedaron incompletos, cuántos ataques faltaron y los barcos de esos días. Aparte, barcos en días incompletos frente a completos. `regs` ya pasó por histSoloGuerra(). */
 function histAnalisisIncompletos(regs, hoyIso){
@@ -666,13 +681,17 @@ function histListaNotasHtml(notas, hayHoy, hayPend){
   if (hayPend) todas.push('<sup class="hist-ast" aria-hidden="true">*</sup> Día en curso: todavía tiene ataques pendientes.');
   return `<ul class="hist-nota hist-nota-lista">${todas.map(n => `<li>${n}</li>`).join('')}</ul>`;
 }
-function histNotasPieHtml(filtrado, hayHoy, hayPend){
+function histNotasPieHtml(filtrado, hayHoy, hayPend, semanasEnTabla){
   const notas = [
     'Un 0 es un día de guerra en el que estuvo registrado y no atacó.',
     'Los días anteriores a su ingreso al clan no aparecen.',
     'Un día marcado como opcional (meta ya cruzada) no cuenta como falta.',
     'Solo se muestran días de guerra, no de entrenamiento.'
   ];
+  if (semanasEnTabla) notas.push(
+    'Las filas con «RoyaleAPI · semana» son semanas anteriores que solo existen como total semanal, sin detalle por día: cada una cuenta como 4 días de guerra, aparece con el domingo de esa semana y el color se juzga sobre 16 ataques.',
+    'Esas semanas no entran en «Completos» ni «Incompletos» ni en el análisis por día de la semana, porque no se sabe qué día falló; en «Días con 0 ataques» solo cuentan (4 días) si la semana entera fue 0.'
+  );
   if (filtrado) notas.push(
     'Incompleto: día obligatorio ya cerrado con menos de 4 ataques (incluye los 0).',
     'Completo: 4 ataques, o un día opcional (el clan ya había cruzado la meta) con los que haya hecho.',
@@ -697,11 +716,11 @@ function histCuerpoDiaHtml(registros, limite){
   const nCon = porAtaques.filter(conBarcos).length, nSin = porAtaques.length - nCon;
   const fb = histFiltroBarcos;
   const base = fb === 'con' ? porAtaques.filter(conBarcos) : fb === 'sin' ? porAtaques.filter(r => !conBarcos(r)) : porAtaques;
-  const datos = base.map((r, i) => ({ r, n: i + 1, v: [i + 1, r.fecha, Number(r.temporada) > 0 ? Number(r.temporada) : null, Number(r.semana) > 0 ? Number(r.semana) : null, histDiaLetra(r.fecha), r.ataques || 0, r.barcos || 0, r.fame || 0] }));
+  const datos = base.map((r, i) => ({ r, n: i + 1, v: [i + 1, r.fecha, Number(r.temporada) > 0 ? Number(r.temporada) : null, Number(r.semana) > 0 ? Number(r.semana) : null, histEsApi(r) ? 'J–D' : histDiaLetra(r.fecha), r.ataques || 0, r.barcos || 0, r.fame || 0] }));
   histFilasBase.dia = datos;
   const lista = histFilasTabla('dia', datos);
   const visibles = lista.slice(0, limite);
-  const hayHoy = visibles.some(x => x.r.fecha === hoyIso), hayPend = visibles.some(x => histPendiente(x.r, hoyIso));
+  const hayHoy = visibles.some(x => !histEsApi(x.r) && x.r.fecha === hoyIso), hayPend = visibles.some(x => histPendiente(x.r, hoyIso));
   const ord = histEst('dia').ord;
   const sombrear = !(ord && ord.c > 1); // el sombreado alterno por semana solo tiene sentido si las filas siguen el orden de las fechas
   let semPrev = null, semAlt = false;
@@ -709,9 +728,11 @@ function histCuerpoDiaHtml(registros, limite){
     const sem = histClaveSemana(r);
     if (semPrev !== null && sem !== semPrev) semAlt = !semAlt;
     semPrev = sem;
-    const clases = [histClaseColorAtaques(r), sombrear && semAlt ? 'hist-sem-b' : '', r.fecha === hoyIso ? 'hist-hoy' : ''].filter(Boolean).join(' ');
+    const clases = [histClaseColorAtaques(r), sombrear && semAlt ? 'hist-sem-b' : '', (!histEsApi(r) && r.fecha === hoyIso) ? 'hist-hoy' : '', histEsApi(r) ? 'hist-api-fila' : ''].filter(Boolean).join(' ');
     const barcos = r.barcos || 0, fame = r.fame || 0;
-    return `<tr class="${clases}"><td>${num}</td><td>${histFechaDMA(r.fecha)}${r.fecha === hoyIso ? ' · en curso' : ''}${r.opcional === true ? ' · opcional (meta cruzada)' : ''}</td><td class="hist-c-tem">${histTemporadaTxt(r)}</td><td class="hist-c-sem">${histSemanaTxt(r)}</td><td class="hist-c-dia">${histDiaLetra(r.fecha)}</td><td class="hist-c-atq">${fmtNum(r.ataques || 0)}${histPendiente(r, hoyIso) ? HIST_ASTERISCO : ''}</td><td class="${barcos ? 'hist-c-bar' : 'hist-c-cero'}">${fmtNum(barcos)}</td><td class="${fame ? 'hist-c-med' : 'hist-c-cero'}">${fmtNum(fame)}</td></tr>`;
+    const api = histEsApi(r);
+    const insignia = api ? ` <span class="hist-api" title="Total semanal de RoyaleAPI${r.clan ? ' (' + esc(r.clan) + ')' : ''}: no hay detalle por día. Cuenta como ${HIST_DIAS_API} días de guerra.">RoyaleAPI · semana</span>` : '';
+    return `<tr class="${clases}"><td>${num}</td><td>${histFechaDMA(r.fecha)}${api ? '' : (r.fecha === hoyIso ? ' · en curso' : '')}${r.opcional === true ? ' · opcional (meta cruzada)' : ''}${insignia}</td><td class="hist-c-tem">${histTemporadaTxt(r)}</td><td class="hist-c-sem">${histSemanaTxt(r)}</td><td class="hist-c-dia">${api ? 'J–D' : histDiaLetra(r.fecha)}</td><td class="hist-c-atq">${fmtNum(r.ataques || 0)}${histPendiente(r, hoyIso) ? HIST_ASTERISCO : ''}</td><td class="${barcos ? 'hist-c-bar' : 'hist-c-cero'}">${fmtNum(barcos)}</td><td class="${fame ? 'hist-c-med' : 'hist-c-cero'}">${fmtNum(fame)}</td></tr>`;
   }).join('');
   const pastillas = (attr, aria, etiqueta, items, actual) => `<div class="hist-filtro" role="group" aria-label="${aria}"><span class="hist-filtro-et">${etiqueta}</span>${items.map(([k, t, c]) => `<button type="button" class="btn-solo-cero hist-pastilla" ${attr}="${k}" aria-pressed="${actual === k}">${t} (${c})</button>`).join('')}</div>`;
   let cuerpoTabla;
@@ -720,19 +741,20 @@ function histCuerpoDiaHtml(registros, limite){
   else cuerpoTabla = `<div class="hist-tabla-scroll"><table class="hist-tabla hist-tabla-dia">${histTheadHtml('dia')}<tbody>${filas || '<tr><td colspan="8" class="hist-vacio">Ningún día coincide con los filtros elegidos.</td></tr>'}</tbody></table></div>`;
   return `
     <div class="hist-resumen hist-res-col">
-      <div><b>${n}</b>días de guerra</div>
+      <div><b>${n}</b>días de guerra${st.semApi ? '<sup class="hist-ast" aria-hidden="true">†</sup>' : ''}</div>
       <div><b>${fmtNum(st.atq)}</b>ataques</div>
       <div class="${st.ceros ? 'hist-malo' : ''}"><b>${st.ceros}</b>días con 0 ataques</div>
       <div><b>${histFmtDec(st.atq / n)}</b>ataques por día</div>
       <div><b>${fmtNum(st.fame)}</b>medallas</div>
       <div><b>${fmtNum(st.barcos)}</b>barcos</div>
     </div>
-    ${pastillas('data-hist-filtro', 'Filtrar días por ataques', 'Ataques', [['todos', 'Todos', n], ['completos', 'Completos', nComp], ['incompletos', 'Incompletos', nInc]], filtro)}
+    ${pastillas('data-hist-filtro', 'Filtrar días por ataques', 'Ataques', [['todos', 'Todos', desc.length], ['completos', 'Completos', nComp], ['incompletos', 'Incompletos', nInc]], filtro)}
     ${pastillas('data-hist-barcos', 'Filtrar días por barcos', 'Barcos', [['todos', 'Todos', porAtaques.length], ['con', 'Con barcos', nCon], ['sin', 'Sin barcos', nSin]], fb)}
-    ${filtrado ? histAnalisisHtml(desc, hoyIso) : ''}
+    ${st.semApi ? `<p class="hist-nota hist-api-resumen"><sup class="hist-ast" aria-hidden="true">†</sup> ${st.diasApi} de esos días vienen de <b>${st.semApi}</b> ${st.semApi === 1 ? 'semana' : 'semanas'} de RoyaleAPI (${HIST_DIAS_API} días cada una, solo con el total de la semana).</p>` : ''}
+    ${filtrado ? histAnalisisHtml(desc.filter(r => !histEsApi(r)), hoyIso) : ''}
     ${cuerpoTabla}
     ${lista.length > visibles.length ? `<button type="button" class="btn-solo-cero hist-mas" data-hist-mas="1">Ver más</button>` : ''}
-    ${histNotasPieHtml(filtrado, hayHoy, hayPend)}`;
+    ${histNotasPieHtml(filtrado, hayHoy, hayPend, st.semApi > 0)}`;
 }
 /* Pinta en `el` el cuerpo de días de un jugador y deja funcionando «Ver más». opts.prefijo() devuelve HTML que va antes (el selector «Comparar con» en la ventana); opts.despues() corre tras cada pintado (enlazar ese selector). Devuelve false si no hay registros de guerra. */
 function histPintarEn(el, registros, limite, opts){
@@ -758,10 +780,11 @@ function histPintarEn(el, registros, limite, opts){
   }));
   return true;
 }
-function histPintar(registros, limite){
+function histPintar(registros, limite, semanasApi){
   registros = histSoloGuerra(registros);
   histRegsA = registros;
-  histPintarEn(document.getElementById('histCuerpo'), registros, limite, { prefijo: () => histSelectorComparar(''), despues: histEnlazarSelector });
+  if (semanasApi !== undefined) histSemanasA = Array.isArray(semanasApi) ? semanasApi : []; // `undefined` = repintado (volver de comparar): se conservan las del jugador abierto
+  histPintarEn(document.getElementById('histCuerpo'), histConSemanasApi(registros, histSemanasA), limite, { prefijo: () => histSelectorComparar(''), despues: histEnlazarSelector });
 }
 /* Comparación lado a lado de dos jugadores (mismo endpoint, tag1 + tag2). Una celda vacía = ese jugador no tenía registro ese día. */
 async function histComparar(tag2, nombre2){
@@ -822,7 +845,7 @@ function histPintarComparacion(ra, rb, nombre2, limite){
 async function histAbrir(tag, nombre){
   histAsegurarModal();
   const fondo = document.getElementById('histFondo');
-  histTag = tag; histNombre = nombre || tag; histRegsA = [];
+  histTag = tag; histNombre = nombre || tag; histRegsA = []; histSemanasA = [];
   histFiltroAtaques = 'todos'; histFiltroBarcos = 'todos'; histTablas = {}; histFilasBase = {}; histCerrarPop(); // 23-nov-2026: cada jugador se abre con todos sus días, sin orden ni filtros
   document.getElementById('histTitulo').innerHTML = enlaceJugador(nombre || tag, tag); // 23-oct-2026: el nombre lleva enlace a su perfil (nueva pestaña)
   document.getElementById('histSub').textContent = tag;
@@ -835,7 +858,7 @@ async function histAbrir(tag, nombre){
     const data = await apiGet('webHistorialGuerraComparador', { tag1: tag, tag2: '' }, { conSesion: true });
     if (mia !== histSolicitud) return; // se cerró o se abrió otro jugador mientras cargaba
     if (!data || data.error) throw new Error((data && data.error) || 'sin respuesta');
-    histPintar(Array.isArray(data.a) ? data.a : []);
+    histPintar(Array.isArray(data.a) ? data.a : [], undefined, Array.isArray(data.sa) ? data.sa : []);
   }catch(e){
     if (mia !== histSolicitud) return;
     document.getElementById('histCuerpo').innerHTML = '<p class="hist-nota">No se pudo cargar el historial. Intenta de nuevo en un momento.</p>';
