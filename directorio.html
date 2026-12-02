@@ -2555,21 +2555,13 @@ function lineChartSvg(miembros, campo, semanas, opts){
       .sort((a, b) => a.idx - b.idx);
     if (!puntos.length) return '';
 
-    const secuencia = [];
-    puntos.forEach((p, i) => {
-      secuencia.push(Object.assign({ real: true }, p));
-      const siguiente = puntos[i + 1];
-      if (siguiente && siguiente.idx > p.idx + 1){
-        for (let idx = p.idx + 1; idx < siguiente.idx; idx++){
-          secuencia.push({ idx, valor: 0, clan: '', semana: semanaLabel(semanas[idx]), real: false });
-        }
-      }
-    });
+    // 02-dic-2026 (pedido de la usuaria): en las fechas sin registro de ese jugador ya no se baja a 0 ni se dibujan puntos huecos; se une el último punto conocido con el siguiente (tramo punteado si entre ambos hay fechas sin dato). Solo se dibujan los puntos reales.
+    const secuencia = puntos.map(p => Object.assign({ real: true }, p));
 
     let path = '';
     for (let i = 0; i < secuencia.length - 1; i++){
       const a = secuencia[i], b = secuencia[i + 1];
-      const dashed = !(a.real && b.real);
+      const dashed = b.idx > a.idx + 1;
       path += `<path class="ing-serie-line${dashed ? ' ing-serie-line-dashed' : ''}" data-serie-clave="s${si}" d="M ${xPos(a.idx).toFixed(1)} ${yPos(a.valor).toFixed(1)} L ${xPos(b.idx).toFixed(1)} ${yPos(b.valor).toFixed(1)}" stroke="${color}"></path>`;
     }
     const circles = secuencia.map(p => {
@@ -2726,8 +2718,8 @@ function renderComparativaSemanal(container, miembrosTodos){
             Punto relleno = valor real registrado
           </div>
           <div class="ing-chart-leyenda-fila">
-            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="3.4" fill="none" stroke="var(--text-dim)" stroke-width="1.6"></circle></svg>
-            Punto solo con borde = sin dato esa semana
+            <svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="var(--text-dim)" stroke-width="1.8" stroke-dasharray="4 3"></line></svg>
+            Tramo punteado = fechas sin dato (se une el último valor conocido con el siguiente)
           </div>
           ${tope ? `<div class="ing-chart-leyenda-fila">
             <svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="var(--gold)" stroke-width="1.8" stroke-dasharray="4 3"></line></svg>
