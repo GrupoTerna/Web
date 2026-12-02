@@ -7261,7 +7261,7 @@ const MESES_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agos
 
 /**
  * verHistorialGuerraPerfil() — tarjeta «Historial de guerra» (23-oct-2026, tanda 5, §PF181).
- * Pide webHistorialGuerraComparador (la misma fuente del mini historial: diaria, últimos ~180 días) y pinta con histPintarEn() de mini-historial.js,
+ * Pide webHistorialGuerraComparador (la misma fuente del mini historial: diaria, bloques de ~180 días) y pinta con histPintarEn() de mini-historial.js,
  * que es el mismo armado de tabla de la ventana 📈, así que perfil y mini historial siempre muestran los mismos números.
  * Solo admins (el botón vive en una tarjeta que renderMiembro() oculta sin sesión de admin); a pedido, como Batallas y Cofres.
  */
@@ -7273,8 +7273,9 @@ async function verHistorialGuerraPerfil(){
     var data = await apiGet('webHistorialGuerraComparador', { tag1: TAG_PERFIL, tag2: '' }, { conSesion: true });
     if (!data || data.error) throw new Error((data && data.error) || 'sin respuesta');
     // 2-dic-2026 (§PF611): además de los días, las semanas anteriores que solo existen en RoyaleAPI (`sa`, con su insignia y contando 4 días cada una), igual que el modal 📈.
-    var regs = histConSemanasApi(histSoloGuerra(Array.isArray(data.a) ? data.a : []), data.sa);
-    histPintarEn(wrap, regs, HIST_FILAS_INICIALES);
+    // §PF612: con el paginador, «Ver más» pide además los días anteriores al backend.
+    var pag = histPaginador(TAG_PERFIL, data);
+    histPintarEn(wrap, histRegistrosDe(pag), HIST_FILAS_INICIALES, { pag: pag });
   }catch(err){
     wrap.innerHTML = `<div class="empty">${esc(msgErrorJson(err, 'No se pudo cargar el historial de guerra'))}</div>`;
   }

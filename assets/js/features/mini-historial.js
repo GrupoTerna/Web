@@ -12,7 +12,7 @@ function histAsegurarModal(){
     + '<button type="button" class="hist-cerrar" id="histCerrar" aria-label="Cerrar">×</button></div><div id="histPerfil" class="hist-perfil"></div><div id="histCuerpo" aria-live="polite"></div></div>';
   document.body.appendChild(d);
 }
-/* Parte 6 (05-oct-2026): mini historial de guerra por jugador. Usa webHistorialGuerraComparador (público): solo días de guerra, últimos ~180 días.
+/* Parte 6 (05-oct-2026): mini historial de guerra por jugador. Usa webHistorialGuerraComparador (público): solo días de guerra, últimos ~180 días y, con «Ver más», los bloques anteriores (§PF612).
    Si el jugador no tiene registro en un día (aún no estaba en el clan), ese día simplemente no aparece: se distingue del 0 real igual que en las cuadrículas. */
 /* 22-oct-2026 (pedido de la usuaria, §PF172): junto a todo 📈 va, a su IZQUIERDA y solo para admins, el ícono de WhatsApp que indica que tenemos el celular de la cuenta (sin enlace ni número). Los Tags con celular los pide wspCargarTags() al backend (webAdminTagsConWsp); si la lista llega después de pintar una tabla, wspRepintar() inserta el ícono en los botones ya existentes. `f.tieneWsp === true` (lo manda «Participación de Hoy») también lo muestra. */
 let wspTags = null; // Set de Tags en mayúsculas y sin #; null = sin cargar o sin sesión de admin
@@ -329,7 +329,7 @@ function histClaseColorAtaques(r){
   return '';
 }
 function histCerrar(){ const f = document.getElementById('histFondo'); if (f) f.classList.remove('abierto'); histSolicitud++; histCerrarPop(); } // 5-nov-2026 (§PF375): sin error si Esc llega antes de que exista la ventana del 📈
-let histTag = '', histNombre = '', histRegsA = [], histSemanasA = []; // histSemanasA: semanas de RoyaleAPI (`sa`) del jugador abierto, ya sin las que tienen detalle diario
+let histTag = '', histNombre = '', histRegsA = [], histPagA = null, histSemanasA = []; // histSemanasA: semanas de RoyaleAPI (`sa`) del jugador abierto, ya sin las que tienen detalle diario
 /* Solo días de guerra (jueves a domingo): un registro de lunes a miércoles es entrenamiento y no se muestra ni se cuenta. */
 function histSoloGuerra(regs){
   const guerra = (Array.isArray(regs) ? regs : []).filter(r => {
@@ -702,7 +702,7 @@ function histNotasPieHtml(filtrado, hayHoy, hayPend, semanasEnTabla){
   notas.push('Con los botones de cada encabezado puedes ordenar y filtrar la tabla.');
   return histListaNotasHtml(notas, hayHoy, hayPend);
 }
-function histCuerpoDiaHtml(registros, limite){
+function histCuerpoDiaHtml(registros, limite, pag){
   const desc = registros.slice().sort((a, b) => b.fecha.localeCompare(a.fecha));
   const st = histStats(desc), n = st.n;
   const hoyIso = histHoyIso();
@@ -720,6 +720,7 @@ function histCuerpoDiaHtml(registros, limite){
   histFilasBase.dia = datos;
   const lista = histFilasTabla('dia', datos);
   const visibles = lista.slice(0, limite);
+  if (pag){ pag.total = lista.length; pag.cubiertos = lista.filter(x => x.r.fecha >= pag.desde).length; }
   const hayHoy = visibles.some(x => !histEsApi(x.r) && x.r.fecha === hoyIso), hayPend = visibles.some(x => histPendiente(x.r, hoyIso));
   const ord = histEst('dia').ord;
   const sombrear = !(ord && ord.c > 1); // el sombreado alterno por semana solo tiene sentido si las filas siguen el orden de las fechas
@@ -748,28 +749,82 @@ function histCuerpoDiaHtml(registros, limite){
       <div><b>${fmtNum(st.fame)}</b>medallas</div>
       <div><b>${fmtNum(st.barcos)}</b>barcos</div>
     </div>
+    ${histNotaCargadoHtml(pag)}
     ${pastillas('data-hist-filtro', 'Filtrar días por ataques', 'Ataques', [['todos', 'Todos', desc.length], ['completos', 'Completos', nComp], ['incompletos', 'Incompletos', nInc]], filtro)}
     ${pastillas('data-hist-barcos', 'Filtrar días por barcos', 'Barcos', [['todos', 'Todos', porAtaques.length], ['con', 'Con barcos', nCon], ['sin', 'Sin barcos', nSin]], fb)}
     ${st.semApi ? `<p class="hist-nota hist-api-resumen"><sup class="hist-ast" aria-hidden="true">†</sup> ${st.diasApi} de esos días vienen de <b>${st.semApi}</b> ${st.semApi === 1 ? 'semana' : 'semanas'} de RoyaleAPI (${HIST_DIAS_API} días cada una, solo con el total de la semana).</p>` : ''}
     ${filtrado ? histAnalisisHtml(desc.filter(r => !histEsApi(r)), hoyIso) : ''}
     ${cuerpoTabla}
-    ${lista.length > visibles.length ? `<button type="button" class="btn-solo-cero hist-mas" data-hist-mas="1">Ver más</button>` : ''}
+    ${histBotonMasHtml(pag, lista.length > visibles.length)}
     ${histNotasPieHtml(filtrado, hayHoy, hayPend, st.semApi > 0)}`;
+}
+/* §PF612 (2-dic-2026): «Ver más» pide al backend los días anteriores cuando se acaban los cargados. El paginador guarda los registros CRUDOS (fame y barcos acumulados de la semana) y se reconvierten juntos en cada pintado. Los totales, las pastillas y el análisis cuentan solo lo cargado (decisión de la usuaria, opción 1) y una nota lo avisa. Una respuesta sin `hayMas` (backend anterior) deja todo como antes. */
+function histPaginador(tag, data){
+  const desde = String((data && data.desde) || '');
+  return { tag, crudos: Array.isArray(data && data.a) ? data.a : [], semanas: Array.isArray(data && data.sa) ? data.sa : [], desde, hayMas: !!(data && data.hayMas === true && desde), bloques: 0, cargando: false, error: false, limite: 0, cubiertos: 0, total: 0 };
+}
+const histRegistrosDe = pag => histConSemanasApi(histSoloGuerra(pag.crudos), pag.semanas);
+/* Pide el bloque anterior a `pag.desde` y lo suma. Si el backend no retrocede la fecha, se deja de pedir. */
+async function histTraerAnteriores(pag){
+  const data = await apiGet('webHistorialGuerraComparador', { tag1: pag.tag, tag2: '', antes: pag.desde }, { conSesion: true });
+  if (!data || data.error) throw new Error((data && data.error) || 'sin respuesta');
+  const desde = String(data.desde || '');
+  if (!desde || desde >= pag.desde){ pag.hayMas = false; return; }
+  const ya = new Set(pag.crudos.map(r => r.fecha));
+  pag.crudos = pag.crudos.concat((Array.isArray(data.a) ? data.a : []).filter(r => !ya.has(r.fecha)));
+  pag.desde = desde;
+  pag.hayMas = data.hayMas === true;
+  pag.bloques++;
+}
+function histNotaCargadoHtml(pag){
+  if (!pag || (!pag.hayMas && !pag.bloques)) return '';
+  const txt = pag.hayMas
+    ? `Los totales, las pastillas y el análisis cuentan solo lo cargado hasta ahora: los días desde el ${histFechaDMA(pag.desde)}${pag.semanas.length ? ' y las semanas de RoyaleAPI' : ''}. «Ver más» trae días anteriores y los va sumando.`
+    : 'Ya está cargado todo el historial diario: los totales, las pastillas y el análisis lo cuentan completo.';
+  return `<p class="hist-nota hist-cargado">${txt}</p>`;
+}
+function histBotonMasHtml(pag, quedanFilas){
+  if (!quedanFilas && !(pag && pag.hayMas)) return '';
+  const cargando = !!(pag && pag.cargando);
+  return `<button type="button" class="btn-solo-cero hist-mas" data-hist-mas="1"${cargando ? ' disabled' : ''}>${cargando ? 'Cargando días anteriores…' : 'Ver más'}</button>`
+    + (pag && pag.error ? '<p class="hist-nota hist-mas-error" role="alert">No se pudieron traer los días anteriores. Pulsa «Ver más» para intentarlo de nuevo.</p>' : '');
+}
+/* Clic en «Ver más». Se pide antes de mostrar filas más antiguas que lo cargado (semanas de RoyaleAPI) o cuando ya no quedan filas, para que lo nuevo nunca se intercale encima de lo ya visto. */
+async function histVerMas(el, registros, lim, o){
+  const pag = o.pag;
+  const pedir = !!pag && pag.hayMas && pag.cubiertos < lim + HIST_FILAS_MAS && (pag.total > pag.cubiertos || pag.cubiertos <= lim);
+  if (!pedir){ histPintarEn(el, registros, lim + HIST_FILAS_MAS, o); return; }
+  if (pag.cargando) return;
+  pag.cargando = true; pag.error = false;
+  const siguiente = Math.min(lim, pag.total) + HIST_FILAS_MAS; // 28 más de las que se veían
+  histPintarEn(el, registros, lim, o);
+  try{ await histTraerAnteriores(pag); }
+  catch(_){ pag.error = true; }
+  pag.cargando = false;
+  // Si mientras tanto se abrió otro jugador o la comparación, no se pisa: lo traído queda en el paginador.
+  if (el.histPag !== pag || !el.querySelector('[data-hist-cuerpo]')) return;
+  histPintarEn(el, registros, pag.error ? pag.limite : (pag.limite === lim ? siguiente : pag.limite), o);
 }
 /* Pinta en `el` el cuerpo de días de un jugador y deja funcionando «Ver más». opts.prefijo() devuelve HTML que va antes (el selector «Comparar con» en la ventana); opts.despues() corre tras cada pintado (enlazar ese selector). Devuelve false si no hay registros de guerra. */
 function histPintarEn(el, registros, limite, opts){
   const o = opts || {};
   const prefijo = typeof o.prefijo === 'function' ? o.prefijo : () => '';
   const lim = limite > 0 ? limite : HIST_FILAS_INICIALES;
+  const pag = o.pag || null;
+  if (pag){ registros = histRegistrosDe(pag); pag.limite = lim; el.histPag = pag; } else el.histPag = null;
   if (!registros.length){
-    el.innerHTML = prefijo() + '<p class="hist-nota">Sin registros de guerra para este jugador en los últimos 180 días (cuenta nueva o inactiva).</p>';
+    const quedan = !!(pag && pag.hayMas);
+    el.innerHTML = prefijo() + `<div data-hist-cuerpo="1"><p class="hist-nota">Sin registros de guerra para este jugador en los últimos 180 días${quedan ? '. Hay días anteriores.' : ' (cuenta nueva o inactiva).'}</p>${histBotonMasHtml(pag, false)}</div>`;
+    if (quedan){ pag.cubiertos = 0; pag.total = 0; }
     if (typeof o.despues === 'function') o.despues();
+    const masVacio = el.querySelector('[data-hist-mas]');
+    if (masVacio) masVacio.addEventListener('click', () => histVerMas(el, registros, lim, o));
     return false;
   }
-  el.innerHTML = prefijo() + histCuerpoDiaHtml(registros, lim);
+  el.innerHTML = prefijo() + `<div data-hist-cuerpo="1">${histCuerpoDiaHtml(registros, lim, pag)}</div>`;
   if (typeof o.despues === 'function') o.despues();
   const mas = el.querySelector('[data-hist-mas]');
-  if (mas) mas.addEventListener('click', () => histPintarEn(el, registros, lim + HIST_FILAS_MAS, o));
+  if (mas) mas.addEventListener('click', () => histVerMas(el, registros, lim, o));
   /* Cada cambio vuelve a pintar desde las primeras filas; `foco` devuelve el foco al botón que se tocó (teclado y lectores de pantalla). */
   const rep = foco => { histPintarEn(el, registros, HIST_FILAS_INICIALES, o); if (foco){ const b = el.querySelector(foco); if (b) b.focus(); } };
   el.querySelectorAll('[data-hist-filtro]').forEach(b => b.addEventListener('click', () => { histFiltroAtaques = b.dataset.histFiltro; histCerrarPop(); rep(`[data-hist-filtro="${b.dataset.histFiltro}"]`); }));
@@ -780,11 +835,11 @@ function histPintarEn(el, registros, limite, opts){
   }));
   return true;
 }
-function histPintar(registros, limite, semanasApi){
+function histPintar(registros, limite, semanasApi, pag){
   registros = histSoloGuerra(registros);
   histRegsA = registros;
-  if (semanasApi !== undefined) histSemanasA = Array.isArray(semanasApi) ? semanasApi : []; // `undefined` = repintado (volver de comparar): se conservan las del jugador abierto
-  histPintarEn(document.getElementById('histCuerpo'), histConSemanasApi(registros, histSemanasA), limite, { prefijo: () => histSelectorComparar(''), despues: histEnlazarSelector });
+  if (semanasApi !== undefined){ histSemanasA = Array.isArray(semanasApi) ? semanasApi : []; histPagA = pag || null; } // `undefined` = repintado (volver de comparar): se conservan las semanas y lo ya cargado del jugador abierto
+  histPintarEn(document.getElementById('histCuerpo'), histConSemanasApi(registros, histSemanasA), limite, { prefijo: () => histSelectorComparar(''), despues: histEnlazarSelector, pag: histPagA });
 }
 /* Comparación lado a lado de dos jugadores (mismo endpoint, tag1 + tag2). Una celda vacía = ese jugador no tenía registro ese día. */
 async function histComparar(tag2, nombre2){
@@ -845,7 +900,7 @@ function histPintarComparacion(ra, rb, nombre2, limite){
 async function histAbrir(tag, nombre){
   histAsegurarModal();
   const fondo = document.getElementById('histFondo');
-  histTag = tag; histNombre = nombre || tag; histRegsA = []; histSemanasA = [];
+  histTag = tag; histNombre = nombre || tag; histRegsA = []; histSemanasA = []; histPagA = null;
   histFiltroAtaques = 'todos'; histFiltroBarcos = 'todos'; histTablas = {}; histFilasBase = {}; histCerrarPop(); // 23-nov-2026: cada jugador se abre con todos sus días, sin orden ni filtros
   document.getElementById('histTitulo').innerHTML = enlaceJugador(nombre || tag, tag); // 23-oct-2026: el nombre lleva enlace a su perfil (nueva pestaña)
   document.getElementById('histSub').textContent = tag;
@@ -858,7 +913,8 @@ async function histAbrir(tag, nombre){
     const data = await apiGet('webHistorialGuerraComparador', { tag1: tag, tag2: '' }, { conSesion: true });
     if (mia !== histSolicitud) return; // se cerró o se abrió otro jugador mientras cargaba
     if (!data || data.error) throw new Error((data && data.error) || 'sin respuesta');
-    histPintar(Array.isArray(data.a) ? data.a : [], undefined, Array.isArray(data.sa) ? data.sa : []);
+    const pag = histPaginador(tag, data);
+    histPintar(pag.crudos, undefined, pag.semanas, pag);
   }catch(e){
     if (mia !== histSolicitud) return;
     document.getElementById('histCuerpo').innerHTML = '<p class="hist-nota">No se pudo cargar el historial. Intenta de nuevo en un momento.</p>';
