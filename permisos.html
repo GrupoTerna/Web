@@ -143,6 +143,11 @@
   .btn-guardar-permisos:hover{background:var(--purple-light);}
   .btn-guardar-permisos:disabled{opacity:.55; cursor:default;}
   .permiso-msg-inline{font-size:13px;}
+
+  /* Manual en PDF por administrador (§PF607): los dos botones van a la derecha de la cabecera de cada tarjeta. */
+  .admin-permiso-card .cab-manual{display:flex; flex-direction:column; align-items:flex-end; gap:6px;}
+  .admin-permiso-card .cab-manual-botones{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;}
+  .admin-permiso-card .cab-manual .permiso-msg-inline{max-width:320px; text-align:right;}
   .permiso-msg-inline.ok{color:var(--ok);}
   .permiso-msg-inline.error{color:var(--danger);}
 
@@ -631,6 +636,13 @@ function pintarCardAdmin(a){
           <div class="nombre-adm"><span id="${idBase}-nom">${esc(a.nombre)}</span>${a.esTu ? '<span class="tag-tu">Tú</span>' : ''}</div>
           ${cuentasHtml ? `<div class="cuentas-adm">${cuentasHtml}</div>` : ''}
         </div>
+        <div class="cab-manual">
+          <div class="cab-manual-botones">
+            <button type="button" class="btn-icono" data-manual="ver" title="Abrir el manual de ${esc(nombreAdm)} en otra pestaña" aria-label="Ver el manual en PDF de ${esc(nombreAdm)}">👁 Ver manual</button>
+            <button type="button" class="btn-icono" data-manual="descargar" title="Descargar el manual de ${esc(nombreAdm)} en PDF" aria-label="Descargar el manual en PDF de ${esc(nombreAdm)}">📄 Descargar PDF</button>
+          </div>
+          <span class="permiso-msg-inline" data-rol="msg-manual" role="status"></span>
+        </div>
       </div>
 
       <div class="permisos-seccion" role="group" aria-labelledby="${idBase}-fun">
@@ -678,11 +690,99 @@ function pintarCardAdmin(a){
     </div>`;
 }
 
+// ---- Manual en PDF por administrador (§PF607) ----
+// manualCambiosSinGuardar(card, a): true si las casillas de la tarjeta difieren de lo guardado; el manual se arma en el backend con los permisos GUARDADOS en la hoja.
+function manualCambiosSinGuardar(card, a){
+  const marcadas = sel => Array.from(card.querySelectorAll(sel)).map(c => c.value).sort().join('|');
+  const guardadas = lista => (lista || []).slice().sort().join('|');
+  if(marcadas('.chk-funcion:checked') !== guardadas(a.funciones)) return true;
+  if(marcadas('.chk-categoria:checked') !== guardadas(a.categorias)) return true;
+  if(card.querySelector('.chk-clan') !== null){
+    const clanes = Array.from(card.querySelectorAll('.chk-clan:checked')).map(c => c.value);
+    if(!mismosClanes(clanes, a.clanesAdmin)) return true;
+  }
+  return false;
+}
+
+// manualBytes(b64): pasa el PDF en base64 que devuelve webPermisosManual a bytes.
+function manualBytes(b64){
+  const bin = atob(String(b64 || ''));
+  const bytes = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+// manualNombreArchivo(resp): nombre del PDF descargado, sin los caracteres que el sistema de archivos no admite.
+function manualNombreArchivo(resp){
+  const limpio = String((resp && resp.archivo) || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return limpio || 'Manual de la web.pdf';
+}
+
+// pedirManual(a, modo, card): modo 'ver' abre el PDF en otra pestaña y 'descargar' lo baja como archivo. La pestaña se abre ANTES de esperar al servidor: después del await el navegador la bloquearía como ventana emergente.
+async function pedirManual(a, modo, card){
+  const botones = Array.from(card.querySelectorAll('[data-manual]'));
+  const msgEl = card.querySelector('[data-rol="msg-manual"]');
+  const ventana = modo === 'ver' ? window.open('', '_blank') : null;
+  if(ventana){
+    try{ ventana.document.write('<p style="font-family:sans-serif">Preparando el manual…</p>'); }catch(e){ /* sin permiso sobre la pestaña: se abre igual */ }
+  }
+  const cerrarVentana = () => { if(ventana && !ventana.closed) ventana.close(); };
+  const textos = botones.map(b => b.textContent);
+  botones.forEach(b => { b.disabled = true; });
+  const botonActivo = card.querySelector(`[data-manual="${modo}"]`);
+  if(botonActivo) botonActivo.textContent = 'Preparando…';
+  msgEl.textContent = '';
+  msgEl.className = 'permiso-msg-inline';
+
+  try{
+    const token = localStorage.getItem(SESSION_KEY);
+    const resp = await apiPost('webPermisosManual', { sessionToken: token, datos: { id: a.id } });
+    if(manejarRespuestaAuth(resp)){ cerrarVentana(); return; }
+    if(!resp.ok){
+      cerrarVentana();
+      if(/no tienes acceso/i.test(String(resp.error || ''))){ mostrarSinAcceso(); return; }
+      msgEl.textContent = resp.error || 'No se pudo generar el manual.';
+      msgEl.classList.add('error');
+      return;
+    }
+    const blob = new Blob([manualBytes(resp.pdfBase64)], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    let seAbrio = false;
+    if(ventana && !ventana.closed){
+      ventana.location.href = url;
+      seAbrio = true;
+    }else{
+      const enlace = document.createElement('a');
+      enlace.href = url;
+      enlace.download = manualNombreArchivo(resp);
+      document.body.appendChild(enlace);
+      enlace.click();
+      enlace.remove();
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    const aviso = manualCambiosSinGuardar(card, a) ? ' Ojo: el manual usa los permisos guardados y esta tarjeta tiene cambios sin guardar.' : '';
+    const accion = seAbrio ? 'abierto en otra pestaña' : (modo === 'ver' ? 'descargado (el navegador no dejó abrir la pestaña)' : 'descargado');
+    msgEl.textContent = `Manual ${accion}. Generado el ${resp.generado || 'hace un momento'}.${aviso}`;
+    msgEl.classList.add('ok');
+  }catch(err){
+    cerrarVentana();
+    msgEl.textContent = `Error de conexión: ${err.message}`;
+    msgEl.classList.add('error');
+  }finally{
+    botones.forEach((b, i) => { b.disabled = false; b.textContent = textos[i]; });
+  }
+}
+// ---- fin Manual en PDF ----
+
 function activarCardAdmin(a){
   const card = document.querySelector(`.admin-permiso-card[data-id="${CSS.escape(a.id)}"]`);
   if(!card) return;
   const btn = card.querySelector('[data-accion="guardar"]');
   const msgEl = card.querySelector('[data-rol="msg"]');
+
+  card.querySelectorAll('[data-manual]').forEach(btnManual => {
+    btnManual.addEventListener('click', () => pedirManual(a, btnManual.dataset.manual, card));
+  });
 
   // "Marcar todo" / "Desmarcar todo" de cada sección — solo tocan las
   // casillas de SU PROPIA sección (funcion, clan o categoria) dentro de esta

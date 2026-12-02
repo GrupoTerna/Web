@@ -374,7 +374,8 @@
 // v346 (30-nov-2026): perfil.html cambió (CORE_ASSETS) -- cada batalla de «Batallas más recientes» muestra, plegado, el mazo o las cartas que se usaron en esa batalla (§PF598).
 // v347 (30-nov-2026): permisos.html, assets/common.js y assets/js/core/auth.js cambiaron (CORE_ASSETS) -- permisos.html trae la sección «Accesos y actividad» (webAccesosListar) y auth.js (arrancado desde common.js) manda un latido (webAdminPing) cada 3 min con sesión de admin y la pestaña visible, para el estado «En línea» (§PF602).
 // v348 (1-dic-2026): guerra.html, assets/styles.css y el nuevo assets/js/features/pdf-temporada.js cambiaron (CORE_ASSETS) -- «Valores semanales» trae el botón «📄 PDF» con la tabla de todos los clanes (Ataques, Barcos y Medallas de las semanas jugadas) para guardar como PDF (§PF599).
-const CACHE_NAME = 'terna-static-v348';
+// v349 (2-dic-2026): permisos.html cambió (CORE_ASSETS) -- cada tarjeta de administrador trae los botones «👁 Ver manual» y «📄 Descargar PDF», que piden a webPermisosManual el manual de la web de ese colíder según sus permisos guardados (§PF607).
+const CACHE_NAME = 'terna-static-v349';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

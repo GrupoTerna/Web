@@ -12,7 +12,15 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 **Los pendientes del frontend ya no se llevan aquí: están en `Pendientes.md` del repo `Backend`** (grupo C, «Solo falta probar en navegador o celular», y los de Apps Script que también tocan a `Web`). Al abrir uno nuevo se agrega allí con su `§PF`; al cerrarlo se borra de allí y se anota en su sección del contexto. La lista anterior de esta sección (93 entradas) sigue en git: `git show 3c35049:CHANGELOG.md`. `[→ Contexto_Base_Web.md §PF547]`
 
-## 1-dic-2026
+## 02-dic-2026
+
+- **`permisos.html` (`pintarCardAdmin()` pinta los botones `data-manual` en la cabecera de cada tarjeta; bloque nuevo «Manual en PDF por administrador»: `pedirManual()`, `manualBytes()`, `manualNombreArchivo()`, `manualCambiosSinGuardar()`; `activarCardAdmin()` los engancha; CSS `.cab-manual`):** botones «👁 Ver manual» y «📄 Descargar PDF» por colíder; llaman a `webPermisosManual` (POST con `id`) y reciben el PDF en base64 con el manual armado según los permisos guardados de ese administrador. «Ver» abre la pestaña antes de esperar al servidor (para que el navegador no la bloquee) y, si no la deja abrir, baja el archivo; avisa si la tarjeta tiene cambios sin guardar. `PF607`.
+
+- **`sw.js` v349:** `permisos.html` (en `CORE_ASSETS`). `PF607`.
+
+- **`test/permisos-manual-dom.test.js` (nuevo, 10 pruebas):** decodificación del PDF, nombre del archivo, cambios sin guardar, ver/descargar, pestaña bloqueada, error del servidor, sin acceso y botones pintados. `PF607`.
+
+## 01-dic-2026
 
 - **`assets/js/features/pdf-temporada.js` (nuevo: `registrarPdfTemporada()`, `htmlPdfTemporada()`, `imprimirPdfTemporada()`), `assets/styles.css` (bloque `#pdfTemporadaImpresion`, solo al imprimir), `guerra.html` (botón `#pdfTemporadaBtn` en «Valores semanales» y llamada a `registrarPdfTemporada()` al pintar la sección):** botón «📄 PDF» que abre la impresión del navegador con una tabla de todos los clanes: N.º, Tag, Nombre, Rango y Clan, más Ataques, Barcos y Medallas por semana jugada con su Total o Prom; semana no jugada vacía, el 0 de una semana con los 4 días opcionales en gris. Pedido de la usuaria; `PF599` punto 2.
 
