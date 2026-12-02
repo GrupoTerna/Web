@@ -168,3 +168,11 @@ test('permisos.html: cada tarjeta pinta los dos botones del manual junto a la ca
   assert.match(HTML, /data-manual="descargar"[^>]*>📄 Descargar PDF</);
   assert.match(HTML, /card\.querySelectorAll\('\[data-manual\]'\)\.forEach/, 'activarCardAdmin() debe enganchar los botones');
 });
+
+test('pedirManual() muestra la versión y avisa cuando es el mismo archivo (§PF613)', async () => {
+  const version = 'Versión del manual: web v354 · edición 1a2b3c4d';
+  const { contexto } = armarContexto({ respuesta: { ...OK, version, reutilizado: true } });
+  const { card, msg } = armarTarjeta({ funciones: [], categorias: [], clanes: null });
+  await contexto.pedirManual({ id: '#AAA', funciones: [], categorias: [], clanesAdmin: '' }, 'descargar', card);
+  assert.match(msg.textContent, /web v354 · edición 1a2b3c4d\. Sin cambios desde entonces: es el mismo archivo\./);
+});

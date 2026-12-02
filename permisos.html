@@ -762,7 +762,10 @@ async function pedirManual(a, modo, card){
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     const aviso = manualCambiosSinGuardar(card, a) ? ' Ojo: el manual usa los permisos guardados y esta tarjeta tiene cambios sin guardar.' : '';
     const accion = seAbrio ? 'abierto en otra pestaña' : (modo === 'ver' ? 'descargado (el navegador no dejó abrir la pestaña)' : 'descargado');
-    msgEl.textContent = `Manual ${accion}. Generado el ${resp.generado || 'hace un momento'}.${aviso}`;
+    // §PF613: el backend dice qué versión entregó y si es la misma de antes (no se regenera sin cambios).
+    const version = resp.version ? ` ${resp.version}.` : '';
+    const igual = resp.reutilizado ? ' Sin cambios desde entonces: es el mismo archivo.' : '';
+    msgEl.textContent = `Manual ${accion}. Generado el ${resp.generado || 'hace un momento'}.${version}${igual}${aviso}`;
     msgEl.classList.add('ok');
   }catch(err){
     cerrarVentana();
