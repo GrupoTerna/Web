@@ -395,6 +395,8 @@ let histTablas = {};            // clave de tabla ('dia', 'sem', 'tipo') -> { or
 let histFilasBase = {};         // clave de tabla -> filas sin filtrar (de ahí salen los valores únicos del desplegable)
 let histPopEl = null, histPopBtn = null, histPopAncho = 0;
 const HIST_NOMBRES_DIA = HIST_DIAS_GUERRA.map(l => HIST_NOMBRE_DIA[l]);
+/* §PF614: nombre corto de los encabezados largos para pantallas angostas (solo visual, por CSS; el texto y las etiquetas del botón no cambian). */
+const HIST_TH_CORTO = { Temporada: 'Temp.', Semana: 'Sem.', Ataques: 'Atq.', Barcos: 'Barc.', Medallas: 'Med.' };
 const HIST_ICONO_FILTRO = '<svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M1 2.5A.5.5 0 0 1 1.5 2h13a.5.5 0 0 1 .4.8L10 9.4V13a.5.5 0 0 1-.2.4l-2 1.5A.5.5 0 0 1 7 14.5v-5.1L1.1 2.8A.5.5 0 0 1 1 2.5z"/></svg>';
 const HIST_COLS = {
   dia: [
@@ -466,7 +468,7 @@ function histThHtml(t, c){
   const d = e.ord && e.ord.c === c ? e.ord.d : '';
   const activo = !!e.fil[c];
   const nombre = esc(col.t);
-  return `<th scope="col" class="hist-th" aria-sort="${d ? (d === 'asc' ? 'ascending' : 'descending') : 'none'}"><div class="rt-th-inner"><span>${nombre}</span><span class="rt-orden-indicador" data-col="${k}">${d ? (d === 'desc' ? '↓' : '↑') : ''}</span><button type="button" class="rt-filtro-btn${activo ? ' activo' : ''}" data-col="${k}" title="Ordenar o filtrar por ${nombre}" aria-label="Ordenar o filtrar por ${nombre}${activo ? ' (con filtro)' : ''}" aria-haspopup="dialog" aria-expanded="false">${HIST_ICONO_FILTRO}</button></div></th>`;
+  return `<th scope="col" class="hist-th" aria-sort="${d ? (d === 'asc' ? 'ascending' : 'descending') : 'none'}"><div class="rt-th-inner"><span class="hist-th-et"${t === 'dia' && HIST_TH_CORTO[col.t] ? ` data-corto="${HIST_TH_CORTO[col.t]}"` : ''}>${nombre}</span><span class="rt-orden-indicador" data-col="${k}">${d ? (d === 'desc' ? '↓' : '↑') : ''}</span><button type="button" class="rt-filtro-btn${activo ? ' activo' : ''}" data-col="${k}" title="Ordenar o filtrar por ${nombre}" aria-label="Ordenar o filtrar por ${nombre}${activo ? ' (con filtro)' : ''}" aria-haspopup="dialog" aria-expanded="false">${HIST_ICONO_FILTRO}</button></div></th>`;
 }
 function histTheadHtml(t){ return `<thead><tr>${HIST_COLS[t].map((_, c) => histThHtml(t, c)).join('')}</tr></thead>`; }
 function histCerrarPop(devolverFoco){
@@ -648,13 +650,13 @@ function histAnalisisHtml(regs, hoyIso){
     <section class="hist-an">
       <h4 class="hist-an-tit">¿Qué día de la semana deja ataques sin hacer?</h4>
       <p class="hist-an-desc">Cada fila es un día de la semana de guerra. Un día es <b>incompleto</b> si ya cerró y el jugador hizo menos de 4 ataques (incluye 0).</p>
-      <div class="hist-tabla-scroll"><table class="hist-tabla hist-tabla-incompletos">${histTheadHtml('sem')}<tbody>${filas}</tbody></table></div>
+      <div class="hist-tabla-scroll"><table class="hist-tabla hist-tabla-incompletos hist-tabla-ajusta">${histTheadHtml('sem')}<tbody>${filas}</tbody></table></div>
       <p class="hist-an-conclusion">${frasePeor}</p>
     </section>
     <section class="hist-an">
       <h4 class="hist-an-tit">¿Hace barcos en los días incompletos?</h4>
       <p class="hist-an-desc">Compara los días incompletos con los completos (4 ataques, o un día opcional porque el clan ya había cruzado la meta).</p>
-      <div class="hist-tabla-scroll"><table class="hist-tabla hist-tabla-incompletos">${histTheadHtml('tipo')}<tbody>${filasTipo}</tbody></table></div>
+      <div class="hist-tabla-scroll"><table class="hist-tabla hist-tabla-incompletos hist-tabla-ajusta">${histTheadHtml('tipo')}<tbody>${filasTipo}</tbody></table></div>
       <p class="hist-an-conclusion">${fraseBarcos}</p>
     </section>`;
 }
@@ -739,7 +741,7 @@ function histCuerpoDiaHtml(registros, limite, pag){
   let cuerpoTabla;
   if (filtrado && !porAtaques.length) cuerpoTabla = `<p class="hist-nota">Ningún día de guerra ${filtro === 'completos' ? 'completo' : 'incompleto'} en este período.</p>`;
   else if (!base.length) cuerpoTabla = '<p class="hist-nota">Ningún día coincide con los filtros elegidos.</p>';
-  else cuerpoTabla = `<div class="hist-tabla-scroll"><table class="hist-tabla hist-tabla-dia">${histTheadHtml('dia')}<tbody>${filas || '<tr><td colspan="8" class="hist-vacio">Ningún día coincide con los filtros elegidos.</td></tr>'}</tbody></table></div>`;
+  else cuerpoTabla = `<div class="hist-tabla-scroll"><table class="hist-tabla hist-tabla-dia hist-tabla-ajusta">${histTheadHtml('dia')}<tbody>${filas || '<tr><td colspan="8" class="hist-vacio">Ningún día coincide con los filtros elegidos.</td></tr>'}</tbody></table></div>`;
   return `
     <div class="hist-resumen hist-res-col">
       <div><b>${n}</b>días de guerra${st.semApi ? '<sup class="hist-ast" aria-hidden="true">†</sup>' : ''}</div>

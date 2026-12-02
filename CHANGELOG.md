@@ -14,6 +14,8 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 ## 02-dic-2026
 
+- **`assets/styles.css` (`.hist-tabla-ajusta`, ancho de `#histFondo`) y `assets/js/features/mini-historial.js` (`histThHtml()`, `HIST_TH_CORTO`):** las tablas del historial de guerra caben en la ventana sin desplazarse a los lados. `sw.js` v355. `PF614`.
+
 - **`Base/src/37_Web_API.gs` (`generarManualesAdministradoresProgramado()`, `_webManualGenerar()`, `_webManualVersionWeb_()`, `_webManualEdicion_()`), `Base/src/08_Activadores.gs` y `permisos.html` (`pedirManual()`):** el manual en PDF tiene activador diario, muestra su versión y solo se regenera si cambia la web, los permisos o su texto. `sw.js` v354. `PF613`.
 
 - **`assets/js/features/mini-historial.js` (`histPaginador()`, `histTraerAnteriores()`, `histVerMas()`, `histNotaCargadoHtml()`, `histBotonMasHtml()`; `histPintar()` y `histPintarEn()` usan el paginador) `perfil.html` (`verHistorialGuerraPerfil()`) y `Base/src/37_Web_API.gs` (`_webHistorialGuerraComparador()`, `_inicioBloqueHistorialGuerra_()`):** «Ver más» pide al backend los días anteriores cuando se acaban los cargados; los totales cuentan lo cargado y una nota lo avisa. `sw.js` v353. `PF612`.
