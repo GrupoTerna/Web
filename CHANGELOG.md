@@ -14,6 +14,8 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 ## 02-dic-2026
 
+- **`assets/js/features/promedio-general-guerra.js` (`promedioGeneralGuerraCalcular()` recibe `semanal` y `hoyMs` opcionales; funciones nuevas `_pggSemanasRoyale()`, `PGG_TOPES_SEMANA`, `PGG_DIAS_SEMANA_GUERRA`) y `directorio.html` (`nuevoCardHtml()`: `promGeneral` y el título de `promCuadrito`):** el «Promedio general por día» de «Ingresos recientes» suma las semanas de RoyaleAPI de `historialSemanal` (total de la semana ÷ 4 días; 16 ataques = 4 por día), porque casi todos los ingresos son miembros nuevos con pocos días propios. No cuenta dos veces las semanas que ya tienen días propios, ni las semanas en curso, y descarta la semana si pasa un tope semanal o si los barcos superan a los ataques. Prueba nueva `test/promedio-general-guerra-semanas-royaleapi.test.js`. `PF610`.
+
 - **`directorio.html` (`lineChartSvg()`: `secuencia` ya no rellena las fechas sin dato con puntos en 0; leyenda de `renderComparativaSemanal()`):** en las gráficas de «Ingresos recientes» (Ataques, Medallas y Barcos por semana), si un jugador no tiene registro en una fecha, la línea une el último punto conocido con el siguiente (tramo punteado) en vez de bajar a 0; solo se dibujan los puntos reales. La leyenda pasa de «Punto solo con borde = sin dato esa semana» a «Tramo punteado = fechas sin dato…». `perfil.html` y `clan.html` no cambian. `PF608`.
 
 - **`permisos.html` (`pintarCardAdmin()` pinta los botones `data-manual` en la cabecera de cada tarjeta; bloque nuevo «Manual en PDF por administrador»: `pedirManual()`, `manualBytes()`, `manualNombreArchivo()`, `manualCambiosSinGuardar()`; `activarCardAdmin()` los engancha; CSS `.cab-manual`):** botones «👁 Ver manual» y «📄 Descargar PDF» por colíder; llaman a `webPermisosManual` (POST con `id`) y reciben el PDF en base64 con el manual armado según los permisos guardados de ese administrador. «Ver» abre la pestaña antes de esperar al servidor (para que el navegador no la bloquee) y, si no la deja abrir, baja el archivo; avisa si la tarjeta tiene cambios sin guardar. `PF607`.
@@ -22,9 +24,13 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 - **`sw.js` v350:** `directorio.html` (en `CORE_ASSETS`). `PF608`.
 
+- **`sw.js` v351:** `directorio.html` y `assets/js/features/promedio-general-guerra.js` (en `CORE_ASSETS`). `PF610`.
+
 - **`test/directorio-ingresos-sin-dato-une-puntos.test.js` (nuevo, 3 pruebas):** tramo punteado entre registros separados por fechas sin dato, sin puntos huecos; serie sin huecos igual que antes; texto de la leyenda. `PF608`.
 
 - **`test/permisos-manual-dom.test.js` (nuevo, 10 pruebas):** decodificación del PDF, nombre del archivo, cambios sin guardar, ver/descargar, pestaña bloqueada, error del servidor, sin acceso y botones pintados. `PF607`.
+
+- **`test/promedio-general-guerra-semanas-royaleapi.test.js` (nuevo, 7 pruebas):** el promedio suma semanas de RoyaleAPI (total ÷ 4), no cuenta dos veces las semanas con días propios, pesa por días, y descarta semanas sobre el tope, con barcos mayores que ataques, en curso o sin fecha de domingo. `PF610`.
 
 ## 01-dic-2026
 

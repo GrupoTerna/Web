@@ -376,7 +376,8 @@
 // v348 (1-dic-2026): guerra.html, assets/styles.css y el nuevo assets/js/features/pdf-temporada.js cambiaron (CORE_ASSETS) -- «Valores semanales» trae el botón «📄 PDF» con la tabla de todos los clanes (Ataques, Barcos y Medallas de las semanas jugadas) para guardar como PDF (§PF599).
 // v349 (2-dic-2026): permisos.html cambió (CORE_ASSETS) -- cada tarjeta de administrador trae los botones «👁 Ver manual» y «📄 Descargar PDF», que piden a webPermisosManual el manual de la web de ese colíder según sus permisos guardados (§PF607).
 // v350 (2-dic-2026): directorio.html cambió (CORE_ASSETS) -- en las gráficas de «Ingresos recientes», las fechas sin registro de un jugador ya no bajan a 0: la línea une el último punto conocido con el siguiente (tramo punteado) y no se dibujan puntos huecos (§PF608).
-const CACHE_NAME = 'terna-static-v350';
+// v351 (2-dic-2026): directorio.html y assets/js/features/promedio-general-guerra.js cambiaron (CORE_ASSETS) -- el promedio general de «Ingresos recientes» suma también las semanas de RoyaleAPI del historial semanal (total de la semana ÷ 4 días) (§PF610).
+const CACHE_NAME = 'terna-static-v351';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

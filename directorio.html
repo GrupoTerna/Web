@@ -2924,11 +2924,14 @@ function nuevoCardHtml(n){
   const incluido = ingresoIncluido(n);
   const sem = n.guerraSemana || {};
   // 28-nov-2026 (corrección de la usuaria a lo de §PF566 y §PF574, opción A): los tres cuadritos de promedio NO son los de la semana en curso. Son el PROMEDIO GENERAL POR DÍA de todos los registros diarios de Guerra del jugador (n.historialGuerra, que manda webIngresosRecientes), con la misma lógica de las gráficas grandes de perfil.html: solo las semanas posteriores al corte por topes, sin los días sin dato (promedioGeneralGuerraCalcular(), assets/js/features/promedio-general-guerra.js). Sin ningún día que cuente, o si el backend no manda el historial: null y el cuadrito dice «—». Solo las minigráficas de perfil.html usan el promedio de la semana. Va aquí dentro (sin helper de nivel superior) porque las pruebas extraen esta función por nombre. [→ Contexto_Base_Web.md §PF590]
-  const promGeneral = (typeof promedioGeneralGuerraCalcular === 'function' && Array.isArray(n.historialGuerra) && n.historialGuerra.length) ? promedioGeneralGuerraCalcular(n.historialGuerra) : null;
+  // 2-dic-2026 (pedido de la usuaria, §PF610): la mayoría de los ingresos son miembros nuevos con pocos o ningún día propio, así que al promedio se suman también las semanas de RoyaleAPI del historial semanal (n.historialSemanal; total de la semana ÷ 4 días), sin contar dos veces las semanas que ya tienen días propios. [→ Contexto_Base_Web.md §PF610]
+  const hayPropios = Array.isArray(n.historialGuerra) && n.historialGuerra.length;
+  const haySemanal = Array.isArray(n.historialSemanal) && n.historialSemanal.length;
+  const promGeneral = (typeof promedioGeneralGuerraCalcular === 'function' && (hayPropios || haySemanal)) ? promedioGeneralGuerraCalcular(hayPropios ? n.historialGuerra : [], haySemanal ? n.historialSemanal : []) : null;
   const promCuadrito = (campo, label) => {
     const r = promGeneral && promGeneral[campo];
     const hay = !!r && r.n > 0 && r.valor !== null;
-    return ingresoStatHtml(hay ? r.valor : null, label, hay ? { titulo: `${r.n} ${r.n === 1 ? 'día' : 'días'} con dato, desde el ${r.desde}` } : undefined);
+    return ingresoStatHtml(hay ? r.valor : null, label, hay ? { titulo: `${r.n} ${r.n === 1 ? 'día' : 'días'} con dato${r.semanas ? ` (${r.semanas} ${r.semanas === 1 ? 'semana' : 'semanas'} de RoyaleAPI)` : ''}, desde el ${r.desde}` } : undefined);
   };
   const fecha = fechaIngresoTexto(n);
   return `

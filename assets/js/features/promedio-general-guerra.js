@@ -13,6 +13,8 @@
  *    completa (jueves a domingo) y el corte es COMÚN a las tres métricas.
  *  - Promedio a 2 decimales sobre los días que cuentan. Sin ningún día que cuente: valor null.
  *
+ * 2-dic-2026 (§PF610, pedido de la usuaria): el segundo parámetro opcional `semanal` suma las semanas de RoyaleAPI (historialSemanal) a los días propios; ver _pggSemanasRoyale().
+ *
  * Es una copia de la lógica de perfil.html (que sigue teniendo la suya para dibujar); test/promedio-general-guerra-paridad.test.js
  * corre las dos con los mismos datos y exige el mismo resultado. Si cambia una, hay que cambiar la otra.
  * Sin DOM ni dependencias. Funciones de nivel superior con prefijo _pgg para no chocar con las de perfil.html.
@@ -137,16 +139,62 @@ function _pggPuntosYExcesos(historial, metrica){
   return { puntos, excesos };
 }
 
+/** Topes semanales de una semana de RoyaleAPI (los mismos de las gráficas: 16 ataques, 3 600 medallas, 16 barcos). */
+const PGG_TOPES_SEMANA = { ataques: 16, puntaje: 3600, barcos: 16 };
+const PGG_DIAS_SEMANA_GUERRA = 4; // jueves a domingo
+
 /**
- * promedioGeneralGuerraCalcular(historial) → { ataques, puntaje, barcos }, cada uno { valor, n, desde }.
- * valor: promedio por día a 2 decimales, o null si ningún día cuenta; n: días contados; desde: fecha (dd/MM/yyyy) del primero.
- * historial: lista de { semana, periodIndex, ataques, puntaje, barcos } (acumulados de la semana); undefined o vacío da todo en null.
+ * _pggSemanasRoyale(semanal, historial, hoyMs) → semanas de RoyaleAPI que SÍ cuentan para el promedio, cada una { domingo, totales: { ataques, puntaje, barcos } }
+ * con null en la métrica sin dato. [→ Contexto_Base_Web.md §PF610]
+ *  - Solo filas con fecha de domingo (o lunes = cierre del domingo) y de una semana ya terminada: una semana en curso trae totales parciales.
+ *  - Una semana con algún día propio en `historial` (cualquier métrica) no entra: ya la cubren los días, y así nunca se cuenta dos veces.
+ *  - Se descarta la semana completa si un total supera su tope semanal o si los barcos superan a los ataques (mismo criterio de perfil.html, pero sin corte hacia atrás:
+ *    en un ingreso nuevo esas semanas son casi todo lo que hay). Ataques 0 con medallas > 0 es «sin dato» de ataques (temporadas 64 a 68 de RoyaleAPI), no un 0 real.
  */
-function promedioGeneralGuerraCalcular(historial){
+function _pggSemanasRoyale(semanal, historial, hoyMs){
+  const lista = Array.isArray(semanal) ? semanal : [];
+  if (!lista.length) return [];
+  const cubiertas = new Set();
+  (Array.isArray(historial) ? historial : []).forEach(h => {
+    const t = h ? _pggParseFecha(h.semana) : NaN;
+    if (!isNaN(t)) cubiertas.add(_pggDomingoDe(t));
+  });
+  const hoy = new Date(hoyMs != null ? hoyMs : Date.now());
+  hoy.setHours(0, 0, 0, 0);
+  const vistas = new Set(), out = [];
+  lista.forEach(h => {
+    const t = h ? _pggParseFecha(h.semana) : NaN;
+    if (isNaN(t)) return;
+    const dia = new Date(t).getDay();
+    if (dia !== 0 && dia !== 1) return;
+    const domingo = _pggDomingoDe(dia === 1 ? t - 86400000 : t);
+    if (domingo >= hoy.getTime() || cubiertas.has(domingo) || vistas.has(domingo)) return;
+    const num = v => (v == null || v === '' || !isFinite(Number(v))) ? null : Number(v);
+    let a = num(h.ataques), p = num(h.puntaje), b = num(h.barcos);
+    if (a == null && p == null && b == null) return;
+    if (a === 0 && p != null && p > 0) a = null;
+    if ((a != null && a > PGG_TOPES_SEMANA.ataques) || (p != null && p > PGG_TOPES_SEMANA.puntaje) || (b != null && b > PGG_TOPES_SEMANA.barcos)) return;
+    if (a != null && b != null && b > a) return;
+    vistas.add(domingo);
+    out.push({ domingo, totales: { ataques: a, puntaje: p, barcos: b } });
+  });
+  return out.sort((x, y) => x.domingo - y.domingo);
+}
+
+/**
+ * promedioGeneralGuerraCalcular(historial, semanal, hoyMs) → { ataques, puntaje, barcos }, cada uno { valor, n, desde, semanas }.
+ * valor: promedio por día a 2 decimales, o null si nada cuenta; n: días contados (cada semana de RoyaleAPI cuenta 4: total de la semana ÷ 4 por día);
+ * desde: fecha (dd/MM/yyyy) del primer día contado; semanas: cuántas de esas semanas vienen de RoyaleAPI (0 si no se pasa `semanal`).
+ * historial: lista de { semana, periodIndex, ataques, puntaje, barcos } (acumulados de la semana); undefined o vacío no cuenta días propios.
+ * semanal (opcional): historialSemanal del ingreso ({ semana, ataques, puntaje, barcos } = total de la semana); ver _pggSemanasRoyale().
+ * Sin `semanal` el resultado es el de siempre (lo que exige la prueba de paridad con perfil.html).
+ */
+function promedioGeneralGuerraCalcular(historial, semanal, hoyMs){
   const lista = Array.isArray(historial) ? historial : [];
   const calculos = PGG_METRICAS.map(m => ({ m, r: _pggPuntosYExcesos(lista, m) }));
   let corte = null;
   calculos.forEach(c => c.r.excesos.forEach(k => { if (corte == null || k > corte) corte = k; }));
+  const semanas = _pggSemanasRoyale(semanal, lista, hoyMs);
   const res = {};
   calculos.forEach(c => {
     const validos = c.r.puntos.filter(p => {
@@ -154,10 +202,20 @@ function promedioGeneralGuerraCalcular(historial){
       const t = _pggParseFecha(p.semana);
       return !isNaN(t) && (corte == null || _pggDomingoDe(t) > corte);
     });
+    const sem = semanas.filter(w => w.totales[c.m.campo] != null);
+    const dias = validos.length + sem.length * PGG_DIAS_SEMANA_GUERRA;
+    const suma = validos.reduce((a, p) => a + (Number(p.valor) || 0), 0) + sem.reduce((a, w) => a + w.totales[c.m.campo], 0);
+    let desdeMs = null;
+    if (validos.length) desdeMs = _pggParseFecha(validos[0].semana);
+    if (sem.length){
+      const jueves = sem[0].domingo - 3 * 86400000;
+      if (desdeMs == null || isNaN(desdeMs) || jueves < desdeMs) desdeMs = jueves;
+    }
     res[c.m.campo] = {
-      valor: validos.length ? Math.round(validos.reduce((a, p) => a + (Number(p.valor) || 0), 0) / validos.length * 100) / 100 : null,
-      n: validos.length,
-      desde: validos.length ? String(validos[0].semana) : ''
+      valor: dias ? Math.round(suma / dias * 100) / 100 : null,
+      n: dias,
+      desde: dias ? (sem.length && desdeMs != null ? _pggFmtFecha(desdeMs) : (validos.length ? String(validos[0].semana) : '')) : '',
+      semanas: sem.length
     };
   });
   return res;
