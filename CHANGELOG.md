@@ -14,7 +14,7 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 ## 02-dic-2026
 
-- **`assets/js/features/mini-historial.js` (`histPaginador()`, `histTraerAnteriores()`, `histVerMas()`, `histNotaCargadoHtml()`, `histBotonMasHtml()`; `histPintar()` y `histPintarEn()` usan el paginador) y `perfil.html` (`verHistorialGuerraPerfil()`):** «Ver más» pide al backend los días anteriores cuando se acaban los cargados; los totales cuentan lo cargado y una nota lo avisa. `sw.js` v353. `PF612`.
+- **`assets/js/features/mini-historial.js` (`histPaginador()`, `histTraerAnteriores()`, `histVerMas()`, `histNotaCargadoHtml()`, `histBotonMasHtml()`; `histPintar()` y `histPintarEn()` usan el paginador) `perfil.html` (`verHistorialGuerraPerfil()`) y `Base/src/37_Web_API.gs` (`_webHistorialGuerraComparador()`, `_inicioBloqueHistorialGuerra_()`):** «Ver más» pide al backend los días anteriores cuando se acaban los cargados; los totales cuentan lo cargado y una nota lo avisa. `sw.js` v353. `PF612`.
 
 - **`assets/js/features/mini-historial.js` (`histSemanasApi()`, `histConSemanasApi()`, `histStats()` con peso, `histPintar()` recibe `semanasApi`, `histCuerpoDiaHtml()`, `histNotasPieHtml()`), `perfil.html` (`verHistorialGuerraPerfil()`), `assets/styles.css` (`.hist-api`) y `Base/src/37_Web_API.gs` (`_semanasRoyaleApiDeJugadorSeguro_()`, `_webHistorialGuerraComparador()` devuelve `sa`): el 📈 del modal y la tarjeta «Historial de guerra» del perfil muestran las semanas anteriores que solo existen en RoyaleAPI, con la insignia «RoyaleAPI · semana» y contando 4 días de guerra cada una; sin «Completos/Incompletos» ni análisis por día para esas filas.** `PF611` → §PF611.
 
