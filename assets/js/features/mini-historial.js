@@ -20,7 +20,7 @@ function wspClaveTag(tag){ return String(tag || '').replace('#', '').toUpperCase
 function wspTieneTag(tag){ return !!(wspTags && wspTags.has(wspClaveTag(tag))); }
 function iconoWspHistHtml(f){
   const n = f.nombre || f.tag;
-  return `<span class="hist-wsp" role="img" aria-label="Tenemos el número de WhatsApp de ${esc(n)}" title="Tenemos su número de WhatsApp">${ICONO_WSP_SOLO}</span>`;
+  return `<span class="hist-wsp" role="img" aria-label="Tenemos el contacto de WhatsApp de ${esc(n)}" title="Tenemos su contacto de WhatsApp (número o usuario)">${ICONO_WSP_SOLO}</span>`;
 }
 /* opts.sinWsp (23-oct-2026, tanda 2): la tarjeta de «Ingresos recientes» ya pinta su propio ícono de WhatsApp (.ico-wsp), así que aquí no se antepone otro ni wspRepintar() lo añade después.
    opts.sinAlerta (5-nov-2026, §PF383): la misma tarjeta pinta además su propio ⚠️ (botonAlertaClanesHtml) para dejar el orden RoyaleAPI, CWStats, ⚠️, WhatsApp, 📈; aquí no se antepone otro.

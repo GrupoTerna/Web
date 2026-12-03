@@ -380,7 +380,8 @@
 // v352 (2-dic-2026): assets/js/features/mini-historial.js, assets/styles.css y perfil.html cambiaron (CORE_ASSETS) -- el 📈 y la tarjeta «Historial de guerra» del perfil muestran también las semanas anteriores que solo existen en RoyaleAPI, con la insignia «RoyaleAPI · semana» y contando 4 días cada una (§PF611).
 // v359 (2-dic-2026): directorio.html cambió (CORE_ASSETS) -- en «Ingresos recientes», los clics dentro del bloque «🚫 Vetar» de la tarjeta (pastilla y formulario) ya no abren el perfil en una pestaña nueva (§PF624).
 // v360 (3-dic-2026): admin.html cambió (CORE_ASSETS) -- campo «Usuario de WhatsApp» en «Registrar miembro nuevo» y «Datos de gestión»; el filtro y la lista de miembros del Directorio cuentan celular o usuario
-const CACHE_NAME = 'terna-static-v360';
+// v361 (3-dic-2026): directorio.html, admin.html y mini-historial.js cambiaron (CORE_ASSETS) -- los textos del ícono de WhatsApp hablan de número o usuario (§PF637).
+const CACHE_NAME = 'terna-static-v361';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y
