@@ -14,6 +14,7 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 ## 03-dic-2026
 
+- **`perfil.html` (`verOtrasCuentas()`):** los mensajes de «otras cuentas» hablan de celular o usuario de WhatsApp. `sw.js` v362. [→ Contexto_Base_Web.md §PF638]
 - **`admin.html` (Registrar miembro nuevo, Datos de gestión, filtro y lista de miembros):** campo «Usuario de WhatsApp», alternativa al celular; basta con uno de los dos. `sw.js` v360. [→ Contexto_Base_Web.md §PF637]
 - **`assets/js/features/mini-historial.js` (`botonHistJugador()`), `directorio.html` (`nuevoCardHtml()`, `construirFiltroIngresos()`):** los textos del ícono de WhatsApp y de «Ocultar con número» incluyen el usuario. `sw.js` v361. [→ Contexto_Base_Web.md §PF637]
 - **`Paginas.md`, `paginas/*/README.md` (13) y `scripts/generar-paginas.js`:** cada README dice ahora qué hay en cada sección de la página (título, texto de apoyo, botones, filtros, campos, listas, ventanas emergentes, y lo que dibuja el JavaScript: columnas de tabla, títulos, botones y endpoints); las páginas grandes (`admin.html`, `perfil.html`) salen partidas por apartados. El generador lee el DOM con `jsdom` y el JavaScript con `espree` (necesita `npm ci`), lo que corrige el `h1` de `index.html`, que salía como un bloque de CSS y comentarios. `Paginas.md` lista las secciones de cada página. No cambia `sw.js`. [→ Contexto_Base_Web.md §PF636]

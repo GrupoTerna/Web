@@ -381,7 +381,8 @@
 // v359 (2-dic-2026): directorio.html cambió (CORE_ASSETS) -- en «Ingresos recientes», los clics dentro del bloque «🚫 Vetar» de la tarjeta (pastilla y formulario) ya no abren el perfil en una pestaña nueva (§PF624).
 // v360 (3-dic-2026): admin.html cambió (CORE_ASSETS) -- campo «Usuario de WhatsApp» en «Registrar miembro nuevo» y «Datos de gestión»; el filtro y la lista de miembros del Directorio cuentan celular o usuario
 // v361 (3-dic-2026): directorio.html, admin.html y mini-historial.js cambiaron (CORE_ASSETS) -- los textos del ícono de WhatsApp hablan de número o usuario (§PF637).
-const CACHE_NAME = 'terna-static-v361';
+// v362 (3-dic-2026): perfil.html cambió (CORE_ASSETS) -- «otras cuentas» habla de celular o usuario de WhatsApp (§PF638).
+const CACHE_NAME = 'terna-static-v362';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y
