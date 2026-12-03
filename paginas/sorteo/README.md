@@ -1,6 +1,6 @@
 # `sorteo.html` — Ruleta de Sorteo
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 30-nov-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 2-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 Ruleta de sorteo en vivo de la Familia Terna — herramienta interna para administradores.
 
@@ -12,13 +12,21 @@ Ruleta de sorteo en vivo de la Familia Terna — herramienta interna para admini
 | Endpoints del backend | 0 |
 | Última entrada del CHANGELOG | 06-nov-2026 (44 entradas con esta página) |
 
-## Encabezados fijos del HTML
+## Qué hay en la página, sección por sección
 
-Son los `h1` y `h2` escritos en el HTML; los que arma el JavaScript al cargar los datos no aparecen aquí.
+Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títulos, textos, botones, filtros, campos, listas) y el JavaScript de la página y de sus scripts propios da lo que se dibuja al cargar los datos (columnas de tabla, títulos, botones y los endpoints que pide cada grupo de funciones). **Lo que dibuja el JavaScript sale de leer los textos de sus funciones, así que puede quedar incompleto** (textos armados con piezas sueltas, nombres que vienen de la hoja); ante la duda, el código manda.
 
-- h2: Ganadores de hoy 0
-- h2: Reglas del sorteo
-- h2: Participantes 0
+### 1. Ganadores de hoy 0
+
+- Apartados con título fijo: «Reglas del sorteo», «Participantes 0».
+- Texto de apoyo: «Actualiza el documento "Ganadores (sorteo)" de Drive y descarga esa misma versión en Word (.docx). Los nombres son los que estén escritos en cada campo de gana…», «Elige el sorteo y trae a quienes cumplen sus requisitos, agrupados por clan.», «¿Falta alguien o falló la carga automática? Búscalo por nombre o Tag y elígelo de la lista:».
+- Botones: «¡Girar!», «Reiniciar intentos de esta ronda», «Buscar», «Guardar resolución», «Cancelar», «Descargar acta del sorteo (Word)», «Cargar participantes calificados», «Agregar de fuera», «+ Importar lista completa (uno por línea)», «Reemplazar lista», «Agregar a la lista», «Igualar probabilidades» y 2 más.
+- Filtro «Resultado»: «Califica», «No califica».
+- Filtro «Razón»: «-- Seleccionar --», «No está en el grupo de WhatsApp», «No reaccionó a la publicación», «No se encuentra en el clan».
+- Filtro «Sorteo»: «Cargando sorteos…».
+- Campos: «Título del sorteo», «Girar (number)», «Tag», «Buscar al ganador por Tag o por nombre», «⚠️ No se conoce el Tag de este ganador. Confirmo que es intencional (cuenta externa a los clanes o caso especial) y quiero guardarlo igual, sin Tag. (checkbox)», «Premio», «Tickets (con los que entró a la ruleta) (number)», «Cantidad de premios (number)», «Descartar ganadores (checkbox)», «Descartar intentos de prueba (checkbox)» y 3 más.
+- Zonas que llena el JavaScript al cargar: `wheelLabels`, `resultName`, `resultSub`, `prizeProgress`, `winnersList`, `winnerResolucionParaTexto`, `winnerResTagResultados`, `winnerResTagBuscarEstado`, `winnerResGuardarStatus`, `exportDocRealStatus`, `sorteoInfo`, `qualifyStatus`, `sugerenciasParticipante`, `agregarEstado` y 1 más.
+
 
 ## Scripts
 

@@ -1,27 +1,89 @@
 # `directorio.html` — Directorio
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 30-nov-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 2-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 Los 4 clanes de la Familia Terna: estadísticas en vivo, directorio completo y busca tu progreso hacia el siguiente ascenso.
 
 | Dato | Valor |
 |---|---|
-| Archivo | [`directorio.html`](../../directorio.html) (242 KB, con su JavaScript dentro) |
+| Archivo | [`directorio.html`](../../directorio.html) (243 KB, con su JavaScript dentro) |
 | Título | Directorio — Familia Terna |
 | ¿La indexan los buscadores? | Sí, no está excluida en `robots.txt` |
 | Endpoints del backend | 9 |
-| Última entrada del CHANGELOG | 29-nov-2026 (92 entradas con esta página) |
+| Última entrada del CHANGELOG | 02-dic-2026 (97 entradas con esta página) |
 
-## Encabezados fijos del HTML
+## Qué hay en la página, sección por sección
 
-Son los `h1` y `h2` escritos en el HTML; los que arma el JavaScript al cargar los datos no aparecen aquí.
+Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títulos, textos, botones, filtros, campos, listas) y el JavaScript de la página y de sus scripts propios da lo que se dibuja al cargar los datos (columnas de tabla, títulos, botones y los endpoints que pide cada grupo de funciones). **Lo que dibuja el JavaScript sale de leer los textos de sus funciones, así que puede quedar incompleto** (textos armados con piezas sueltas, nombres que vienen de la hoja); ante la duda, el código manda.
 
-- h1: Los 4 Clanes Terna
-- h2: en medio. Este solo lo leen los lectores de pantalla (.h2-solo-sr, ver ); no cambia el aspecto. --> Tarjetas de los clanes
-- h2: Busca tu perfil por nombre o tag
-- h2: Comparar jugadores
-- h2: Directorio por clan
-- h2: Ingresos recientes
+- Datos que pide la página y reparte entre varias secciones: `webClanInfo`, `webAdminTagsConWsp`, `webAdminTagsClanesSospechosos`, `webPerfil`, `webAdminClanesSospechososJugador`.
+
+### 1. Los 4 Clanes Terna
+
+- Etiqueta sobre el título: «Nuestros Clanes».
+- Texto de apoyo: «Estadísticas en vivo de la alianza, el directorio completo de los 4 clanes y tu progreso hacia el siguiente ascenso — todo en un mismo lugar.».
+
+### 2. Cargando clan…
+
+
+### 3. Cargando clan…
+
+
+### 4. Cargando clan…
+
+
+### 5. Cargando clan…
+
+
+### 6. Busca tu perfil por nombre o tag
+
+- Etiqueta sobre el título: «Directorio de la comunidad».
+- Texto de apoyo: «Ingresa tu nombre o tag para ver tus ataques de guerra, torneos y si calificas para un ascenso — se abre en una pestaña nueva.».
+- Botones: «Buscar».
+- Campos: «Nombre o tag del jugador a buscar».
+- Zonas que llena el JavaScript al cargar: `buscarMsg`.
+- Lo arma o actualiza el JavaScript: `buscarMiembro()`, `coincidenciasDirectorio()`, `renderListaCoincidencias()`.
+
+### 7. Comparar jugadores
+
+- Etiqueta sobre el título: «Cara a cara».
+- Texto de apoyo: «Ingresa dos nombres o tags para ver sus estadísticas lado a lado.».
+- Botones: «Comparar».
+- Campos: «Jugador 1: nombre o tag», «Jugador 2: nombre o tag».
+- Zonas que llena el JavaScript al cargar: `compMsg`, `compWrap`, `compBarrasWrap`, `compGuerraChartWrap`.
+- Lo arma o actualiza el JavaScript: `elegirComparadorLado1()`, `elegirComparadorLado2()`, `compararJugadores()`, `resolverLadoComparador()`, `renderListaCoincidencias()`, `renderComparadorLado()` y 15 más.
+- Datos que pide al backend: `webCompararJugadores`, `webHistorialGuerraComparador`.
+
+### 8. Directorio por clan (`#roster`)
+
+- Etiqueta sobre el título: «Directorio».
+- Texto de apoyo: «Elige un clan y toca un nombre para ver su progreso al instante.».
+- Zonas que llena el JavaScript al cargar: `rosterActualizadoTxt`, `clanTabs`, `rosterLetraFilter`, `rosterBuscador`.
+- Lo arma o actualiza el JavaScript: `renderClanTabs()`, `aplicarFiltrosRoster()`, `renderRosterClanActivo()`, `cargarRoster()`, `cerrarFiltroPopover()`, `pintarFilasRoster()` y 12 más.
+  - Títulos que dibuja: «… (… miembro…)».
+  - Botones que dibuja: «✕ Quitar filtros», «Seleccionar todo», «Desmarcar todo», «Cancelar», «Aceptar», «✕ Quitar orden».
+  - Campos que dibuja: «Buscar valor…», «Valor…».
+- Datos que pide al backend: `webRoster`.
+
+### 9. Ingresos recientes (`#ingresosRecientes`)
+
+- Etiqueta sobre el título: «Directorio en movimiento».
+- Texto de apoyo: «Los miembros más nuevos de cada clan, ordenados por clan y luego por nombre.».
+- Botones: «🔄 Actualizar», «📊 Mostrar gráficas».
+- Zonas que llena el JavaScript al cargar: `ingClanPills`, `nuevosCount`, `ingActualizarEstado`, `ingresosLetraFilter`, `nuevoGrid`, `ingresosChartsWrap`.
+- Lo arma o actualiza el JavaScript: `renderNuevoGrid()`, `aplicarFiltroLetraIngresos()`, `actualizarPillsIngresos()`, `reordenarTarjetasIngresos()`, `aplicarFiltroIngresos()`, `inicializarToggleGraficasIngresos()` y 44 más.
+  - Botones que dibuja: «Todos», «🛡️ Ocultar admins …», «📱 Ocultar con número …», «⚔️ Ocultar sin pendientes …», «Quitar filtro».
+  - Campos que dibuja: «Valor», «Ver solo series con todos sus valores … que».
+- Datos que pide al backend: `webIngresosRecientes`, `webRoster`, `webAdminEstadoActualizacion`, `webAdminActualizarRoster`, `webAdminMisPermisos`.
+
+### 10. Ventana emergente: ¿Cómo unirte? (`#joinModalOverlay`)
+
+- Etiqueta sobre el título: «Postular a un clan».
+- Texto de apoyo: «Los enlaces de invitación directa caducan rápidamente. Postula a través de nuestros canales oficiales:».
+- Botones: «×».
+- Zonas que llena el JavaScript al cargar: `joinModalOptions`.
+- Lo arma o actualiza el JavaScript: `abrirModalUnirse()`, `cerrarModalUnirse()`, `initJoinModal()`.
+
 
 ## Scripts
 
@@ -44,6 +106,8 @@ Nombres de acción que el HTML manda al Web App (`Base/src/38_Web_Endpoints.gs` 
 
 Todos tienen su `accion === '…'` en el backend.
 
+Los scripts propios de la página piden además (no aparecen en el HTML): `webAdminClanesSospechososJugador`, `webAdminTagsClanesSospechosos`, `webAdminTagsConWsp`, `webPerfil`.
+
 ## Pruebas
 
 Pruebas de `test/` que nombran esta página (se corren con `npm test`):
@@ -60,6 +124,7 @@ Pruebas de `test/` que nombran esta página (se corren con `npm test`):
 - [`test/directorio-ingresos-clan-query-dom.test.js`](../../test/directorio-ingresos-clan-query-dom.test.js)
 - [`test/directorio-ingresos-guerra-congelada-dom.test.js`](../../test/directorio-ingresos-guerra-congelada-dom.test.js)
 - [`test/directorio-ingresos-orden-dom.test.js`](../../test/directorio-ingresos-orden-dom.test.js)
+- [`test/directorio-ingresos-sin-dato-une-puntos.test.js`](../../test/directorio-ingresos-sin-dato-une-puntos.test.js)
 - [`test/directorio-ocultar-admins-dom.test.js`](../../test/directorio-ocultar-admins-dom.test.js)
 - [`test/directorio-ocultar-clan-dom.test.js`](../../test/directorio-ocultar-clan-dom.test.js)
 - [`test/directorio-ocultar-sin-pendientes-dom.test.js`](../../test/directorio-ocultar-sin-pendientes-dom.test.js)

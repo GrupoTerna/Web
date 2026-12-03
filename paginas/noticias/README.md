@@ -1,6 +1,6 @@
 # `noticias.html` — Noticias
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 30-nov-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 2-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 | Dato | Valor |
 |---|---|
@@ -10,9 +10,26 @@
 | Endpoints del backend | 2 |
 | Última entrada del CHANGELOG | 18-nov-2026 (4 entradas con esta página) |
 
-## Encabezados fijos del HTML
+## Qué hay en la página, sección por sección
 
-Ninguno: la página arma sus encabezados con JavaScript al cargar los datos.
+Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títulos, textos, botones, filtros, campos, listas) y el JavaScript de la página y de sus scripts propios da lo que se dibuja al cargar los datos (columnas de tabla, títulos, botones y los endpoints que pide cada grupo de funciones). **Lo que dibuja el JavaScript sale de leer los textos de sus funciones, así que puede quedar incompleto** (textos armados con piezas sueltas, nombres que vienen de la hoja); ante la duda, el código manda.
+
+- Datos que pide la página y reparte entre varias secciones: `webAdminSemanasRecientes`.
+
+### 1. Noticias (`#panelSec`)
+
+- Oculta al cargar: el JavaScript la muestra cuando corresponde.
+- Etiqueta sobre el título: «Resumen de la semana de guerra».
+- Apartados con título fijo: «Noticias de la semana».
+- Texto de apoyo: «El resumen de lo que pasó en los clanes durante la semana de guerra, para no tener que armarlo a mano. Elige la semana y el tablero se arma solo.».
+- Botones: «Cerrar sesión», «↻ Actualizar».
+- Filtro «Semana»: «Cargando semanas…».
+- Zonas que llena el JavaScript al cargar: `noticiasMsg`.
+- Lo arma o actualiza el JavaScript: `noticiasSemanaElegida()`, `poblarSelectorNoticias()`, `cargarNoticias()`, `renderNoticias()`, `iniciarNoticias()`, `mostrarPanel()` y 22 más.
+  - Columnas de las tablas que dibuja: «Jugador», «Ataques», «Ganados», «Perdidos».
+  - Títulos que dibuja: «…: … sin ningún ataque», «…: detalle por jugador (…)», «Ver los … cambios», «Ver los … movimientos».
+- Datos que pide al backend: `webAdminNoticiasSemana`, `webAdminSemanasRecientes`.
+
 
 ## Scripts
 

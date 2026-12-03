@@ -1,6 +1,6 @@
 # `404.html` — Página no encontrada
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 30-nov-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 2-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 La página que buscas no existe en el portal de la Familia Terna. Vuelve al inicio o consulta el directorio de clanes.
 
@@ -12,11 +12,16 @@ La página que buscas no existe en el portal de la Familia Terna. Vuelve al inic
 | Endpoints del backend | 0 |
 | Última entrada del CHANGELOG | 19-oct-2026 (3 entradas con esta página) |
 
-## Encabezados fijos del HTML
+## Qué hay en la página, sección por sección
 
-Son los `h1` y `h2` escritos en el HTML; los que arma el JavaScript al cargar los datos no aparecen aquí.
+Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títulos, textos, botones, filtros, campos, listas) y el JavaScript de la página y de sus scripts propios da lo que se dibuja al cargar los datos (columnas de tabla, títulos, botones y los endpoints que pide cada grupo de funciones). **Lo que dibuja el JavaScript sale de leer los textos de sus funciones, así que puede quedar incompleto** (textos armados con piezas sueltas, nombres que vienen de la hoja); ante la duda, el código manda.
 
-- h1: Esta página no existe
+### 1. Esta página no existe
+
+- Etiqueta sobre el título: «Error 404».
+- Texto de apoyo: «El enlace que seguiste está roto o la página se movió. Vuelve al inicio o revisa el directorio de los 4 clanes de la Familia Terna.».
+- Botones: «Ir al inicio», «Ver directorio».
+
 
 ## Scripts
 

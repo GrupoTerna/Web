@@ -1,6 +1,6 @@
 # `torneos.html` — Torneos
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 30-nov-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 2-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 Torneos de la Familia Terna: calendario, resultados y ganadores de cada edición. Las inscripciones se comparten solo en nuestros grupos de WhatsApp.
 
@@ -12,11 +12,42 @@ Torneos de la Familia Terna: calendario, resultados y ganadores de cada edición
 | Endpoints del backend | 2 |
 | Última entrada del CHANGELOG | 19-nov-2026 (21 entradas con esta página) |
 
-## Encabezados fijos del HTML
+## Qué hay en la página, sección por sección
 
-Son los `h1` y `h2` escritos en el HTML; los que arma el JavaScript al cargar los datos no aparecen aquí.
+Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títulos, textos, botones, filtros, campos, listas) y el JavaScript de la página y de sus scripts propios da lo que se dibuja al cargar los datos (columnas de tabla, títulos, botones y los endpoints que pide cada grupo de funciones). **Lo que dibuja el JavaScript sale de leer los textos de sus funciones, así que puede quedar incompleto** (textos armados con piezas sueltas, nombres que vienen de la hoja); ante la duda, el código manda.
 
-- h1: Torneos Familia Terna
+### 1. Torneos Familia Terna
+
+- Etiqueta sobre el título: «Torneos».
+- Texto de apoyo: «Calendario, resultados y ganadores de cada edición — todo en un mismo lugar.».
+
+### 2. 🏆 Ganadores del torneo más reciente
+
+- Zonas que llena el JavaScript al cargar: `torneosActualizadoTxt`, `ganadoresResultadosWrap`.
+- Lo arma o actualiza el JavaScript: `cargarTorneos()`, `apiGetTorneosCompartido()`, `textoActualizadoTorneos()`, `medallaPuesto()`, `enlaceParticipante()`, `todosResultadosHtml()` y 3 más.
+  - Botones que dibuja: «Ver todos los resultados (…)».
+- Datos que pide al backend: `webTorneos`, `webHistorialTorneos`.
+
+### 3. Torneos recientes
+
+- Lo arma o actualiza el JavaScript: `cargarTorneos()`, `apiGetTorneosCompartido()`, `textoActualizadoTorneos()`, `medallaPuesto()`, `enlaceParticipante()`, `todosResultadosHtml()` y 3 más.
+  - Botones que dibuja: «Ver todos los resultados (…)».
+- Datos que pide al backend: `webTorneos`, `webHistorialTorneos`.
+
+### 4. 🏛️ Salón de la fama
+
+- Texto de apoyo: «Resultado real de cada torneo, tal como quedó registrado.».
+- Lo arma o actualiza el JavaScript: `cargarSalonDeLaFama()`, `apiGetTorneosCompartido()`, `renderRankingVictoriasTorneos()`, `medallaPuesto()`, `enlaceParticipante()`, `todosResultadosHtml()` y 4 más.
+  - Botones que dibuja: «Ver todos los resultados (…)».
+- Datos que pide al backend: `webTorneos`, `webHistorialTorneos`.
+
+### 5. 🏆 Ranking de victorias en torneos
+
+- Texto de apoyo: «Suma de victorias de cada miembro en todos los torneos jugados — cuentan todas las partidas ganadas, no solo quien llegó al podio, para incentivar la participa…».
+- Lo arma o actualiza el JavaScript: `cargarSalonDeLaFama()`, `apiGetTorneosCompartido()`, `renderRankingVictoriasTorneos()`, `medallaPuesto()`, `enlaceParticipante()`, `todosResultadosHtml()` y 4 más.
+  - Botones que dibuja: «Ver todos los resultados (…)».
+- Datos que pide al backend: `webTorneos`, `webHistorialTorneos`.
+
 
 ## Scripts
 

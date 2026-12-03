@@ -1,6 +1,6 @@
 # `clan.html` — Clan
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 30-nov-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 2-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 Dashboard de un clan de la Familia Terna: información general, roster completo y el resumen de guerra de esta semana.
 
@@ -12,14 +12,68 @@ Dashboard de un clan de la Familia Terna: información general, roster completo 
 | Endpoints del backend | 4 |
 | Última entrada del CHANGELOG | 24-nov-2026 (27 entradas con esta página) |
 
-## Encabezados fijos del HTML
+## Qué hay en la página, sección por sección
 
-Son los `h1` y `h2` escritos en el HTML; los que arma el JavaScript al cargar los datos no aparecen aquí.
+Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títulos, textos, botones, filtros, campos, listas) y el JavaScript de la página y de sus scripts propios da lo que se dibuja al cargar los datos (columnas de tabla, títulos, botones y los endpoints que pide cada grupo de funciones). **Lo que dibuja el JavaScript sale de leer los textos de sus funciones, así que puede quedar incompleto** (textos armados con piezas sueltas, nombres que vienen de la hoja); ante la duda, el código manda.
 
-- h2: Directorio por clan
-- h2: Resumen de guerra de esta semana
-- h2: 🗓️ Valores semanales
-- h2: Copas del clan
+- Datos que pide la página y reparte entre varias secciones: `webRoster`, `webGuerraEnVivo`, `webAdminTagsConWsp`, `webAdminTagsClanesSospechosos`, `webPerfil`, `webAdminClanesSospechososJugador`, `webHistorialGuerraComparador`.
+
+### 1. Resto de #clanSec (lo que queda fuera de los apartados siguientes) (`#clanSec`)
+
+- Zonas que llena el JavaScript al cargar: `clanError`, `clanSemanalesCard`, `clanCopasCard`.
+- Lo arma o actualiza el JavaScript: `mostrarErrorClan()`, `renderClanValoresSemanales()`, `cargarClan()`, `clanSemanalesOpciones()`, `aplicarFiltroLetraGrid()`, `clanObtenerInfo()` y 17 más.
+- Datos que pide al backend: `webClanInfo`, `webRoster`.
+
+### 2. Dashboard de clan
+
+- Zonas que llena el JavaScript al cargar: `clanActualizadoTxt`, `clanInfoWrap`.
+- Lo arma o actualiza el JavaScript: `renderClanBasico()`, `cargarClan()`, `clanFichaHtml()`, `clanObtenerInfo()`, `clanObtenerRoster()`, `clanCoincide()` y 6 más.
+  - Botones que dibuja: «…RoyaleAPI», «…CWStats».
+- Datos que pide al backend: `webClanInfo`, `webRoster`.
+
+### 3. Directorio por clan
+
+- Texto de apoyo: «Ver en el Directorio →».
+- Enlaces: «Ver en el Directorio →».
+- Zonas que llena el JavaScript al cargar: `rosterLetraFilter`, `rosterBuscador`, `rosterWrap`.
+- Lo arma o actualiza el JavaScript: `renderClanRoster()`, `cargarClan()`, `aplicarFiltrosRoster()`, `renderRosterClan()`, `clanObtenerInfo()`, `clanObtenerRoster()` y 17 más.
+  - Títulos que dibuja: «… (… miembro…)».
+  - Botones que dibuja: «✕ Quitar filtros», «Seleccionar todo», «Desmarcar todo», «Cancelar», «Aceptar», «✕ Quitar orden».
+  - Campos que dibuja: «Buscar valor…», «Valor…».
+- Datos que pide al backend: `webClanInfo`, `webRoster`.
+
+### 4. Guerra
+
+
+### 5. Resumen de guerra de esta semana (`#clanGuerraTitulo`)
+
+- Zonas que llena el JavaScript al cargar: `clanGuerraWrap`.
+- Lo arma o actualiza el JavaScript: `renderClanGuerra()`, `cargarGuerraClan()`, `clanCoincide()`, `tagDeNombreClanPagina()`, `clanObtenerGuerra()`, `normTagClanPagina()` y 2 más.
+- Datos que pide al backend: `webGuerraEnVivo`.
+
+### 6. Guerra
+
+
+### 7. 🗓️ Valores semanales
+
+- Botones: «Solo con 0 ataques».
+- Filtro «Año de los valores semanales» (lo llena el JavaScript).
+- Filtro «Temporada de los valores semanales» (lo llena el JavaScript).
+- Zonas que llena el JavaScript al cargar: `controlTemporadaBuscador`, `controlTemporadaLetraFilter`, `controlTemporadaWrap`.
+- Lo arma o actualiza el JavaScript: `clanSemanalesPintarSelectores()`, `clanSemanalesPintarTabla()`, `renderClanValoresSemanales()`, `actualizarBotonSoloCero()`, `actualizarPastillasAtaques()`, `clanSemanalesFuente()` y 40 más.
+  - Columnas de las tablas que dibuja: «Ataques», «Medallas», «Barcos».
+  - Botones que dibuja: «⧉ Copiar», «⬇ CSV», «Seleccionar todo», «Desmarcar todo», «Cancelar», «Aceptar», «✕ Quitar orden».
+  - Campos que dibuja: «Valor…», «Buscar valor…».
+
+### 8. Evolución
+
+
+### 9. Copas del clan
+
+- Lo arma o actualiza el JavaScript: `cargarCopasClan()`, `clanCopasAviso()`, `vistaGraficaMontar()`, `clanCopasSvg()`, `vistaGraficaPintar()`, `vistaGraficaVisibles()` y 4 más.
+  - Botones que dibuja: «Últimas … temporadas».
+- Datos que pide al backend: `webClanCopas`.
+
 
 ## Scripts
 
@@ -36,6 +90,8 @@ Nombres de acción que el HTML manda al Web App (`Base/src/38_Web_Endpoints.gs` 
 - `webRoster`
 
 Todos tienen su `accion === '…'` en el backend.
+
+Los scripts propios de la página piden además (no aparecen en el HTML): `webAdminClanesSospechososJugador`, `webAdminTagsClanesSospechosos`, `webAdminTagsConWsp`, `webHistorialGuerraComparador`, `webPerfil`.
 
 ## Pruebas
 

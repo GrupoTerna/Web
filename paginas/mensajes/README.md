@@ -1,6 +1,6 @@
 # `mensajes.html` — Mensajes
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 30-nov-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 2-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 | Dato | Valor |
 |---|---|
@@ -10,9 +10,75 @@
 | Endpoints del backend | 3 |
 | Última entrada del CHANGELOG | 19-nov-2026 (14 entradas con esta página) |
 
-## Encabezados fijos del HTML
+## Qué hay en la página, sección por sección
 
-Ninguno: la página arma sus encabezados con JavaScript al cargar los datos.
+Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títulos, textos, botones, filtros, campos, listas) y el JavaScript de la página y de sus scripts propios da lo que se dibuja al cargar los datos (columnas de tabla, títulos, botones y los endpoints que pide cada grupo de funciones). **Lo que dibuja el JavaScript sale de leer los textos de sus funciones, así que puede quedar incompleto** (textos armados con piezas sueltas, nombres que vienen de la hoja); ante la duda, el código manda.
+
+- Datos que pide la página y reparte entre varias secciones: `webAdminCategorias`, `webAdminContenido`, `webAdminContenidoDocHtml`.
+
+### 1. Mensajes
+
+- Etiqueta sobre el título: «Mensajes para WhatsApp».
+- Botones: «Cerrar sesión».
+- Lo arma o actualiza el JavaScript: `mostrarPanel()`, `initMensajesAutomaticos()`, `manejarRespuestaAuth()`, `cargarContenidoCategoria()`, `cargarGrupoToggle()`, `irALogin()` y 2 más.
+  - Botones que dibuja: «📄 Ver original», «⬇ Descargar PDF», «⧉ Copiar».
+- Datos que pide al backend: `webAdminCategorias`, `webAdminContenido`, `webAdminContenidoDocHtml`.
+
+### 2. Mensajes automáticos
+
+
+### 3. Guerra, entrenamiento y mazos
+
+- Texto de apoyo: «Preparación de guerra, estándar para todos los clanes: en Entrenamiento se piden las defensas de barcos, en Mazos se pide revisar RoyaleAPI para actualizar el…».
+
+### 4. Día de guerra, entrenamiento y mazos
+
+- Botones: «↻», «Guerra», «Entrenamiento», «Mazos».
+
+### 5. Mensaje de ataques pendientes
+
+- Botones: «↻».
+
+### 6. Torneos, sorteos y ascensos
+
+- Texto de apoyo: «Mensajes de torneos, sorteos y cambios de rango. Ábrelo para copiarlo o descargarlo.».
+
+### 7. Torneos
+
+- Botones: «↻», «Participantes», «Ganadores».
+
+### 8. Sorteos
+
+- Botones: «↻», «Participantes», «Ganadores».
+
+### 9. Cambio de rango
+
+- Botones: «↻».
+
+### 10. Mensajes que no suelen enviarse
+
+- Texto de apoyo: «Bienvenida e iniciales se envían una sola vez a cada persona; etiqueta y número de teléfono se piden esporádicamente; la descripción de grupos no se le envía a…».
+
+### 11. Bienvenida de miembros
+
+- Botones: «↻».
+
+### 12. Aplicación de iniciales en iPhone
+
+- Botones: «↻».
+
+### 13. Etiqueta de miembro en grupos de WhatsApp
+
+- Botones: «↻».
+
+### 14. Solicitud de número de teléfono
+
+- Botones: «↻».
+
+### 15. Descripción de grupos de WSP
+
+- Botones: «↻».
+
 
 ## Scripts
 
