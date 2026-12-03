@@ -34,7 +34,7 @@ function montar({ funciones = 'Registrar miembro nuevo', respuesta, sesionRota =
     <div id="buscarMsg"></div>
     <div id="nmVerificarMsg">aviso viejo</div>
     <div id="nmPaso2" style="display:block">
-      <select id="nmNomMultiSelect"></select><input id="nmNomMultiNuevo" value="x" style="display:block"><input id="nmPrefijo" value="51"><input id="nmCelular" value="999"><div id="nmGuardarMsg">viejo</div>
+      <select id="nmNomMultiSelect"></select><input id="nmNomMultiNuevo" value="x" style="display:block"><input id="nmPrefijo" value="51"><input id="nmUsuarioWsp" value="usuario-viejo"><input id="nmCelular" value="999"><div id="nmGuardarMsg">viejo</div>
     </div>
     <div id="miembroSec" style="display:none"><h3 id="mNombre"></h3></div>
     <div id="nmModoCampo" style="display:none"></div><div id="vetarPastillaBox" style="display:none"></div><div id="vetarMiembroBox" style="display:none"></div>
@@ -85,6 +85,7 @@ test('un Tag sin registro con nosotros, con el permiso: se abre el Paso 2 con el
   assert.equal(ev(w, 'cargasNomMulti'), 1, 'se carga la lista de Nom_Multi del Paso 2');
   assert.equal(id(w, 'nmPrefijo').value, '', 'los campos del Paso 2 empiezan vacíos');
   assert.equal(id(w, 'nmCelular').value, '');
+  assert.equal(id(w, 'nmUsuarioWsp').value, '', 'el usuario de WhatsApp (3-dic-2026) también empieza vacío');
   assert.equal(id(w, 'nmNomMultiNuevo').style.display, 'none');
   assert.equal(id(w, 'nmGuardarMsg').innerHTML, '');
   assert.deepEqual(w.__scroll, ['nmVerificarMsg']);

@@ -481,11 +481,11 @@
             </select>
           </div>
           <div class="field">
-            <label for="nmDirCelularFiltro">Filtrar por celular</label>
+            <label for="nmDirCelularFiltro">Filtrar por contacto de WhatsApp</label>
             <select id="nmDirCelularFiltro">
               <option value="">Todos</option>
-              <option value="con">Con celular registrado</option>
-              <option value="sin">Sin celular registrado</option>
+              <option value="con">Con celular o usuario de WhatsApp</option>
+              <option value="sin">Sin celular ni usuario de WhatsApp</option>
             </select>
           </div>
         </div>
@@ -514,6 +514,11 @@
             <label for="nmCelular">Celular</label>
             <input type="text" id="nmCelular" placeholder="Ej: 987654321">
           </div>
+        </div>
+        <!-- 3-dic-2026 (pedido de la usuaria, §PF636 de Contexto_Base_Web.md): el usuario de WhatsApp es una alternativa al número; basta con llenar uno de los dos. -->
+        <div class="field">
+          <label for="nmUsuarioWsp">Usuario de WhatsApp (opcional si pones el celular)</label>
+          <input type="text" id="nmUsuarioWsp" placeholder="Ej: miusuario" autocomplete="off" autocapitalize="none">
         </div>
         <button type="button" class="btn btn-primary btn-block" id="btnNmGuardar" style="margin-top:6px;">Guardar registro</button>
         <div id="nmGuardarMsg"></div>
@@ -564,6 +569,10 @@
                 <label for="fCelular">Celular</label>
                 <input type="text" id="fCelular" placeholder="Ej: 987654321">
               </div>
+            </div>
+            <div class="field">
+              <label for="fUsuarioWsp">Usuario de WhatsApp (basta con el celular o el usuario)</label>
+              <input type="text" id="fUsuarioWsp" placeholder="Ej: miusuario" autocomplete="off" autocapitalize="none">
             </div>
             <div class="field">
               <label for="fNomMulti">Nombre multicuenta</label>
@@ -2232,6 +2241,7 @@ function renderMiembro(j){
   const ed = j.editable || {};
   document.getElementById('fPrefijo').value  = ed.prefijo  || '';
   document.getElementById('fCelular').value  = ed.celular  || '';
+  document.getElementById('fUsuarioWsp').value = ed.usuarioWsp || ''; // 3-dic-2026
   document.getElementById('fNomMulti').value = ed.nomMulti || '';
   document.getElementById('fPrestamo').value = ed.prestamo || '';
   document.getElementById('guardarMsg').innerHTML = '';
@@ -3313,6 +3323,7 @@ document.getElementById('btnGuardar').addEventListener('click', () => conBotonOc
       tag:      miembroActual,
       prefijo:  document.getElementById('fPrefijo').value,
       celular:  document.getElementById('fCelular').value,
+      usuarioWsp: document.getElementById('fUsuarioWsp').value, // 3-dic-2026: vacío borra el usuario guardado
       nomMulti: document.getElementById('fNomMulti').value,
       prestamo: document.getElementById('fPrestamo').value
     }
@@ -8950,6 +8961,7 @@ function mostrarRegistroNuevo(j){
   document.getElementById('nmNomMultiNuevo').value = '';
   document.getElementById('nmPrefijo').value = '';
   document.getElementById('nmCelular').value = '';
+  document.getElementById('nmUsuarioWsp').value = ''; // 3-dic-2026
   document.getElementById('nmGuardarMsg').innerHTML = '';
   document.getElementById('nmPaso2').style.display = 'block';
   cargarNomMultisExistentes();
@@ -9089,7 +9101,7 @@ function _renderListaMiembrosClanNM(){
   // directorio").
   const filtrados = _nmDirMiembrosCache.filter(m => {
     if(rangoFiltro && String(m.rango||'') !== rangoFiltro) return false;
-    const tieneCelular = !!String(m.celular||'').trim();
+    const tieneCelular = !!String(m.celular||'').trim() || !!String(m.usuarioWsp||'').trim(); // 3-dic-2026: celular o usuario de WhatsApp
     if(celularFiltro === 'con' && !tieneCelular) return false;
     if(celularFiltro === 'sin' && tieneCelular) return false;
     return true;
@@ -9103,7 +9115,7 @@ function _renderListaMiembrosClanNM(){
   }
   msgEl.innerHTML = '';
   cont.innerHTML = filtrados.map(m => {
-    const tieneCelular = !!String(m.celular||'').trim();
+    const tieneCelular = !!String(m.celular||'').trim() || !!String(m.usuarioWsp||'').trim(); // 3-dic-2026
     return `
       <div class="miembro-row js-nm-dir-miembro" data-tag="${esc(m.tag)}">
         <div>
@@ -9112,7 +9124,7 @@ function _renderListaMiembrosClanNM(){
         </div>
         <div class="mr-right">
           <div class="mr-rango">${esc(m.rango || '—')}</div>
-          <span class="mr-celular ${tieneCelular ? 'si' : 'no'}">${tieneCelular ? 'Con celular' : 'Sin celular'}</span>
+          <span class="mr-celular ${tieneCelular ? 'si' : 'no'}">${tieneCelular ? (String(m.celular||'').trim() ? 'Con celular' : 'Con usuario') : 'Sin celular'}</span>
         </div>
       </div>`;
   }).join('');
@@ -9160,7 +9172,8 @@ document.getElementById('btnNmGuardar').addEventListener('click', () => conBoton
       tag:      nmTagVerificado,
       nomMulti: nomMulti,
       prefijo:  document.getElementById('nmPrefijo').value,
-      celular:  document.getElementById('nmCelular').value
+      celular:  document.getElementById('nmCelular').value,
+      usuarioWsp: document.getElementById('nmUsuarioWsp').value // 3-dic-2026: se exige celular o usuario (lo valida el backend)
     }
   };
   try{
