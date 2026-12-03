@@ -14,6 +14,8 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 ## 02-dic-2026
 
+- **`permisos.html` (`.permisos-grid.funciones`, `pintarCardAdmin()`, lista `funcionesHtml`):** las funciones van una por fila, con la casilla en la columna izquierda y el nombre con su descripción debajo; las doradas (Corregir autor, Actualizar V. Guerra) van al final. `sw.js` v357. `PF621`.
+
 - **`assets/styles.css` (`.hist-tabla-ajusta`, ancho de `#histFondo`) y `assets/js/features/mini-historial.js` (`histThHtml()`, `HIST_TH_CORTO`):** las tablas del historial de guerra caben en la ventana sin desplazarse a los lados. `sw.js` v355. `PF614`.
 
 - **`assets/styles.css` (`.nav .brand`, `.nav .links a`, `@media` de la barra de navegación; `.hist-tabla-ajusta .rt-th-inner`):** en escritorio el nombre del clan y «Mi panel» ya no se parten en 2 líneas (la barra se compacta entre 961 y 1400 px y el menú de hamburguesa pasa a 960 px); en el historial de guerra el embudo va a la derecha del nombre de cada encabezado, en la misma línea. `sw.js` v356. `PF617` y `PF618`.
