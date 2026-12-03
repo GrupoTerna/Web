@@ -382,10 +382,11 @@
 // v360 (3-dic-2026): admin.html cambió (CORE_ASSETS) -- campo «Usuario de WhatsApp» en «Registrar miembro nuevo» y «Datos de gestión»; el filtro y la lista de miembros del Directorio cuentan celular o usuario
 // v361 (3-dic-2026): directorio.html, admin.html y mini-historial.js cambiaron (CORE_ASSETS) -- los textos del ícono de WhatsApp hablan de número o usuario (§PF637).
 // v362 (3-dic-2026): perfil.html cambió (CORE_ASSETS) -- «otras cuentas» habla de celular o usuario de WhatsApp (§PF638).
+// v366 (3-dic-2026): guerra.html y assets/js/features/pdf-temporada.js cambiaron (CORE_ASSETS) -- cada tarjeta de clan de «Valores diarios» trae «📄 PDF activos» y «📄 PDF inactivos», con las columnas J, V, S, D y Total (§PF599 punto 10).
 // v365 (3-dic-2026): guerra.html y assets/js/features/pdf-temporada.js cambiaron (CORE_ASSETS) -- cada tarjeta de clan de «Valores semanales» trae dos PDF, «📄 PDF activos» y «📄 PDF inactivos» (§PF599 punto 9).
 // v364 (3-dic-2026): guerra.html, assets/js/features/grid-guerra.js y assets/js/features/pdf-temporada.js cambiaron (CORE_ASSETS) -- el PDF de «Valores semanales» pasa a ser uno por clan: cada tarjeta de clan trae su botón «📄 PDF» (§PF599 punto 8).
 // v363 (3-dic-2026): assets/js/features/grid-guerra.js cambió (CORE_ASSETS) -- el CSV y «Copiar» de las cuadrículas de guerra ya no agregan «(se abre en una pestaña nueva)» al nombre (§PF639).
-const CACHE_NAME = 'terna-static-v365';
+const CACHE_NAME = 'terna-static-v366';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

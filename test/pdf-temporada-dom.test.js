@@ -239,3 +239,82 @@ test('el clic en «PDF inactivos» imprime solo los inactivos de ese clan', () =
   assert.deepEqual([...w.document.querySelectorAll('#pdfTemporadaImpresion .pdf-t-tag')].map(t => t.textContent), ['#BBB222']);
   w.dispatchEvent(new w.Event('afterprint'));
 });
+
+// ---- Valores diarios (3-dic-2026, §PF599 punto 10): mismo módulo, modo 'diario' (columnas J, V, S, D y Total) ----
+const dia = (j, v, s, d, total, extra) => Object.assign({ j, v, s, d, total }, extra || {});
+const jugadoresDiarios = {
+  'Terna': [
+    { tag: '#AAA111', nombre: 'Ana', rango: 'Líder', activo: true,
+      ataques: dia(4, 3, 0, null, 7, { opc: ['d'] }), puntaje: dia(1500, 1200, 0, null, 2700), barcos: dia(1, 0, 0, null, 1) },
+    { tag: '#BBB222', nombre: 'Beto', rango: 'Miembro', activo: false,
+      ataques: dia(0, 0, 0, 0, 0, { opc: ['d'] }), puntaje: dia(0, 0, 0, 0, 0), barcos: dia(0, 0, 0, 0, 0) },
+    { tag: '#DDD444', nombre: 'Dani', rango: 'Veterano', activo: true,
+      ataques: dia(2, 4, 4, 0, 10, { opc: ['d'] }), puntaje: dia(1, 2, 3, 0, 6), barcos: dia(0, 1, 1, 0, 2) },
+  ],
+  'Terna 2': [
+    { tag: '#CCC333', nombre: 'Caro', rango: 'Colíder', activo: true,
+      ataques: dia(4, 4, 4, 4, 16), puntaje: dia(1, 1, 1, 1, 4), barcos: dia(1, 1, 1, 1, 4) },
+  ],
+};
+const opcDiario = () => ({
+  clanes: Object.keys(jugadoresDiarios).map(nombre => ({ nombre, filas: jugadoresDiarios[nombre] })),
+  semanas: ['J', 'V', 'S', 'D'], temporada: '39', etiqueta: 'Semana 2',
+});
+
+test('diario: las columnas son J, V, S, D y Total en cada grupo, y las celdas siguen los colores del día', () => {
+  const w = cargar();
+  w.__m.registrarPdfTemporada(opcDiario(), 'diario');
+  assert.equal(w.__m.imprimirPdfTemporada('Terna', 'activos', 'diario'), true);
+  const raiz = w.document.getElementById('pdfTemporadaImpresion');
+  const fila2 = [...raiz.querySelectorAll('thead tr:nth-child(2) th')].map(t => t.textContent.trim());
+  assert.deepEqual(fila2, ['J', 'V', 'S', 'D', 'Total', 'J', 'V', 'S', 'D', 'Total', 'J', 'V', 'S', 'D', 'Total']);
+  const ana = raiz.querySelectorAll('tbody tr')[0];
+  assert.deepEqual([...ana.children].slice(5, 10).map(td => td.className), ['pdf-t-full', 'pdf-t-parc', 'pdf-t-cero', '', 'pdf-t-res']); // 4, 3, 0, vacío (no estuvo), total
+  const dani = raiz.querySelectorAll('tbody tr')[1];
+  assert.equal(dani.children[8].className, 'pdf-t-opc'); // 0 en domingo opcional: gris
+  assert.equal(ana.children[15].textContent, '1,500'); // Medallas (tercer grupo): sin color y con separador de miles
+  assert.match(w.__tituloAlImprimir, /^Guerra - Terna - Activos - Temporada 39 - Valores diarios - Semana 2 - \d{4}-\d{2}-\d{2}$/);
+  assert.match(raiz.querySelector('h1').textContent, /^Guerra · Terna · Activos · Valores diarios · Temporada 39 · Semana 2$/);
+  w.dispatchEvent(new w.Event('afterprint'));
+});
+
+test('diario: un PDF de activos y otro de inactivos por clan, y los datos del diario no pisan a los del semanal', () => {
+  const w = cargar();
+  w.__m.registrarPdfTemporada(opc());
+  w.__m.registrarPdfTemporada(opcDiario(), 'diario');
+  const tags = () => [...w.document.querySelectorAll('#pdfTemporadaImpresion .pdf-t-tag')].map(t => t.textContent);
+  w.__m.imprimirPdfTemporada('Terna', 'inactivos', 'diario');
+  assert.deepEqual(tags(), ['#BBB222']);
+  w.dispatchEvent(new w.Event('afterprint'));
+  w.__m.imprimirPdfTemporada('Terna', 'activos', 'diario');
+  assert.deepEqual(tags(), ['#AAA111', '#DDD444']);
+  w.dispatchEvent(new w.Event('afterprint'));
+  w.__m.imprimirPdfTemporada('Terna', 'activos'); // sin modo: el semanal
+  assert.deepEqual(tags(), ['#AAA111']);
+  assert.match(w.document.querySelector('#pdfTemporadaImpresion h1').textContent, /Valores semanales/);
+  w.dispatchEvent(new w.Event('afterprint'));
+});
+
+test('diario: sin datos o con un grupo vacío no imprime, y el botón lleva data-pdf-modo', () => {
+  const w = cargar();
+  assert.equal(w.__m.imprimirPdfTemporada('Terna', 'activos', 'diario'), false);
+  w.__m.registrarPdfTemporada(opcDiario(), 'diario');
+  assert.equal(w.__m.imprimirPdfTemporada('Terna 2', 'inactivos', 'diario'), false);
+  w.__m.registrarPdfTemporada(null, 'diario');
+  assert.equal(w.__m.imprimirPdfTemporada('Terna', 'activos', 'diario'), false);
+  const d = new w.DOMParser().parseFromString('<body>' + w.__m.botonPdfClanTemporada('Terna', jugadoresDiarios['Terna'], 'diario') + '</body>', 'text/html');
+  assert.deepEqual([...d.querySelectorAll('button')].map(b => b.dataset.pdfModo), ['diario', 'diario']);
+  assert.equal(w.__impresiones, 0);
+});
+
+test('diario: el clic en el botón de Valores diarios imprime el diario', () => {
+  const w = cargar();
+  w.__m.registrarPdfTemporada(opc());
+  w.__m.registrarPdfTemporada(opcDiario(), 'diario');
+  const b = w.document.createElement('button');
+  b.dataset.pdfClan = 'Terna 2'; b.dataset.pdfEstado = 'activos'; b.dataset.pdfModo = 'diario';
+  w.document.body.appendChild(b);
+  b.click();
+  assert.match(w.document.querySelector('#pdfTemporadaImpresion h1').textContent, /Valores diarios/);
+  w.dispatchEvent(new w.Event('afterprint'));
+});

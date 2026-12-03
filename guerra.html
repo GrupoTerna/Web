@@ -1204,7 +1204,7 @@ function render(data){
       const filas = controlActivos[clanNombre];
       return `
         <div class="card ai-clan-card" ${atributosClanGuerra(clanNombre)} style="padding:16px;">
-          <div class="ai-clan-head"><h3>${enlaceClan(clanNombre)} <span class="text-faint" style="font-family:var(--f-mono); font-size:13px; font-weight:400;">${textoContadorClan(filas)}</span></h3>${botonesExportGrid('activos:' + clanNombre)}</div>
+          <div class="ai-clan-head"><h3>${enlaceClan(clanNombre)} <span class="text-faint" style="font-family:var(--f-mono); font-size:13px; font-weight:400;">${textoContadorClan(filas)}</span></h3>${botonesExportGrid('activos:' + clanNombre, botonPdfClanTemporada(clanNombre, filas, 'diario'))}</div>
           <div class="table-scroll"><table class="tbl-activos-grid" data-grid-id="activos:${esc(clanNombre)}">
             <thead>
               <tr>
@@ -1236,6 +1236,9 @@ function render(data){
       if (tabla) inicializarGridFiltro(gridId, tabla, columnasActivos, controlActivos[clanNombre], renderFilaActivos);
     });
     controlActivosSection.style.display = 'block';
+    // PF599 punto 10 (3-dic-2026): datos de los botones «📄 PDF activos / inactivos» de Valores diarios (columnas J, V, S, D; la semana elegida va en el encabezado y en el nombre del archivo). [→ Contexto_Base_Web.md §PF599]
+    const _semElegidaDiarios = (((data.valoresDiariosSelectores || {}).semanasPorTemporada || {})[temporadaSeleccionadaActivos] || []).find(x => String(x.sectionIndex) === String(sectionIndexSeleccionadoActivos));
+    registrarPdfTemporada({ clanes: clanesControlActivos.map(n => ({ nombre: n, filas: (controlActivos[n] || []).map(f => ({ nombre: f.nombre, tag: f.tag, rango: f.rango, activo: f.activo, ataques: { j:f.j, v:f.v, s:f.s, d:f.d, total:f.total, opc:f.opc }, puntaje: f.puntaje, barcos: f.barcos })) })), semanas: ['J', 'V', 'S', 'D'], temporada: temporadaSeleccionadaActivos || (ctx && ctx.temporada) || '', etiqueta: _semElegidaDiarios ? _semElegidaDiarios.label : '' }, 'diario');
     // FIX (18-sep-2026, refactor): misma barra morada arriba/abajo/derecha
     // que el resto de tablas del sitio, ver activarBarraScrollTabla() en
     // assets/js/ui/tables.js. Historial en CHANGELOG.md.
@@ -1248,6 +1251,7 @@ function render(data){
     pintarFiltroLetra('controlActivosLetraFilter', LETRAS_FILTRO, () => letraSeleccionadaActivos, v => letraSeleccionadaActivos = v, () => aplicarFiltroLetraGrid('controlActivosWrap'));
   } else {
     controlActivosSection.style.display = 'none';
+    registrarPdfTemporada(null, 'diario');
     document.getElementById('controlActivosClanTabs').innerHTML = '';
   }
 
