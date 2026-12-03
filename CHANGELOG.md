@@ -14,6 +14,8 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 ## 02-dic-2026
 
+- **`Base/src/37_Web_API.gs` (`_webManualSecciones()`):** el manual de la web en PDF trae en cada sección los pasos y los mensajes exactos de la pantalla (iniciar sesión, mapa del panel, vetar, registrar miembro nuevo, corregir autor, actualizar roster y V. Guerra); se corrigió el texto de «Registrar» (ya no hay botón «Verificar») y el de «Corregir autor» (está en «Extras»). `PF625`.
+
 - **`directorio.html` (`renderNuevoGrid()`, clic de `.js-nuevo-card`):** en «Ingresos recientes», los clics dentro del bloque «🚫 Vetar» (pastilla, Razón, Comentario, Confirmar) ya no abren el perfil en una pestaña nueva. `sw.js` v359. `PF624`.
 
 - **`permisos.html` (`pintarCardAdmin()`) y `Base/src/11_DirectorioSheet.gs` (`_permisoHeredado_()`, `_avisarPermisosDistintosPorCelular_()`), `Base/src/37_Web_API.gs` (`_webPermisosListadoCompleto()`):** las cuentas de un mismo celular heredan sus funciones al reconstruir la hoja Administradores, para que no se desmarquen las doradas; la tarjeta avisa si las cuentas de un administrador tienen funciones distintas. `sw.js` v358. `PF622`.
