@@ -14,6 +14,8 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 ## 02-dic-2026
 
+- **`directorio.html` (`renderNuevoGrid()`, clic de `.js-nuevo-card`):** en «Ingresos recientes», los clics dentro del bloque «🚫 Vetar» (pastilla, Razón, Comentario, Confirmar) ya no abren el perfil en una pestaña nueva. `sw.js` v359. `PF624`.
+
 - **`permisos.html` (`pintarCardAdmin()`) y `Base/src/11_DirectorioSheet.gs` (`_permisoHeredado_()`, `_avisarPermisosDistintosPorCelular_()`), `Base/src/37_Web_API.gs` (`_webPermisosListadoCompleto()`):** las cuentas de un mismo celular heredan sus funciones al reconstruir la hoja Administradores, para que no se desmarquen las doradas; la tarjeta avisa si las cuentas de un administrador tienen funciones distintas. `sw.js` v358. `PF622`.
 
 - **`permisos.html` (`.permisos-grid.funciones`, `pintarCardAdmin()`, lista `funcionesHtml`):** las funciones van una por fila, con la casilla en la columna izquierda y el nombre con su descripción debajo; las doradas (Corregir autor, Actualizar V. Guerra) van al final. `sw.js` v357. `PF621`.

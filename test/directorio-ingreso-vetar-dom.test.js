@@ -100,3 +100,13 @@ test('el clic de la pastilla llama a _toggleFormVetarInactivo con su contenedor 
   assert.match(inactivos, /function _toggleFormVetarInactivo\(wrap, tag, btnDisparador, filaContenedora\)/);
   assert.match(inactivos, /apiPost\('webAdminVetar'/);
 });
+
+// 2-dic-2026 (pedido de la usuaria, §PF624): cada clic dentro del bloque «Vetar» de la tarjeta (pastilla, Razón, Comentario, Confirmar) abría el perfil en una pestaña nueva.
+test('el clic de la tarjeta ignora lo que cae dentro de .nc-vetar (no abre el perfil)', () => {
+  const m = html.match(/card\.addEventListener\('click', e => \{([\s\S]*?)window\.open\('perfil\.html\?tag='/);
+  assert.ok(m, 'no se encontró el clic de la tarjeta de Ingresos recientes');
+  const cuerpo = m[1];
+  const iVetar = cuerpo.indexOf("if (e.target.closest('.nc-vetar')) return;");
+  assert.ok(iVetar >= 0, 'el clic dentro de .nc-vetar debe salir sin abrir el perfil');
+  assert.doesNotMatch(cuerpo, /stopPropagation/, 'no se usa stopPropagation: el clic de la pastilla se escucha en el documento');
+});

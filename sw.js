@@ -378,7 +378,8 @@
 // v350 (2-dic-2026): directorio.html cambió (CORE_ASSETS) -- en las gráficas de «Ingresos recientes», las fechas sin registro de un jugador ya no bajan a 0: la línea une el último punto conocido con el siguiente (tramo punteado) y no se dibujan puntos huecos (§PF608).
 // v351 (2-dic-2026): directorio.html y assets/js/features/promedio-general-guerra.js cambiaron (CORE_ASSETS) -- el promedio general de «Ingresos recientes» suma también las semanas de RoyaleAPI del historial semanal (total de la semana ÷ 4 días) (§PF610).
 // v352 (2-dic-2026): assets/js/features/mini-historial.js, assets/styles.css y perfil.html cambiaron (CORE_ASSETS) -- el 📈 y la tarjeta «Historial de guerra» del perfil muestran también las semanas anteriores que solo existen en RoyaleAPI, con la insignia «RoyaleAPI · semana» y contando 4 días cada una (§PF611).
-const CACHE_NAME = 'terna-static-v358';
+// v359 (2-dic-2026): directorio.html cambió (CORE_ASSETS) -- en «Ingresos recientes», los clics dentro del bloque «🚫 Vetar» de la tarjeta (pastilla y formulario) ya no abren el perfil en una pestaña nueva (§PF624).
+const CACHE_NAME = 'terna-static-v359';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y
