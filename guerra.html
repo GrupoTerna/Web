@@ -545,7 +545,6 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <select id="anioTemporadaSelect" aria-label="Año de los valores semanales" style="display:none; font-family:var(--f-mono); font-size:13px; background:var(--surface-card); color:var(--text); border:1px solid var(--line-strong); border-radius:var(--radius-sm); padding:5px 10px;"></select>
           <select id="temporadaSelect" aria-label="Temporada de los valores semanales" style="display:none; font-family:var(--f-mono); font-size:13px; background:var(--surface-card); color:var(--text); border:1px solid var(--line-strong); border-radius:var(--radius-sm); padding:5px 10px;"></select>
-          <button type="button" id="pdfTemporadaBtn" class="btn-grid-export" hidden title="Abre la impresión del navegador con la tabla de todos los clanes (Ataques, Barcos y Medallas de las semanas jugadas); elige «Guardar como PDF»">📄 PDF</button>
         </div>
       </div>
       <!-- Pestañas de clan -- mismo patrón y misma función
@@ -1285,7 +1284,7 @@ function render(data){
       const filas = controlTemporada[clanNombre];
       return `
         <div class="card ai-clan-card" ${atributosClanGuerra(clanNombre)} style="padding:16px;">
-          <div class="ai-clan-head"><h3>${enlaceClan(clanNombre)} <span class="text-faint" style="font-family:var(--f-mono); font-size:13px; font-weight:400;">${textoContadorClan(filas)}</span></h3>${botonesExportGrid('temporada:' + clanNombre)}</div>
+          <div class="ai-clan-head"><h3>${enlaceClan(clanNombre)} <span class="text-faint" style="font-family:var(--f-mono); font-size:13px; font-weight:400;">${textoContadorClan(filas)}</span></h3>${botonesExportGrid('temporada:' + clanNombre, botonPdfClanTemporada(clanNombre))}</div>
           <div class="table-scroll"><table class="tbl-activos-grid tbl-temporada-grid" data-grid-id="temporada:${esc(clanNombre)}">
             <thead>
               <tr>
@@ -1315,7 +1314,7 @@ function render(data){
       if (tabla) inicializarGridFiltro(gridId, tabla, columnasTemporada, controlTemporada[clanNombre], renderFilaTemporada);
     });
     controlTemporadaSection.style.display = 'block';
-    // PF599 (1-dic-2026): datos del botón «📄 PDF» (todos los clanes, semanas jugadas de la temporada elegida). [→ Contexto_Base_Web.md §PF599]
+    // PF599 (1-dic-2026; 3-dic-2026: un PDF por clan): datos de los botones «📄 PDF» de cada clan (semanas jugadas de la temporada elegida). [→ Contexto_Base_Web.md §PF599]
     registrarPdfTemporada({ clanes: clanesControlTemporada.map(n => ({ nombre: n, filas: controlTemporada[n] })), semanas: semanasTemporada, temporada: temporadaSeleccionadaTemporada || (data.ctx && data.ctx.temporada) || '', umbral: UMBRAL_VERDE_SEMANAL });
     // FIX (18-sep-2026, refactor): misma barra morada arriba/abajo/derecha
     // que el resto de tablas del sitio, ver activarBarraScrollTabla() en

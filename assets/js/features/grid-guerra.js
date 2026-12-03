@@ -415,8 +415,8 @@ function insigniaRango(rango){
   return c ? `<span class="rango-badge ${c}" title="Rango en el clan">${esc(rango)}</span>` : '';
 }
 /* Botones Copiar/CSV de una tarjeta de clan. Exportan lo que se ve (respetan filtros). */
-function botonesExportGrid(gridId){
-  return `<div class="ai-acciones"><button type="button" class="btn-grid-export" data-accion="copiar" data-grid-id="${esc(gridId)}" data-label="⧉ Copiar" title="Copia las filas visibles para pegarlas en una hoja de cálculo">⧉ Copiar</button><button type="button" class="btn-grid-export" data-accion="csv" data-grid-id="${esc(gridId)}" data-label="⬇ CSV" title="Descarga las filas visibles en CSV">⬇ CSV</button></div>`;
+function botonesExportGrid(gridId, extra){ // `extra`: HTML opcional de más botones al final (3-dic-2026: el «📄 PDF» de cada clan en Valores semanales)
+  return `<div class="ai-acciones"><button type="button" class="btn-grid-export" data-accion="copiar" data-grid-id="${esc(gridId)}" data-label="⧉ Copiar" title="Copia las filas visibles para pegarlas en una hoja de cálculo">⧉ Copiar</button><button type="button" class="btn-grid-export" data-accion="csv" data-grid-id="${esc(gridId)}" data-label="⬇ CSV" title="Descarga las filas visibles en CSV">⬇ CSV</button>${extra || ''}</div>`;
 }
 const fmtDec = n => n.toLocaleString('es', { maximumFractionDigits:1 });
 /* Fila de Total y Promedio al pie de la tabla, sobre las filas visibles. Las celdas vacías (no estuvo) no cuentan, ni en el total ni en el promedio. */

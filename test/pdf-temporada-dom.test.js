@@ -18,13 +18,13 @@ const abiertas = [];
 test.after(() => abiertas.forEach(w => w.close())); // cierra los temporizadores de jsdom (el de respaldo de 60 s de imprimirPdfTemporada)
 
 function cargar() {
-  const dom = new JSDOM('<!doctype html><html><head><title>Guerra</title></head><body><main id="contenido">página</main><button id="pdfTemporadaBtn" hidden>PDF</button></body></html>',
+  const dom = new JSDOM('<!doctype html><html><head><title>Guerra</title></head><body><main id="contenido">página</main><button id="btnPdfTerna" data-pdf-clan="Terna">PDF</button><button id="btnPdfTerna2" data-pdf-clan="Terna 2">PDF</button></body></html>',
     { runScripts: 'outside-only' });
   const w = dom.window;
   abiertas.push(w);
   w.__impresiones = 0;
   w.print = () => { w.__impresiones++; w.__tituloAlImprimir = w.document.title; w.__claseAlImprimir = w.document.body.className; w.__hayTabla = !!w.document.querySelector('#pdfTemporadaImpresion table'); };
-  w.eval(util + '\n;\n' + modulo + '\nwindow.__m = { registrarPdfTemporada, htmlPdfTemporada, tituloPdfTemporada, imprimirPdfTemporada };');
+  w.eval(util + '\n;\n' + modulo + '\nwindow.__m = { registrarPdfTemporada, htmlPdfTemporada, tituloPdfTemporada, imprimirPdfTemporada, botonPdfClanTemporada };');
   return w;
 }
 
@@ -112,25 +112,31 @@ test('el título dice la temporada, el rango de semanas y la fecha, sin caracter
   assert.doesNotMatch(t, /[\\/:*?"<>|]/);
 });
 
-test('sin datos (o sin semanas) el botón queda oculto y no imprime', () => {
+test('sin datos (o sin semanas) no imprime', () => {
   const w = cargar();
   w.__m.registrarPdfTemporada(null);
-  assert.equal(w.document.getElementById('pdfTemporadaBtn').hidden, true);
-  assert.equal(w.__m.imprimirPdfTemporada(), false);
+  assert.equal(w.__m.imprimirPdfTemporada('Terna'), false);
   w.__m.registrarPdfTemporada({ clanes: [], semanas: [] });
-  assert.equal(w.document.getElementById('pdfTemporadaBtn').hidden, true);
+  assert.equal(w.__m.imprimirPdfTemporada('Terna'), false);
+  assert.equal(w.__impresiones, 0);
+});
+
+test('un clan que no está en los datos (o sin nombre) no imprime', () => {
+  const w = cargar();
+  w.__m.registrarPdfTemporada(opc());
+  assert.equal(w.__m.imprimirPdfTemporada('No existe'), false);
+  assert.equal(w.__m.imprimirPdfTemporada(), false);
   assert.equal(w.__impresiones, 0);
 });
 
 test('al imprimir arma la tabla, marca el cuerpo y cambia el título; al terminar deja la página como estaba', () => {
   const w = cargar();
   w.__m.registrarPdfTemporada(opc());
-  assert.equal(w.document.getElementById('pdfTemporadaBtn').hidden, false);
-  assert.equal(w.__m.imprimirPdfTemporada(), true);
+  assert.equal(w.__m.imprimirPdfTemporada('Terna'), true);
   assert.equal(w.__impresiones, 1);
   assert.equal(w.__hayTabla, true);
   assert.equal(w.__claseAlImprimir, 'imprimiendo-pdf-temporada');
-  assert.match(w.__tituloAlImprimir, /^Guerra - Temporada 39/);
+  assert.match(w.__tituloAlImprimir, /^Guerra - Terna - Temporada 39/);
   assert.ok(w.document.getElementById('pdfTemporadaPagina').textContent.includes('A4 landscape'));
   w.dispatchEvent(new w.Event('afterprint'));
   assert.equal(w.document.getElementById('pdfTemporadaImpresion'), null);
@@ -142,18 +148,50 @@ test('al imprimir arma la tabla, marca el cuerpo y cambia el título; al termina
 test('imprimir dos veces seguidas no deja dos tablas', () => {
   const w = cargar();
   w.__m.registrarPdfTemporada(opc());
-  w.__m.imprimirPdfTemporada();
-  w.__m.imprimirPdfTemporada();
+  w.__m.imprimirPdfTemporada('Terna');
+  w.__m.imprimirPdfTemporada('Terna 2');
   assert.equal(w.document.querySelectorAll('#pdfTemporadaImpresion').length, 1);
   assert.equal(w.__impresiones, 2);
   w.dispatchEvent(new w.Event('afterprint'));
   assert.equal(w.document.querySelectorAll('#pdfTemporadaImpresion').length, 0);
 });
 
-test('el clic en el botón dispara la impresión', () => {
+test('el clic en el botón de un clan dispara la impresión solo de ese clan', () => {
   const w = cargar();
   w.__m.registrarPdfTemporada(opc());
-  w.document.getElementById('pdfTemporadaBtn').click();
+  w.document.getElementById('btnPdfTerna2').click();
   assert.equal(w.__impresiones, 1);
+  const tags = [...w.document.querySelectorAll('#pdfTemporadaImpresion .pdf-t-tag')].map(t => t.textContent);
+  assert.deepEqual(tags, ['#CCC333']);
   w.dispatchEvent(new w.Event('afterprint'));
+});
+
+test('un PDF por clan: cada impresión lleva solo las filas de su clan, con la numeración desde 1', () => {
+  const w = cargar();
+  w.__m.registrarPdfTemporada(opc());
+  const filasImpresas = () => [...w.document.querySelectorAll('#pdfTemporadaImpresion tbody tr')]
+    .map(f => [f.querySelector('.pdf-t-n').textContent, f.querySelector('.pdf-t-tag').textContent, f.querySelector('.pdf-t-clan').textContent]);
+  w.__m.imprimirPdfTemporada('Terna');
+  assert.deepEqual(filasImpresas(), [['1', '#AAA111', 'Terna'], ['2', '#BBB222', 'Terna']]);
+  w.dispatchEvent(new w.Event('afterprint'));
+  w.__m.imprimirPdfTemporada('Terna 2');
+  assert.deepEqual(filasImpresas(), [['1', '#CCC333', 'Terna 2']]);
+  w.dispatchEvent(new w.Event('afterprint'));
+});
+
+test('con un solo clan el título del archivo y el encabezado llevan el nombre del clan', () => {
+  const w = cargar();
+  const uno = Object.assign(opc(), { clanes: [opc().clanes[1]] });
+  assert.match(w.__m.tituloPdfTemporada(uno), /^Guerra - Terna 2 - Temporada 39 - Sem 1 a Sem 2 - \d{4}-\d{2}-\d{2}$/);
+  const d = new w.DOMParser().parseFromString('<body>' + w.__m.htmlPdfTemporada(uno) + '</body>', 'text/html');
+  assert.match(d.querySelector('h1').textContent, /^Guerra · Terna 2 · Valores semanales · Temporada 39$/);
+  assert.match(d.querySelector('.pdf-t-sub').textContent, /1 jugador\(es\)/);
+});
+
+test('botonPdfClanTemporada escapa el nombre del clan y lo deja en data-pdf-clan', () => {
+  const w = cargar();
+  const d = new w.DOMParser().parseFromString('<body>' + w.__m.botonPdfClanTemporada('Clan "A" <b>') + '</body>', 'text/html');
+  const b = d.querySelector('button[data-pdf-clan]');
+  assert.equal(b.dataset.pdfClan, 'Clan "A" <b>');
+  assert.equal(d.querySelector('b'), null);
 });

@@ -1,5 +1,6 @@
-/* PDF de la temporada (30-nov-2026, §PF599 punto 2, pedido de la usuaria).
- * Genera, en el navegador y sin pedir nada nuevo al backend, una tabla de TODOS los clanes con las columnas N.º, Tag, Nombre, Rango y Clan,
+/* PDF de la temporada (30-nov-2026, §PF599 punto 2, pedido de la usuaria). Desde el 3-dic-2026 es UN PDF POR CLAN (§PF599 punto 8): cada tarjeta de clan de
+ * «Valores semanales» trae su botón «📄 PDF» (botonPdfClanTemporada()) y la impresión lleva solo la tabla de ese clan, con la numeración desde 1.
+ * Genera, en el navegador y sin pedir nada nuevo al backend, la tabla de UN clan con las columnas N.º, Tag, Nombre, Rango y Clan,
  * seguidas de las cuadrículas de Ataques, Barcos y Medallas, una columna por semana ya jugada de la temporada elegida en «Valores semanales»
  * (lo que no se jugó no sale como 0: la celda queda vacía) y el resumen de cada una (Total o Prom). Los datos son los mismos que pinta guerra.html.
  * Cómo se hace el PDF: con la impresión del navegador («Guardar como PDF»), no con una librería. Motivos: la CSP de guerra.html solo deja cargar
@@ -12,11 +13,13 @@ const PDF_TEMPORADA_UMBRAL = 16;
 let _pdfTemporadaDatos = null;
 let _pdfTemporadaLimpiar = null;
 
-/** Los datos que usa el botón; guerra.html los registra cada vez que pinta «Valores semanales». `opc`: { clanes:[{ nombre, filas }], semanas:[etiquetas], temporada, umbral }. */
+/** Los datos que usan los botones; guerra.html los registra cada vez que pinta «Valores semanales». `opc`: { clanes:[{ nombre, filas }], semanas:[etiquetas], temporada, umbral }. */
 function registrarPdfTemporada(opc){
   _pdfTemporadaDatos = opc && Array.isArray(opc.clanes) && Array.isArray(opc.semanas) && opc.semanas.length ? opc : null;
-  const btn = document.getElementById('pdfTemporadaBtn');
-  if (btn) btn.hidden = !_pdfTemporadaDatos;
+}
+/** Botón «📄 PDF» de la tarjeta de un clan (va dentro de `.ai-acciones`, junto a Copiar y CSV). El nombre del clan es la clave de `controlTemporada`, que el backend entrega por nombre. */
+function botonPdfClanTemporada(clanNombre){
+  return `<button type="button" class="btn-grid-export" data-pdf-clan="${esc(clanNombre)}" title="Abre la impresión del navegador con la tabla de este clan (Ataques, Barcos y Medallas de las semanas jugadas); elige «Guardar como PDF»">📄 PDF</button>`;
 }
 
 function _pdfNumONull(x){ return (x === null || x === undefined) ? null : (Number(x) || 0); }
@@ -52,10 +55,11 @@ function _pdfFecha(sep){
 function tituloPdfTemporada(opc){
   const sem = opc.semanas;
   const rango = sem.length > 1 ? `${sem[0]} a ${sem[sem.length - 1]}` : sem[0];
-  return `Guerra - ${opc.temporada ? 'Temporada ' + opc.temporada + ' - ' : ''}${rango} - ${_pdfFecha(true)}`.replace(/[\\/:*?"<>|]/g, '-');
+  const clan = opc.clanes && opc.clanes.length === 1 && opc.clanes[0].nombre ? opc.clanes[0].nombre + ' - ' : '';
+  return `Guerra - ${clan}${opc.temporada ? 'Temporada ' + opc.temporada + ' - ' : ''}${rango} - ${_pdfFecha(true)}`.replace(/[\\/:*?"<>|]/g, '-');
 }
 
-/** Arma el HTML del PDF (tabla de todos los clanes). Es pura: no toca el documento. */
+/** Arma el HTML del PDF (la tabla de los clanes que trae `opc.clanes`; el botón de cada tarjeta le pasa uno solo). Es pura: no toca el documento. */
 function htmlPdfTemporada(opc){
   const semanas = opc.semanas;
   const umbral = Number.isFinite(opc.umbral) ? opc.umbral : PDF_TEMPORADA_UMBRAL;
@@ -79,17 +83,21 @@ function htmlPdfTemporada(opc){
       filas.push(`<tr><td class="pdf-t-n">${n}</td><td class="pdf-t-tag">${esc(f.tag || '')}</td><td class="pdf-t-nom">${nombre}</td><td>${esc(f.rango || '—')}</td><td class="pdf-t-clan">${esc(c.nombre)}</td>${celdas}</tr>`);
     });
   });
-  const cabecera = `<h1>Guerra · Valores semanales${opc.temporada ? ' · Temporada ' + esc(opc.temporada) : ''}</h1>`
+  const nombreUnico = opc.clanes.length === 1 && opc.clanes[0].nombre ? ' · ' + esc(opc.clanes[0].nombre) : '';
+  const cabecera = `<h1>Guerra${nombreUnico} · Valores semanales${opc.temporada ? ' · Temporada ' + esc(opc.temporada) : ''}</h1>`
     + `<p class="pdf-t-sub">Semanas jugadas: ${esc(semanas.join(', '))} · ${n} jugador(es) · generado el ${esc(_pdfFecha(false))} (hora de Lima). La celda vacía es una semana en que el jugador no estuvo en el clan o que aún no se juega.</p>`
     + `<p class="pdf-t-sub"><span class="pdf-t-leyenda pdf-t-full">verde</span> semana completa · <span class="pdf-t-leyenda pdf-t-parc">amarillo</span> ataques parciales · <span class="pdf-t-leyenda pdf-t-cero">rojo</span> no atacó · <span class="pdf-t-leyenda pdf-t-opc">gris</span> el clan ya había cruzado la meta y atacar era opcional.</p>`;
   return `${cabecera}<table class="pdf-t"><thead>${encabezado1}${encabezado2}</thead><tbody>${filas.join('')}</tbody></table>`;
 }
 
-/** Abre la impresión del navegador con solo la tabla del PDF visible; al terminar deja la página como estaba. */
-function imprimirPdfTemporada(){
+/** Abre la impresión del navegador con solo la tabla del PDF de UN clan visible; al terminar deja la página como estaba.
+ * `clanNombre`: la clave del clan en `controlTemporada`. Sin ese clan en los datos no imprime (devuelve false). */
+function imprimirPdfTemporada(clanNombre){
   if (!_pdfTemporadaDatos) return false;
+  const clan = _pdfTemporadaDatos.clanes.find(c => c.nombre === clanNombre); // clan-por-nombre-ok: la clave de controlTemporada es el nombre (dato del backend sin Tag en esa estructura)
+  if (!clan) return false;
   if (typeof _pdfTemporadaLimpiar === 'function') _pdfTemporadaLimpiar();
-  const opc = _pdfTemporadaDatos;
+  const opc = Object.assign({}, _pdfTemporadaDatos, { clanes: [clan] });
   const cont = document.createElement('div');
   cont.id = PDF_TEMPORADA_ID;
   cont.className = 'pdf-temporada-print';
@@ -122,6 +130,6 @@ function imprimirPdfTemporada(){
 }
 
 document.addEventListener('click', e => {
-  const b = e.target && e.target.closest && e.target.closest('#pdfTemporadaBtn');
-  if (b) imprimirPdfTemporada();
+  const b = e.target && e.target.closest && e.target.closest('[data-pdf-clan]');
+  if (b) imprimirPdfTemporada(b.dataset.pdfClan);
 });
