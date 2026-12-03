@@ -1038,10 +1038,12 @@ function campoMinTSegunRango(rango){
   if(r.includes('vet')) return 'minTVeterano';
   return 'minTMiembro';
 }
-function barraRequisito(lbl, actual, requerido, activo, sufijo){
+function barraRequisito(lbl, actual, requerido, activo, sufijo, cumple){
   if(!activo) return '';
-  const pct = requerido > 0 ? Math.min(100, Math.round((actual/requerido)*100)) : 100;
-  const cumplido = actual >= requerido;
+  // PF641: `cumple` (si el backend lo manda) descuenta lo hecho en el domingo opcional; sin él, actual >= requerido como antes.
+  const cumplido = (typeof cumple === 'boolean') ? cumple : actual >= requerido;
+  let pct = requerido > 0 ? Math.min(100, Math.round((actual/requerido)*100)) : 100;
+  if (!cumplido && pct >= 100) pct = 99;
   return `
     <div class="req-row">
       <div class="lbl">${esc(lbl)}</div>
