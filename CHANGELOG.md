@@ -16,7 +16,11 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 - **`assets/styles.css` (`.hist-tabla-ajusta`, ancho de `#histFondo`) y `assets/js/features/mini-historial.js` (`histThHtml()`, `HIST_TH_CORTO`):** las tablas del historial de guerra caben en la ventana sin desplazarse a los lados. `sw.js` v355. `PF614`.
 
+- **`assets/styles.css` (`.nav .brand`, `.nav .links a`, `@media` de la barra de navegación; `.hist-tabla-ajusta .rt-th-inner`):** en escritorio el nombre del clan y «Mi panel» ya no se parten en 2 líneas (la barra se compacta entre 961 y 1400 px y el menú de hamburguesa pasa a 960 px); en el historial de guerra el embudo va a la derecha del nombre de cada encabezado, en la misma línea. `sw.js` v356. `PF617` y `PF618`.
+
 - **`Base/src/37_Web_API.gs` (`generarManualesAdministradoresProgramado()`, `_webManualGenerar()`, `_webManualVersionWeb_()`, `_webManualEdicion_()`), `Base/src/08_Activadores.gs` y `permisos.html` (`pedirManual()`):** el manual en PDF tiene activador diario, muestra su versión y solo se regenera si cambia la web, los permisos o su texto. `sw.js` v354. `PF613`.
+
+- **`Base/src/37_Web_API.gs` (`_webManualVaciar_()` nueva, `_webManualArmarDoc()`, `_webManualGenerar()`):** generar los manuales ya no falla con «No se puede eliminar el último párrafo en una sección del documento»: el Doc se vacía sin `body.clear()` y, si aun así falla, se recrea. `PF615`.
 
 - **`assets/js/features/mini-historial.js` (`histPaginador()`, `histTraerAnteriores()`, `histVerMas()`, `histNotaCargadoHtml()`, `histBotonMasHtml()`; `histPintar()` y `histPintarEn()` usan el paginador) `perfil.html` (`verHistorialGuerraPerfil()`) y `Base/src/37_Web_API.gs` (`_webHistorialGuerraComparador()`, `_inicioBloqueHistorialGuerra_()`):** «Ver más» pide al backend los días anteriores cuando se acaban los cargados; los totales cuentan lo cargado y una nota lo avisa. `sw.js` v353. `PF612`.
 
@@ -28,6 +32,8 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 - **`permisos.html` (`pintarCardAdmin()` pinta los botones `data-manual` en la cabecera de cada tarjeta; bloque nuevo «Manual en PDF por administrador»: `pedirManual()`, `manualBytes()`, `manualNombreArchivo()`, `manualCambiosSinGuardar()`; `activarCardAdmin()` los engancha; CSS `.cab-manual`):** botones «👁 Ver manual» y «📄 Descargar PDF» por colíder; llaman a `webPermisosManual` (POST con `id`) y reciben el PDF en base64 con el manual armado según los permisos guardados de ese administrador. «Ver» abre la pestaña antes de esperar al servidor (para que el navegador no la bloquee) y, si no la deja abrir, baja el archivo; avisa si la tarjeta tiene cambios sin guardar. `PF607`.
 
+- **`permisos.html` (`.accesos-tabla th` y `td`, tabla «Accesos y actividad»):** los encabezados van centrados; los valores también, salvo los de la columna «Administrador», que van a la izquierda. `sw.js` v356. `PF619`.
+
 - **`sw.js` v349:** `permisos.html` (en `CORE_ASSETS`). `PF607`.
 
 - **`sw.js` v350:** `directorio.html` (en `CORE_ASSETS`). `PF608`.
@@ -35,6 +41,8 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 - **`sw.js` v351:** `directorio.html` y `assets/js/features/promedio-general-guerra.js` (en `CORE_ASSETS`). `PF610`.
 
 - **`sw.js` v352:** `assets/js/features/mini-historial.js`, `assets/styles.css` y `perfil.html` (en `CORE_ASSETS`). `PF611`.
+
+- **`sw.js` v356:** `assets/styles.css` y `permisos.html` (en `CORE_ASSETS`). `PF617`, `PF618` y `PF619`.
 
 - **`test/directorio-ingresos-sin-dato-une-puntos.test.js` (nuevo, 3 pruebas):** tramo punteado entre registros separados por fechas sin dato, sin puntos huecos; serie sin huecos igual que antes; texto de la leyenda. `PF608`.
 

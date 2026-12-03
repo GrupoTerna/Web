@@ -178,6 +178,12 @@ p a:not([class]):hover{color:var(--gold);}
   box-shadow:0 0 0 1px var(--line-strong), 0 0 16px rgba(162,57,255,.35);
 }
 .nav .links{display:flex; gap:8px; align-items:center;}
+/* 2-dic-2026 (pedido de la usuaria, §PF618): en escritorio el nombre del clan y «Mi panel» se partían en 2 líneas cuando la barra iba justa. En escritorio (961 px o más) ninguno se parte ni se encoge (white-space:nowrap + flex-shrink:0); en celular no se toca, porque a 320 px el nombre sin partir desborda; lo que se ajusta en pantallas medianas es el espacio de los enlaces (ver el @media de abajo). */
+@media (min-width:961px){
+  .nav .brand{white-space:nowrap; flex-shrink:0;}
+  .nav .links{flex-shrink:0;}
+  .nav .links a{white-space:nowrap;}
+}
 .nav .links a{
   font-family:var(--f-display); font-weight:700; font-size:14px;
   letter-spacing:.04em; text-transform:uppercase; color:var(--text-dim);
@@ -198,7 +204,20 @@ p a:not([class]):hover{color:var(--gold);}
 }
 .nav-toggle{display:none;}
 
-@media (max-width:768px){
+/* Pantallas medianas (§PF618): con los 9 enlaces del administrador la barra no cabe en una línea; se compactan el relleno y el espacio entre enlaces, y el nombre del clan, para que nada se parta. */
+@media (min-width:961px) and (max-width:1400px){
+  .nav .wrap{padding:14px 16px;}
+  .nav .brand{font-size:18px; gap:8px;}
+  .nav .links{gap:2px;}
+  .nav .links a{padding:8px 9px; font-size:13px; letter-spacing:.02em;}
+}
+@media (min-width:961px) and (max-width:1100px){
+  .nav .brand{font-size:16px;}
+  .nav .links a{padding:8px 6px; font-size:12px; letter-spacing:0;}
+}
+
+/* El menú de hamburguesa pasa de 768 a 960 px (§PF618): con los 9 enlaces del administrador la barra ya no cabe en una línea entre 769 y 960 px. */
+@media (max-width:960px){
   .nav .links{
     position:fixed; inset:64px 0 0 0; flex-direction:column; align-items:stretch;
     background:rgba(4,5,8,.96); backdrop-filter:blur(20px); padding:24px 20px; gap:8px;
@@ -1178,8 +1197,11 @@ footer .wrap span{text-align:justify; text-justify:inter-word;}
 /* §PF614 (2-dic-2026): la tabla de días cabe en la ventana sin desplazarse a los lados. Ventana del 📈 más ancha, encabezado con el embudo debajo del nombre, menos relleno y la insignia y «opcional» en su propia línea bajo la fecha. En pantallas angostas, nombres cortos. */
 #histFondo .hist-panel{width:min(680px,100%);}
 .hist-tabla.hist-tabla-ajusta th, .hist-tabla.hist-tabla-ajusta td{padding:5px 3px; letter-spacing:0;}
-.hist-tabla.hist-tabla-ajusta thead th{font-size:11px; vertical-align:bottom;}
-.hist-tabla.hist-tabla-ajusta .rt-th-inner{flex-direction:column; gap:2px;}
+.hist-tabla.hist-tabla-ajusta thead th{font-size:11px;}
+/* §PF617 (2-dic-2026, pedido de la usuaria): el embudo va a la DERECHA del nombre del encabezado, en la misma línea (antes iba debajo, §PF614). En la tabla de días los nombres son cortos y no se parten; en las otras dos tablas (nombres largos como «Barcos en esos días») el nombre puede ocupar 2 líneas, pero el embudo sigue a su derecha, centrado en vertical. */
+.hist-tabla.hist-tabla-ajusta .rt-th-inner{flex-direction:row; flex-wrap:nowrap; gap:2px;}
+.hist-tabla.hist-tabla-ajusta thead th{vertical-align:middle;}
+.hist-tabla-dia.hist-tabla-ajusta .hist-th-et{white-space:nowrap;}
 .hist-tabla.hist-tabla-ajusta .rt-orden-indicador:empty{display:none;}
 .hist-tabla.hist-tabla-ajusta td.hist-c-dia{white-space:nowrap;}
 .hist-tabla.hist-tabla-ajusta .hist-api{display:block; width:fit-content; max-width:100%; margin:2px auto 0; white-space:normal; line-height:1.25;}
@@ -1190,10 +1212,15 @@ footer .wrap span{text-align:justify; text-justify:inter-word;}
   .hist-tabla.hist-tabla-ajusta thead th{font-size:10px;}
   .hist-tabla.hist-tabla-ajusta .hist-th-et[data-corto]{font-size:0;}
   .hist-tabla.hist-tabla-ajusta .hist-th-et[data-corto]::after{content:attr(data-corto); font-size:10px;}
-  .hist-tabla.hist-tabla-ajusta .rt-filtro-btn{padding:2px;}
+  .hist-tabla.hist-tabla-ajusta .rt-filtro-btn{padding:1px;}
+  .hist-tabla.hist-tabla-ajusta .rt-filtro-btn svg{width:10px; height:10px;}
+  .hist-tabla.hist-tabla-ajusta .rt-th-inner{gap:0;}
   .hist-tabla.hist-tabla-ajusta .hist-api{padding:1px 3px; font-size:9px; border-radius:6px;}
   .hist-tabla-incompletos.hist-tabla-ajusta th, .hist-tabla-incompletos.hist-tabla-ajusta td{font-size:10px; overflow-wrap:anywhere;}
   .hist-tabla-incompletos.hist-tabla-ajusta .rt-th-inner span{overflow-wrap:anywhere;}
+}
+@media (max-width:380px){
+  .hist-tabla.hist-tabla-ajusta th, .hist-tabla.hist-tabla-ajusta td{padding:5px 0;}
 }
 .hist-api-resumen{margin:6px 0;}
 .hist-tabla tr.hist-hoy td:first-child{box-shadow:inset 3px 0 0 var(--gold);}
