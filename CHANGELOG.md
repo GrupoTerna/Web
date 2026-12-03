@@ -12,6 +12,12 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 **Los pendientes del frontend ya no se llevan aquí: están en `Pendientes.md` del repo `Backend`** (grupo C, «Solo falta probar en navegador o celular», y los de Apps Script que también tocan a `Web`). Al abrir uno nuevo se agrega allí con su `§PF`; al cerrarlo se borra de allí y se anota en su sección del contexto. La lista anterior de esta sección (93 entradas) sigue en git: `git show 3c35049:CHANGELOG.md`. `[→ Contexto_Base_Web.md §PF547]`
 
+## 03-dic-2026
+
+- **`Paginas.md`, `paginas/*/README.md` (13) y `scripts/generar-paginas.js`:** cada README dice ahora qué hay en cada sección de la página (título, texto de apoyo, botones, filtros, campos, listas, ventanas emergentes, y lo que dibuja el JavaScript: columnas de tabla, títulos, botones y endpoints); las páginas grandes (`admin.html`, `perfil.html`) salen partidas por apartados. El generador lee el DOM con `jsdom` y el JavaScript con `espree` (necesita `npm ci`), lo que corrige el `h1` de `index.html`, que salía como un bloque de CSS y comentarios. `Paginas.md` lista las secciones de cada página. No cambia `sw.js`. [→ Contexto_Base_Web.md §PF636]
+- **`README.md` (tabla «Qué hay aquí»):** `Paginas.md` y `paginas/` describen las secciones; `generar-paginas.js` necesita `npm ci`. [→ Contexto_Base_Web.md §PF636]
+- **`test/generar-paginas.test.js` (nuevo):** genera en una carpeta temporal y comprueba que hay un README por página, el apartado por sección, que `index.html` no mete CSS en los títulos y que `admin.html` y `perfil.html` salen partidos. [→ Contexto_Base_Web.md §PF636]
+
 ## 02-dic-2026
 
 - **`Base/src/37_Web_API.gs` (`_webManualSecciones()`):** el manual de la web en PDF trae en cada sección los pasos y los mensajes exactos de la pantalla (iniciar sesión, mapa del panel, vetar, registrar miembro nuevo, corregir autor, actualizar roster y V. Guerra); se corrigió el texto de «Registrar» (ya no hay botón «Verificar») y el de «Corregir autor» (está en «Extras»). `PF625`.
