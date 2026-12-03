@@ -382,7 +382,8 @@
 // v360 (3-dic-2026): admin.html cambió (CORE_ASSETS) -- campo «Usuario de WhatsApp» en «Registrar miembro nuevo» y «Datos de gestión»; el filtro y la lista de miembros del Directorio cuentan celular o usuario
 // v361 (3-dic-2026): directorio.html, admin.html y mini-historial.js cambiaron (CORE_ASSETS) -- los textos del ícono de WhatsApp hablan de número o usuario (§PF637).
 // v362 (3-dic-2026): perfil.html cambió (CORE_ASSETS) -- «otras cuentas» habla de celular o usuario de WhatsApp (§PF638).
-const CACHE_NAME = 'terna-static-v362';
+// v363 (3-dic-2026): assets/js/features/grid-guerra.js cambió (CORE_ASSETS) -- el CSV y «Copiar» de las cuadrículas de guerra ya no agregan «(se abre en una pestaña nueva)» al nombre (§PF639).
+const CACHE_NAME = 'terna-static-v363';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

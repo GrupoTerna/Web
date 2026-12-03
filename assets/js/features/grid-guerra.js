@@ -451,6 +451,13 @@ function gridActualizarTotales(tabla){
   });
   tfoot.innerHTML = `<tr class="ai-foot-total">${celdasTotal.join('')}</tr><tr>${celdasProm.join('')}</tr>`;
 }
+/* Texto visible de un elemento: sin los avisos solo para lector de pantalla («se abre en una pestaña nueva», clase .sr-only). [→ Contexto_Base_Web.md §PF639] */
+function textoSinAvisos(el){
+  if (!el) return '';
+  const copia = el.cloneNode(true);
+  copia.querySelectorAll('.sr-only').forEach(n => n.remove());
+  return copia.textContent;
+}
 /* Exportar la tabla visible: nombre, rango, y una columna por cada columna de la cuadrícula. Las celdas vacías quedan vacías. */
 function datosExportGrid(tabla){
   const cols = [...tabla.querySelectorAll('thead tr:nth-child(2) .rt-filtro-btn')].map(b => ({
@@ -459,7 +466,7 @@ function datosExportGrid(tabla){
   }));
   const encabezado = ['Nombre', 'Rango', 'Estado', ...cols.map(c => (NOMBRES_GRUPO_GRID[c.key.split('-')[0]] || '') + ' ' + c.label)];
   const filas = [...tabla.querySelectorAll('tbody tr')].filter(tr => tr.style.display !== 'none').map(tr => [
-    ((tr.querySelector('.col-jugador-nombre a, .col-jugador-nombre') || {}).firstChild || {}).textContent || (tr.querySelector('.col-jugador-nombre') || {}).textContent || '',
+    textoSinAvisos(tr.querySelector('.col-jugador-nombre')),
     tr.dataset.rango || '',
     ((tr.querySelector('[data-col="estado"]') || {}).dataset || {}).raw || '',
     ...cols.map(c => { const td = tr.querySelector(`[data-col="${c.key}"]`); return td ? (td.dataset.raw || '') : ''; }),

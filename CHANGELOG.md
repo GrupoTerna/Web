@@ -14,6 +14,7 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 ## 03-dic-2026
 
+- **`assets/js/features/grid-guerra.js` (`datosExportGrid()`, `textoSinAvisos()`):** el CSV y «Copiar» de las cuadrículas de guerra dan el nombre sin «(se abre en una pestaña nueva)». `sw.js` v363. [→ Contexto_Base_Web.md §PF639]
 - **`perfil.html` (`verOtrasCuentas()`):** los mensajes de «otras cuentas» hablan de celular o usuario de WhatsApp. `sw.js` v362. [→ Contexto_Base_Web.md §PF638]
 - **`admin.html` (Registrar miembro nuevo, Datos de gestión, filtro y lista de miembros):** campo «Usuario de WhatsApp», alternativa al celular; basta con uno de los dos. `sw.js` v360. [→ Contexto_Base_Web.md §PF637]
 - **`assets/js/features/mini-historial.js` (`botonHistJugador()`), `directorio.html` (`nuevoCardHtml()`, `construirFiltroIngresos()`):** los textos del ícono de WhatsApp y de «Ocultar con número» incluyen el usuario. `sw.js` v361. [→ Contexto_Base_Web.md §PF637]
