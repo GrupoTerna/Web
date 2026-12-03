@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
  * scripts/generar-paginas.js — escribe `Paginas.md` (raíz, el catálogo) y un `paginas/<página>/README.md`
- * por cada página `.html` de la raíz. PF591 A.1 (29-nov-2026), PF598 punto 2 (30-nov-2026) y PF626 (3-dic-2026).
+ * por cada página `.html` de la raíz. PF591 A.1 (29-nov-2026), PF598 punto 2 (30-nov-2026) y PF636 (3-dic-2026).
  * Uso: node scripts/generar-paginas.js [ruta/al/repo/Backend]
  * Necesita `npm ci` (usa `jsdom` para leer el HTML y `espree`, que viene con `eslint`, para leer el JavaScript).
  * Con la variable de entorno GENERAR_PAGINAS_SALIDA=<carpeta> escribe ahí en vez de en la raíz (lo usa la prueba).
  *
  * Solo lee los .html de la raíz, los scripts propios de cada página, `robots.txt`, `CHANGELOG.md` y `test/`.
- * Por página saca: título, descripción, tamaño, **qué hay en cada sección** (PF626: título, etiqueta, texto de
+ * Por página saca: título, descripción, tamaño, **qué hay en cada sección** (PF636: título, etiqueta, texto de
  * apoyo, botones, filtros, campos, listas, ventanas emergentes, y lo que dibuja el JavaScript: columnas de tabla,
  * títulos, botones y los endpoints que pide cada grupo de funciones), scripts propios (los que no carga casi todo
  * el sitio), endpoints del backend (nombres entre comillas que empiezan con `web` o `admin` seguidos de
@@ -79,7 +79,7 @@ function lineaPendientes(f) {
 }
 
 const cod = (x) => '`' + x + '`';
-// ---- Análisis del HTML (jsdom) y del JavaScript (espree) para describir cada sección (PF626) ----
+// ---- Análisis del HTML (jsdom) y del JavaScript (espree) para describir cada sección (PF636) ----
 const lim = (s) => (s || '').replace(/\s+/g, ' ').trim();
 const corto = (s, n = 140) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
 const unicos = (a) => [...new Set(a.filter(Boolean))];

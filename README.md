@@ -16,14 +16,14 @@ Son páginas HTML con JavaScript plano. **No hay paso de compilación ni empaque
 | `torneos.html` | Torneos. |
 | `sorteo.html`, `mensajes.html`, `noticias.html`, `permisos.html`, `admin.html` | Páginas de administración: ruleta de sorteo, mensajes, noticias de la semana, permisos y panel de admin. `robots.txt` pide que no se indexen. |
 | `404.html` | Página de error. |
-| `Paginas.md` | Catálogo de cada página: título, scripts propios y endpoints del backend. Es generado: se regenera con `node scripts/generar-paginas.js`. |
-| `paginas/` | Un `README.md` por página (`paginas/guerra/README.md`, etc.): descripción, encabezados fijos, scripts, endpoints, pruebas y dónde está el detalle. También se genera con `node scripts/generar-paginas.js`; no se edita a mano. |
+| `Paginas.md` | Catálogo de cada página: título, secciones, scripts propios y endpoints del backend. Es generado: se regenera con `node scripts/generar-paginas.js`. |
+| `paginas/` | Un `README.md` por página (`paginas/guerra/README.md`, etc.): descripción, qué hay en cada sección de la página (títulos, textos, botones, filtros, columnas y endpoints), scripts, endpoints, pruebas y dónde está el detalle. También se genera con `node scripts/generar-paginas.js`; no se edita a mano. |
 | `assets/common.js`, `assets/styles.css` | Configuración y utilidades compartidas por todas las páginas, y la hoja de estilos común. |
 | `assets/js/` | El resto del JavaScript compartido: `core/` (`config.js`, `api.js`, `auth.js`), `data/` (cartas y escudos), `features/`, `ui/` y `util.js`. |
 | `assets/Imágenes/` | Imágenes, en carpetas por tipo (`arenas`, `badges`, `Banners`, `cards`, `chests`, `Emotes`, `Íconos`, `Logo Terna`). Cada tipo lleva `API/` (lo que se descarga solo del sistema) y `Fankit/` (lo externo, puesto a mano o clonado). |
 | `sw.js`, `manifest.json` | Service Worker (solo intercepta peticiones GET del mismo origen; nunca las del backend) y manifiesto de la app instalable. |
 | `test/` | Pruebas unitarias con el ejecutor nativo de Node (`node --test`). |
-| `scripts/` | `check-local-links.js` (enlaces locales rotos), `generar-paginas.js` (escribe `Paginas.md` y `paginas/`), `conteo-css.py` (conteo de CSS por página; solo lee) y `medicion-accesibilidad/` (banco aparte, ver abajo). |
+| `scripts/` | `check-local-links.js` (enlaces locales rotos), `generar-paginas.js` (escribe `Paginas.md` y `paginas/`; necesita `npm ci`), `conteo-css.py` (conteo de CSS por página; solo lee) y `medicion-accesibilidad/` (banco aparte, ver abajo). |
 | `.github/workflows/` | CI (`ci.yml`) y Lighthouse semanal (`lighthouse.yml`). `dependabot.yml` actualiza las dependencias de CI. |
 | `CHANGELOG.md` | Historial corto de cambios, de más reciente a más antiguo, y la sección «Abiertos» con lo pendiente de verificar. |
 

@@ -1,6 +1,6 @@
 # `admin.html` — Admin
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 2-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 3-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 | Dato | Valor |
 |---|---|
@@ -432,6 +432,7 @@ Pruebas de `test/` que nombran esta página (se corren con `npm test`):
 - [`test/clanes-por-tag-6f.test.js`](../../test/clanes-por-tag-6f.test.js)
 - [`test/foco-p4-dom.test.js`](../../test/foco-p4-dom.test.js)
 - [`test/foco-resolucion-dom.test.js`](../../test/foco-resolucion-dom.test.js)
+- [`test/generar-paginas.test.js`](../../test/generar-paginas.test.js)
 - [`test/modificar-sorteo-flujo-dom.test.js`](../../test/modificar-sorteo-flujo-dom.test.js)
 - [`test/modificar-torneo-flujo-dom.test.js`](../../test/modificar-torneo-flujo-dom.test.js)
 - [`test/modificar-torneo-precarga-dom.test.js`](../../test/modificar-torneo-precarga-dom.test.js)

@@ -1,6 +1,6 @@
 # `perfil.html` — Perfil de jugador
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 2-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 3-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 Perfil detallado de un jugador de la Familia Terna: estadísticas, progreso de ascenso, torneos y ranking en el clan.
 
@@ -247,6 +247,7 @@ Pruebas de `test/` que nombran esta página (se corren con `npm test`):
 - [`test/clanes-por-tag-6d.test.js`](../../test/clanes-por-tag-6d.test.js)
 - [`test/clanes-por-tag-6f.test.js`](../../test/clanes-por-tag-6f.test.js)
 - [`test/foco-p4-dom.test.js`](../../test/foco-p4-dom.test.js)
+- [`test/generar-paginas.test.js`](../../test/generar-paginas.test.js)
 - [`test/grafica-lienzo-movil.test.js`](../../test/grafica-lienzo-movil.test.js)
 - [`test/imagenes-respaldo-dom.test.js`](../../test/imagenes-respaldo-dom.test.js)
 - [`test/insignia-maestria-respaldo-carta.test.js`](../../test/insignia-maestria-respaldo-carta.test.js)

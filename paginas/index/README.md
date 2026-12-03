@@ -1,6 +1,6 @@
 # `index.html` — Familia Terna — Comunidad Clash Royale
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 2-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 3-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 Portal de la Familia Terna: 4 clanes de Clash Royale. Consulta el directorio, tu progreso hacia ascensos y torneos, y el estado de guerra en vivo.
 
@@ -128,6 +128,7 @@ Todos tienen su `accion === '…'` en el backend.
 Pruebas de `test/` que nombran esta página (se corren con `npm test`):
 
 - [`test/clanes-por-tag-6d.test.js`](../../test/clanes-por-tag-6d.test.js)
+- [`test/generar-paginas.test.js`](../../test/generar-paginas.test.js)
 - [`test/inactivos-dom.test.js`](../../test/inactivos-dom.test.js)
 - [`test/index-clan-estatico.test.js`](../../test/index-clan-estatico.test.js)
 - [`test/nav-escape-dom.test.js`](../../test/nav-escape-dom.test.js)

@@ -1,6 +1,6 @@
 # `guerra.html` — Guerra en Vivo
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 2-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 3-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 Estado en vivo de la guerra de clanes de la Familia Terna: puntos, ataques restantes y ranking de los 4 clanes actualizados en tiempo real.
 
@@ -126,6 +126,7 @@ Los scripts propios de la página piden además (no aparecen en el HTML): `webAd
 Pruebas de `test/` que nombran esta página (se corren con `npm test`):
 
 - [`test/buscador-tablas-guerra.test.js`](../../test/buscador-tablas-guerra.test.js)
+- [`test/generar-paginas.test.js`](../../test/generar-paginas.test.js)
 - [`test/guerra-clan-preseleccionado-dom.test.js`](../../test/guerra-clan-preseleccionado-dom.test.js)
 - [`test/guerra-columna-hoy-dom.test.js`](../../test/guerra-columna-hoy-dom.test.js)
 - [`test/guerra-cupos-desglose.test.js`](../../test/guerra-cupos-desglose.test.js)

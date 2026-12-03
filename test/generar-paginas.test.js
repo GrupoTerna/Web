@@ -7,10 +7,10 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
-// NUEVO (3-dic-2026, PF626): cuida scripts/generar-paginas.js, que escribe Paginas.md y un README por página con
+// NUEVO (3-dic-2026, PF636): cuida scripts/generar-paginas.js, que escribe Paginas.md y un README por página con
 // «Qué hay en la página, sección por sección». Genera en una carpeta temporal (GENERAR_PAGINAS_SALIDA), así no toca
 // los archivos del repo ni exige que estén al día; solo comprueba que el generador corre y que lo que escribe tiene
-// sentido. Antes de PF626 el generador leía los encabezados con una expresión regular y, en index.html, tomó como
+// sentido. Antes de PF636 el generador leía los encabezados con una expresión regular y, en index.html, tomó como
 // «h1» un bloque enorme de CSS y comentarios (los comentarios HTML mencionan «<h1>»); ahora lee el DOM real con jsdom.
 //
 // LÍMITE: no prueba que el detalle de cada sección sea completo (lo que dibuja el JavaScript sale de leer sus textos
@@ -44,7 +44,7 @@ test('cada README trae el apartado «sección por sección» y ninguna línea de
   }
 });
 
-test('index.html no mete comentarios ni CSS en sus títulos (fallo previo a PF626)', () => {
+test('index.html no mete comentarios ni CSS en sus títulos (fallo previo a PF636)', () => {
   const t = readme('index.html');
   assert.ok(!t.includes('FIX ('), 'aparece texto de un comentario del HTML');
   assert.ok(!t.includes('@media'), 'aparece CSS');
