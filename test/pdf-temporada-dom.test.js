@@ -195,3 +195,47 @@ test('botonPdfClanTemporada escapa el nombre del clan y lo deja en data-pdf-clan
   assert.equal(b.dataset.pdfClan, 'Clan "A" <b>');
   assert.equal(d.querySelector('b'), null);
 });
+
+test('un PDF de activos y otro de inactivos por clan: cada uno lleva solo su grupo, con título y encabezado que lo dicen', () => {
+  const w = cargar();
+  w.__m.registrarPdfTemporada(opc());
+  const tags = () => [...w.document.querySelectorAll('#pdfTemporadaImpresion .pdf-t-tag')].map(t => t.textContent);
+  assert.equal(w.__m.imprimirPdfTemporada('Terna', 'activos'), true);
+  assert.deepEqual(tags(), ['#AAA111']);
+  assert.match(w.__tituloAlImprimir, /^Guerra - Terna - Activos - Temporada 39/);
+  assert.match(w.document.querySelector('#pdfTemporadaImpresion h1').textContent, /^Guerra · Terna · Activos · Valores semanales/);
+  w.dispatchEvent(new w.Event('afterprint'));
+  assert.equal(w.__m.imprimirPdfTemporada('Terna', 'inactivos'), true);
+  assert.deepEqual(tags(), ['#BBB222']);
+  assert.equal(w.document.querySelector('#pdfTemporadaImpresion .pdf-t-n').textContent, '1');
+  assert.match(w.__tituloAlImprimir, /^Guerra - Terna - Inactivos - /);
+  w.dispatchEvent(new w.Event('afterprint'));
+});
+
+test('un grupo vacío no imprime (Terna 2 no tiene inactivos)', () => {
+  const w = cargar();
+  w.__m.registrarPdfTemporada(opc());
+  const antes = w.__impresiones;
+  assert.equal(w.__m.imprimirPdfTemporada('Terna 2', 'inactivos'), false);
+  assert.equal(w.__impresiones, antes);
+});
+
+test('botonPdfClanTemporada da dos botones y deshabilita el del grupo vacío', () => {
+  const w = cargar();
+  const d = new w.DOMParser().parseFromString('<body>' + w.__m.botonPdfClanTemporada('Terna 2', jugadores['Terna 2']) + '</body>', 'text/html');
+  const bs = [...d.querySelectorAll('button')];
+  assert.deepEqual(bs.map(b => b.dataset.pdfEstado), ['activos', 'inactivos']);
+  assert.deepEqual(bs.map(b => b.disabled), [false, true]);
+  assert.match(bs[0].textContent, /PDF activos/);
+});
+
+test('el clic en «PDF inactivos» imprime solo los inactivos de ese clan', () => {
+  const w = cargar();
+  w.__m.registrarPdfTemporada(opc());
+  const b = w.document.createElement('button');
+  b.dataset.pdfClan = 'Terna'; b.dataset.pdfEstado = 'inactivos';
+  w.document.body.appendChild(b);
+  b.click();
+  assert.deepEqual([...w.document.querySelectorAll('#pdfTemporadaImpresion .pdf-t-tag')].map(t => t.textContent), ['#BBB222']);
+  w.dispatchEvent(new w.Event('afterprint'));
+});

@@ -17,9 +17,21 @@ let _pdfTemporadaLimpiar = null;
 function registrarPdfTemporada(opc){
   _pdfTemporadaDatos = opc && Array.isArray(opc.clanes) && Array.isArray(opc.semanas) && opc.semanas.length ? opc : null;
 }
-/** Botón «📄 PDF» de la tarjeta de un clan (va dentro de `.ai-acciones`, junto a Copiar y CSV). El nombre del clan es la clave de `controlTemporada`, que el backend entrega por nombre. */
-function botonPdfClanTemporada(clanNombre){
-  return `<button type="button" class="btn-grid-export" data-pdf-clan="${esc(clanNombre)}" title="Abre la impresión del navegador con la tabla de este clan (Ataques, Barcos y Medallas de las semanas jugadas); elige «Guardar como PDF»">📄 PDF</button>`;
+const PDF_ESTADOS = { activos:'Activos', inactivos:'Inactivos' };
+function _pdfFilasDeEstado(filas, estado){
+  const todas = Array.isArray(filas) ? filas : [];
+  if (estado === 'activos') return todas.filter(f => f.activo !== false);
+  if (estado === 'inactivos') return todas.filter(f => f.activo === false);
+  return todas;
+}
+/** Botones «📄 PDF activos» y «📄 PDF inactivos» de la tarjeta de un clan (van dentro de `.ai-acciones`, junto a Copiar y CSV). Con `filas`, el botón de un grupo vacío sale deshabilitado.
+ * El nombre del clan es la clave de `controlTemporada`, que el backend entrega por nombre. */
+function botonPdfClanTemporada(clanNombre, filas){
+  return Object.keys(PDF_ESTADOS).map(est => {
+    const hay = filas === undefined || _pdfFilasDeEstado(filas, est).length > 0;
+    const nom = PDF_ESTADOS[est].toLowerCase();
+    return `<button type="button" class="btn-grid-export" data-pdf-clan="${esc(clanNombre)}" data-pdf-estado="${est}"${hay ? '' : ' disabled'} title="${hay ? `Abre la impresión del navegador con la tabla de los jugadores ${nom} de este clan (Ataques, Barcos y Medallas de las semanas jugadas); elige «Guardar como PDF»` : `Este clan no tiene jugadores ${nom} en la temporada`}">📄 PDF ${nom}</button>`;
+  }).join('');
 }
 
 function _pdfNumONull(x){ return (x === null || x === undefined) ? null : (Number(x) || 0); }
@@ -56,7 +68,8 @@ function tituloPdfTemporada(opc){
   const sem = opc.semanas;
   const rango = sem.length > 1 ? `${sem[0]} a ${sem[sem.length - 1]}` : sem[0];
   const clan = opc.clanes && opc.clanes.length === 1 && opc.clanes[0].nombre ? opc.clanes[0].nombre + ' - ' : '';
-  return `Guerra - ${clan}${opc.temporada ? 'Temporada ' + opc.temporada + ' - ' : ''}${rango} - ${_pdfFecha(true)}`.replace(/[\\/:*?"<>|]/g, '-');
+  const est = PDF_ESTADOS[opc.estado] ? PDF_ESTADOS[opc.estado] + ' - ' : '';
+  return `Guerra - ${clan}${est}${opc.temporada ? 'Temporada ' + opc.temporada + ' - ' : ''}${rango} - ${_pdfFecha(true)}`.replace(/[\\/:*?"<>|]/g, '-');
 }
 
 /** Arma el HTML del PDF (la tabla de los clanes que trae `opc.clanes`; el botón de cada tarjeta le pasa uno solo). Es pura: no toca el documento. */
@@ -84,7 +97,8 @@ function htmlPdfTemporada(opc){
     });
   });
   const nombreUnico = opc.clanes.length === 1 && opc.clanes[0].nombre ? ' · ' + esc(opc.clanes[0].nombre) : '';
-  const cabecera = `<h1>Guerra${nombreUnico} · Valores semanales${opc.temporada ? ' · Temporada ' + esc(opc.temporada) : ''}</h1>`
+  const estadoTxt = PDF_ESTADOS[opc.estado] ? ' · ' + PDF_ESTADOS[opc.estado] : '';
+  const cabecera = `<h1>Guerra${nombreUnico}${estadoTxt} · Valores semanales${opc.temporada ? ' · Temporada ' + esc(opc.temporada) : ''}</h1>`
     + `<p class="pdf-t-sub">Semanas jugadas: ${esc(semanas.join(', '))} · ${n} jugador(es) · generado el ${esc(_pdfFecha(false))} (hora de Lima). La celda vacía es una semana en que el jugador no estuvo en el clan o que aún no se juega.</p>`
     + `<p class="pdf-t-sub"><span class="pdf-t-leyenda pdf-t-full">verde</span> semana completa · <span class="pdf-t-leyenda pdf-t-parc">amarillo</span> ataques parciales · <span class="pdf-t-leyenda pdf-t-cero">rojo</span> no atacó · <span class="pdf-t-leyenda pdf-t-opc">gris</span> el clan ya había cruzado la meta y atacar era opcional.</p>`;
   return `${cabecera}<table class="pdf-t"><thead>${encabezado1}${encabezado2}</thead><tbody>${filas.join('')}</tbody></table>`;
@@ -92,12 +106,15 @@ function htmlPdfTemporada(opc){
 
 /** Abre la impresión del navegador con solo la tabla del PDF de UN clan visible; al terminar deja la página como estaba.
  * `clanNombre`: la clave del clan en `controlTemporada`. Sin ese clan en los datos no imprime (devuelve false). */
-function imprimirPdfTemporada(clanNombre){
+function imprimirPdfTemporada(clanNombre, estado){
   if (!_pdfTemporadaDatos) return false;
   const clan = _pdfTemporadaDatos.clanes.find(c => c.nombre === clanNombre); // clan-por-nombre-ok: la clave de controlTemporada es el nombre (dato del backend sin Tag en esa estructura)
   if (!clan) return false;
+  const est = PDF_ESTADOS[estado] ? estado : undefined; // `estado`: 'activos' | 'inactivos'; sin él, todos los jugadores del clan
+  const filas = _pdfFilasDeEstado(clan.filas, est);
+  if (est && !filas.length) return false;
   if (typeof _pdfTemporadaLimpiar === 'function') _pdfTemporadaLimpiar();
-  const opc = Object.assign({}, _pdfTemporadaDatos, { clanes: [clan] });
+  const opc = Object.assign({}, _pdfTemporadaDatos, { clanes: [{ nombre: clan.nombre, filas }], estado: est });
   const cont = document.createElement('div');
   cont.id = PDF_TEMPORADA_ID;
   cont.className = 'pdf-temporada-print';
@@ -131,5 +148,5 @@ function imprimirPdfTemporada(clanNombre){
 
 document.addEventListener('click', e => {
   const b = e.target && e.target.closest && e.target.closest('[data-pdf-clan]');
-  if (b) imprimirPdfTemporada(b.dataset.pdfClan);
+  if (b) imprimirPdfTemporada(b.dataset.pdfClan, b.dataset.pdfEstado);
 });
