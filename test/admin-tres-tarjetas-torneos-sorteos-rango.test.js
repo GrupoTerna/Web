@@ -90,8 +90,9 @@ test('acordeón: abrir una línea dorada cierra la otra de la misma tarjeta, per
   const w = dom.window;
   w.eval(tramoScript());
   const $ = id => w.document.getElementById(id);
-  $('a1').open = true; await new Promise(r => setTimeout(r, 20));
-  $('a2').open = true; await new Promise(r => setTimeout(r, 20));
+  // 3-dic-2026: 20 ms fallaban a veces en el CI (el evento toggle de jsdom es asíncrono); 200 ms da margen sin alargar la prueba.
+  $('a1').open = true; await new Promise(r => setTimeout(r, 200));
+  $('a2').open = true; await new Promise(r => setTimeout(r, 200));
   assert.equal($('a1').open, false, 'a1 se cerró al abrir a2');
   assert.equal($('a2').open, true);
   assert.equal($('b1').open, true, 'la otra tarjeta no se toca');
