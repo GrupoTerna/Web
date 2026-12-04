@@ -14,12 +14,12 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 ## 04-dic-2026
 
-- **`assets/styles.css` (`#crHistRangoFondo .hist-panel`, `.hist-cab` y `#crHistRangoCuerpo`):** en la ventana «Cambios de rango anteriores» el encabezado con la × queda fijo y solo se desplaza la lista; las demás ventanas `.hist-panel` no cambian. `sw.js` v378. [→ Contexto_Base_Web.md §PF286 punto 35]
 - **`admin.html` (`mostrarPanel()`, `prepararLecturasDeEntrada()`), `assets/js/core/api.js` (`apiPrepararLecturas()`, `apiGetAuth()`):** al entrar, ocho lecturas salen en una sola petición (`webLeerVarias`); «Tus cuentas» va aparte. `sw.js` v375. [→ Contexto_Base_Web.md §PF652]
 - **`admin.html` (carga inicial del script, `mostrarPanel()`):** las semanas ya no se piden antes del ingreso; solo con sesión. `sw.js` v374. [→ Contexto_Base_Web.md §PF652]
 - **`admin.html` (`mostrarPanel()`, `cargarCuandoSeAbra()`):** «Ganadores del torneo más reciente» y «Editar autor de ascenso» se piden recién al abrir su sección, no al entrar al panel. `sw.js` v373. [→ Contexto_Base_Web.md §PF651]
 - **`assets/styles.css` (encabezado fijo de `.tbl-log-guerra`):** se tapa la rendija de unos 2 px entre sus dos filas, por la que todavía pasaban los valores. `sw.js` v376. [→ Contexto_Base_Web.md §PF583]
 - **`assets/styles.css` (`.tabla-scroll-wrap thead tr + tr th::before`):** el arreglo de la rendija pasa a todas las tablas con dos filas fijas, entre ellas «Valores diarios» y «Valores semanales» de `guerra.html` y `clan.html`. `sw.js` v377. [→ Contexto_Base_Web.md §PF583]
+- **`assets/styles.css` (`#crHistRangoFondo .hist-panel`, `.hist-cab` y `#crHistRangoCuerpo`):** en la ventana «Cambios de rango anteriores» el encabezado con la × queda fijo y solo se desplaza la lista; las demás ventanas `.hist-panel` no cambian. `sw.js` v378. [→ Contexto_Base_Web.md §PF286 punto 35]
 
 ## 03-dic-2026
 
