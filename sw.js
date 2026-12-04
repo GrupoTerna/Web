@@ -394,7 +394,8 @@
 // v373 (4-dic-2026): admin.html cambió (CORE_ASSETS) -- «Ganadores del torneo más reciente» y «Editar autor de ascenso» se piden recién al abrir su sección (§PF651).
 // v374 (4-dic-2026): admin.html cambió (CORE_ASSETS) -- ya no pide las semanas antes del ingreso (§PF652).
 // v375 (4-dic-2026): admin.html y assets/js/core/api.js cambiaron (CORE_ASSETS) -- las lecturas de entrada salen juntas en webLeerVarias (§PF652).
-const CACHE_NAME = 'terna-static-v375';
+// v376 (4-dic-2026): assets/styles.css cambió (CORE_ASSETS) -- rendija entre las dos filas fijas del encabezado del Log de Guerra (§PF583).
+const CACHE_NAME = 'terna-static-v376';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y
