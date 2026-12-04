@@ -397,7 +397,8 @@
 // v376 (4-dic-2026): assets/styles.css cambió (CORE_ASSETS) -- rendija entre las dos filas fijas del encabezado del Log de Guerra (§PF583).
 // v377 (4-dic-2026): assets/styles.css cambió (CORE_ASSETS) -- el arreglo de la rendija entre filas fijas vale para todas las tablas (§PF583).
 // v378 (4-dic-2026): assets/styles.css cambió (CORE_ASSETS) -- en la ventana «Cambios de rango anteriores» el encabezado con la × queda fijo y solo se desplaza la lista (§PF286 punto 35).
-const CACHE_NAME = 'terna-static-v378';
+// v379 (4-dic-2026): admin.html cambió (CORE_ASSETS) -- la ventana «Cambios de rango anteriores» mueve el foco a la × al abrir, lo devuelve al 📜 al cerrar y Tab no sale de ella (§PF286 punto 36).
+const CACHE_NAME = 'terna-static-v379';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

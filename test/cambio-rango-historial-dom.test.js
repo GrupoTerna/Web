@@ -134,3 +134,23 @@ test('PF286 17 (a): la × y la tecla Esc cierran la ventana', async () => {
   w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' }));
   assert.equal($(w, 'crHistRangoFondo').classList.contains('abierto'), false);
 });
+
+test('PF286 36: al abrir el foco pasa a la ×, Tab no sale de la ventana y al cerrar vuelve al 📜 (× y Esc)', async () => {
+  const w = montar([{ ok: true, tag: 'ABC', cambios: [] }, { ok: true, tag: 'ABC', cambios: [] }]);
+  pintarFila(w, PROP);
+  const b = w.document.querySelector('.btn-hist-rango');
+  b.focus(); b.click(); await esperar();
+  assert.equal(w.document.activeElement, $(w, 'crHistRangoCerrar'), 'al abrir el foco queda en la ×');
+  const tab = new w.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+  w.document.dispatchEvent(tab);
+  assert.equal(tab.defaultPrevented, true, 'Tab no deja salir del foco de la ventana');
+  assert.equal(w.document.activeElement, $(w, 'crHistRangoCerrar'));
+  $(w, 'crHistRangoCerrar').click();
+  assert.equal(w.document.activeElement, b, 'al cerrar con la × el foco vuelve al 📜');
+  b.focus(); b.click(); await esperar();
+  w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert.equal(w.document.activeElement, b, 'al cerrar con Esc el foco vuelve al 📜');
+  const tab2 = new w.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+  w.document.dispatchEvent(tab2);
+  assert.equal(tab2.defaultPrevented, false, 'con la ventana cerrada Tab funciona normal');
+});

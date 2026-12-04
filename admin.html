@@ -7847,19 +7847,32 @@ function _asegurarModalHistRangoCR(){
   fondo.innerHTML = '<div class="hist-panel"><div class="hist-cab"><div><h3 id="crHistRangoTitulo">Cambios de rango anteriores</h3><div class="hist-nota" id="crHistRangoSub" style="margin:2px 0 0;"></div></div>'
     + '<button type="button" class="hist-cerrar" id="crHistRangoCerrar" aria-label="Cerrar">×</button></div><div id="crHistRangoCuerpo" aria-live="polite"></div></div>';
   document.body.appendChild(fondo);
-  const cerrar = () => fondo.classList.remove('abierto');
+  // 4-dic-2026 (§PF286 punto 36): foco. Al abrir pasa a la ×; al cerrar vuelve al 📜 que la abrió; con la ventana abierta Tab no sale de ella (solo tiene la ×).
+  const cerrar = () => {
+    if(!fondo.classList.contains('abierto')) return;
+    fondo.classList.remove('abierto');
+    const d = _histRangoDisparadorCR; _histRangoDisparadorCR = null;
+    if(d && d.isConnected && typeof d.focus === 'function') d.focus();
+  };
   fondo.addEventListener('click', e => { if(e.target === fondo) cerrar(); });
   document.getElementById('crHistRangoCerrar').addEventListener('click', cerrar);
-  document.addEventListener('keydown', e => { if(e.key === 'Escape') cerrar(); });
+  document.addEventListener('keydown', e => {
+    if(!fondo.classList.contains('abierto')) return;
+    if(e.key === 'Escape') cerrar();
+    else if(e.key === 'Tab'){ e.preventDefault(); document.getElementById('crHistRangoCerrar').focus(); }
+  });
   return fondo;
 }
 let _histRangoPeticionCR = 0; // solo se pinta la respuesta de la última cuenta pedida
+let _histRangoDisparadorCR = null; // el 📜 que abrió la ventana, para devolverle el foco al cerrar
 async function abrirHistRangoCR(tag, nombre){
   const fondo = _asegurarModalHistRangoCR();
   const cuerpo = document.getElementById('crHistRangoCuerpo');
   document.getElementById('crHistRangoSub').textContent = `${nombre || tag} · ${tag}`;
   cuerpo.innerHTML = '<div class="hist-nota">Cargando…</div>';
   fondo.classList.add('abierto');
+  if(!_histRangoDisparadorCR && document.activeElement && document.activeElement !== document.body) _histRangoDisparadorCR = document.activeElement;
+  document.getElementById('crHistRangoCerrar').focus();
   const mia = ++_histRangoPeticionCR;
   try{
     const data = await apiGetAuth('webCRHistorialJugador', { tag });
