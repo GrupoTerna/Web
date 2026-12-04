@@ -281,6 +281,8 @@ function _encolarPeticion(tarea, prioridad){
 const _REINTENTO_ESPERA_MS = 1200;
 
 const _MAX_INTENTOS_FETCH = 5;
+/* FIX (3-dic-2026, auditoría de debilidades): las peticiones a Apps Script no tenían tiempo límite. Una conexión colgada dejaba el fetch() pendiente para siempre y, como la cola de peticiones (_encolarPeticion) es en serie, bloqueaba todas las demás llamadas de la página. Cada intento se aborta a los 90 s (las respuestas más lentas, como webGuerraEnVivo, tardan 15-35 s por intento). Es `let` solo para que la prueba pueda acortarlo. */
+let _TIMEOUT_FETCH_MS = 90000;
 
 
 /**
@@ -317,21 +319,31 @@ async function _fetchYParsear(url, fetchOpts, prioridad, maxIntentos){
 async function _fetchYParsearInterno(url, fetchOpts, maxIntentos){
   const tope = maxIntentos >= 1 ? maxIntentos : _MAX_INTENTOS_FETCH;
   for (let intento = 1; intento <= tope; intento++){
-    let res;
+    // Tiempo límite por intento (cubre también la lectura del cuerpo). Si quien llama ya pasó su propio `signal`, se respeta.
+    const ctrl = (typeof AbortController !== 'undefined' && !(fetchOpts && fetchOpts.signal)) ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, _TIMEOUT_FETCH_MS) : null;
     try{
-      res = await fetch(url, fetchOpts);
-    }catch(err){
-      // FIX (B-15, 18-sep-2026): se adjunta `cause` al relanzar — antes se
-      // perdía el error original (stack/mensaje real de fetch), quedaba
-      // solo el mensaje genérico de _mensajeErrorRed(). Mismo mensaje al
-      // usuario, mejor información para depurar.
-      throw new Error(_esErrorDeRed(err) ? _mensajeErrorRed() : err.message, { cause: err });
-    }
-    try{
-      return await res.json();
-    }catch(parseErr){
-      if (intento >= tope) throw new Error(_mensajeErrorRed(), { cause: parseErr });
-      await new Promise(function(r){ setTimeout(r, _REINTENTO_ESPERA_MS * intento); });
+      let res;
+      try{
+        res = await fetch(url, ctrl ? Object.assign({}, fetchOpts, { signal: ctrl.signal }) : fetchOpts);
+      }catch(err){
+        // FIX (B-15, 18-sep-2026): se adjunta `cause` al relanzar — antes se
+        // perdía el error original (stack/mensaje real de fetch), quedaba
+        // solo el mensaje genérico de _mensajeErrorRed(). Mismo mensaje al
+        // usuario, mejor información para depurar.
+        const vencio = !!(ctrl && ctrl.signal.aborted);
+        throw new Error((vencio || _esErrorDeRed(err)) ? _mensajeErrorRed() : err.message, { cause: err });
+      }
+      try{
+        return await res.json();
+      }catch(parseErr){
+        // Si venció el tiempo mientras se leía el cuerpo, no tiene sentido reintentar con la misma espera.
+        if (ctrl && ctrl.signal.aborted) throw new Error(_mensajeErrorRed(), { cause: parseErr });
+        if (intento >= tope) throw new Error(_mensajeErrorRed(), { cause: parseErr });
+        await new Promise(function(r){ setTimeout(r, _REINTENTO_ESPERA_MS * intento); });
+      }
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
 }

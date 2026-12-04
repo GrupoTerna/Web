@@ -387,7 +387,8 @@
 // v364 (3-dic-2026): guerra.html, assets/js/features/grid-guerra.js y assets/js/features/pdf-temporada.js cambiaron (CORE_ASSETS) -- el PDF de «Valores semanales» pasa a ser uno por clan: cada tarjeta de clan trae su botón «📄 PDF» (§PF599 punto 8).
 // v363 (3-dic-2026): assets/js/features/grid-guerra.js cambió (CORE_ASSETS) -- el CSV y «Copiar» de las cuadrículas de guerra ya no agregan «(se abre en una pestaña nueva)» al nombre (§PF639).
 // v368 (3-dic-2026): assets/styles.css cambió (CORE_ASSETS) -- encabezados del PDF de guerra legibles y botones de la tarjeta de clan sin desborde en 360 px (§PF649).
-const CACHE_NAME = 'terna-static-v368';
+// v369 (3-dic-2026): assets/js/core/api.js cambió (CORE_ASSETS) -- las llamadas a Apps Script se abortan a los 90 s por intento; antes un fetch() colgado bloqueaba la cola de peticiones de la página (auditoría de debilidades).
+const CACHE_NAME = 'terna-static-v369';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

@@ -512,3 +512,39 @@ test('apiGetPublicoConEstatico(): sin `opts` usa { ttlMs: 300000, staleIfError: 
   await conOpts.sandbox.apiGetPublicoConEstatico(URL_JSON, 'webRoster', extraerClanes, { ttlMs: 1000, staleIfError: true, maxIntentos: 2 });
   assert.equal(conOpts.llamadas[0].opts.maxIntentos, 2);
 });
+
+
+/*
+ * _fetchYParsearInterno() — tiempo límite por intento (3-dic-2026, auditoría de debilidades).
+ * Antes, un fetch() colgado dejaba la cola de peticiones bloqueada para siempre.
+ * LÍMITE: fetch simulado que nunca responde; no se probó contra Apps Script real ni en un navegador.
+ */
+function armarApiColgada(fetchImpl){
+  const sandbox = {
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    sessionStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    URLSearchParams, setTimeout, clearTimeout, console, AbortController,
+    fetch: fetchImpl
+  };
+  vm.createContext(sandbox);
+  vm.runInContext("const WEBAPP_URL = 'https://ejemplo.test/exec'; const WEB_MEMBER_TOKEN = 'TOKEN_PUBLICO';", sandbox);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'assets/js/core/api.js'), 'utf8'), sandbox, { filename: 'api.js' });
+  vm.runInContext('_TIMEOUT_FETCH_MS = 40;', sandbox);
+  return sandbox;
+}
+
+test('REGRESIÓN _fetchYParsear(): un fetch que nunca responde se aborta por tiempo y da el mensaje amable', async () => {
+  let senal = null;
+  const sandbox = armarApiColgada((url, opts) => new Promise((resolve, reject) => {
+    senal = opts.signal;
+    opts.signal.addEventListener('abort', () => reject(Object.assign(new Error('The operation was aborted'), { name: 'AbortError' })));
+  }));
+  await assert.rejects(() => sandbox._fetchYParsear('https://ejemplo.test/exec?x=1', { cache: 'no-store' }), /No pudimos conectar/);
+  assert.equal(senal.aborted, true);
+});
+
+test('_fetchYParsear(): una respuesta normal no se ve afectada por el tiempo límite', async () => {
+  const sandbox = armarApiColgada(async () => ({ json: async () => ({ ok: true, v: 7 }) }));
+  const r = await sandbox._fetchYParsear('https://ejemplo.test/exec?x=1', { cache: 'no-store' });
+  assert.equal(r.v, 7);
+});
