@@ -389,7 +389,8 @@
 // v368 (3-dic-2026): assets/styles.css cambió (CORE_ASSETS) -- encabezados del PDF de guerra legibles y botones de la tarjeta de clan sin desborde en 360 px (§PF649).
 // v369 (3-dic-2026): assets/js/core/api.js cambió (CORE_ASSETS) -- las llamadas a Apps Script se abortan a los 90 s por intento; antes un fetch() colgado bloqueaba la cola de peticiones de la página (auditoría de debilidades).
 // v370 (3-dic-2026): sw.js cambió -- las navegaciones y recursos con ?query (p. ej. perfil.html?tag=…) se guardan con un tope de 40 entradas; antes el caché crecía sin límite (§PF650).
-const CACHE_NAME = 'terna-static-v370';
+// v371 (3-dic-2026): assets/js/core/api.js cambió (CORE_ASSETS) -- las lecturas con sesión de admin (apiGet con conSesion y apiGetAuth) salen por POST ?accion=webLeer y el sessionToken ya no va en la URL; con respaldo temporal al GET si el backend aún no tiene webLeer (§PF651).
+const CACHE_NAME = 'terna-static-v371';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

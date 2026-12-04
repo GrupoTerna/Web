@@ -444,6 +444,46 @@ function _mostrarAvisoSesionVencida(){
 }
 
 
+/**
+ * _webLeerPorPostNoSoportado / _leerConSesionPorPost(accion, paramsPlanos, sessionToken, prioridad, maxIntentos)
+ * NUEVO (3-dic-2026, §PF651): las consultas de admin llevaban el sessionToken en la URL del GET, y una URL queda en el historial del
+ * navegador, en los registros de quien la reciba y en la cabecera Referer. Ahora viajan por POST ?accion=webLeer con el cuerpo
+ * { accion, params, sessionToken } (el backend la resuelve con _webLeerPorPost_() en 38_Web_Endpoints.gs y reutiliza las mismas
+ * acciones web* de doGet, así que la respuesta es idéntica a la del GET). `paramsPlanos` son los parámetros ya pasados por
+ * URLSearchParams (todo texto), igual que habrían salido en la URL.
+ *
+ * RESPALDO TEMPORAL (una versión): el Web se publica en cuanto se sube a GitHub, pero el backend solo cambia cuando se corre
+ * subirBaseDesdeGithub() y se despliega. Un backend sin webLeer cae en su camino del bot y responde el texto «OK», que no es JSON: el
+ * parseo falla (SyntaxError). Solo en ese caso se marca _webLeerPorPostNoSoportado (por pestaña, en memoria) y se repite la lectura por GET,
+ * como antes. Un fallo de red o un tiempo vencido NO activan el respaldo: se propagan igual que cualquier otra petición. El respaldo y
+ * esta bandera se quitan en la versión siguiente, cuando el backend nuevo ya esté desplegado.
+ * El POST se intenta como máximo 2 veces (una más por si Apps Script devolvió una página HTML suelta, como en _fetchYParsearInterno()).
+ */
+let _webLeerPorPostNoSoportado = false;
+
+async function _leerConSesionPorPost(accion, paramsPlanos, sessionToken, prioridad, maxIntentos){
+  const parametros = Object.assign({}, paramsPlanos);
+  delete parametros.accion;       // la acción va aparte; el backend también descarta estas dos claves
+  delete parametros.sessionToken; // el token va aparte (siempre el que se pasa aquí, nunca uno metido en params)
+  if (!_webLeerPorPostNoSoportado){
+    const intentosPost = (maxIntentos >= 1 && maxIntentos < 2) ? 1 : 2;
+    try{
+      return await _fetchYParsear(`${WEBAPP_URL}?accion=webLeer`, {
+        method:'POST',
+        cache:'no-store',
+        body: JSON.stringify({ accion: accion, params: parametros, sessionToken: sessionToken || '' })
+      }, !!prioridad, intentosPost);
+    }catch(err){
+      const causa = err && err.cause;
+      if (!(causa && causa.name === 'SyntaxError')) throw err; // red caída o tiempo vencido: no es un backend viejo
+      _webLeerPorPostNoSoportado = true;
+    }
+  }
+  const qsRespaldo = new URLSearchParams(Object.assign({ accion: accion, sessionToken: sessionToken || '' }, parametros));
+  return _fetchYParsear(`${WEBAPP_URL}?${qsRespaldo.toString()}`, { cache:'no-store' }, !!prioridad, maxIntentos);
+}
+
+
 async function apiGet(accion, params, opts){
   opts = opts || {};
   params = params || {};
@@ -459,12 +499,13 @@ async function apiGet(accion, params, opts){
     const sessionToken = localStorage.getItem('terna_admin_token');
     if (sessionToken){
       tokenEnviado = sessionToken;
-      params = { ...params, sessionToken };
       opts = { ...opts, sinCache: true, staleIfError: false };
     }
   }
+  // CAMBIO (3-dic-2026, §PF651): con sesión, el sessionToken ya no entra en `qs` ni en la URL; la lectura sale por POST (ver _leerConSesionPorPost()).
   const qs = new URLSearchParams({ accion, token: WEB_MEMBER_TOKEN, ...params });
-  const cacheKey = 'terna_cache_' + qs.toString();
+  // La clave solo vive en memoria (con sesión siempre es sinCache): el sufijo evita compartir una petición en vuelo entre un visitante y un admin, o entre dos sesiones.
+  const cacheKey = 'terna_cache_' + qs.toString() + (tokenEnviado ? '&_sesion=' + tokenEnviado : '');
   const ttlMs = (typeof opts.ttlMs === 'number' && opts.ttlMs >= 0) ? opts.ttlMs : API_GET_CACHE_TTL_MS;
   if(!opts.sinCache){
     try{
@@ -479,7 +520,9 @@ async function apiGet(accion, params, opts){
     let data;
     delete _respaldoUsadoApiGet[cacheKey]; // nuevo intento de red: lo anterior ya no vale
     try{
-      data = await _fetchYParsear(`${WEBAPP_URL}?${qs.toString()}`, { cache:'no-store' }, !!opts.prioridad, opts.maxIntentos); // opts.prioridad: ver _encolarPeticion(); opts.maxIntentos: ver _fetchYParsearInterno()
+      data = tokenEnviado
+        ? await _leerConSesionPorPost(accion, Object.fromEntries(qs), tokenEnviado, !!opts.prioridad, opts.maxIntentos) // §PF651
+        : await _fetchYParsear(`${WEBAPP_URL}?${qs.toString()}`, { cache:'no-store' }, !!opts.prioridad, opts.maxIntentos); // opts.prioridad: ver _encolarPeticion(); opts.maxIntentos: ver _fetchYParsearInterno()
     }catch(err){
       // FIX (B4/B-10): stale-if-error, solo si se pidió explícitamente.
       if(opts.staleIfError){
@@ -538,11 +581,14 @@ async function apiPost(accion, body){
 }
 
 
-/** GET autenticado (requiere sessionToken de admin en query string). */
+/**
+ * Lectura autenticada (requiere sessionToken de admin). CAMBIO (3-dic-2026, §PF651): ya no va por GET con el token en la URL sino por
+ * POST ?accion=webLeer con el token en el cuerpo (ver _leerConSesionPorPost(), que trae también el respaldo temporal al GET).
+ */
 async function apiGetAuth(accion, params){
   const token = localStorage.getItem('terna_admin_token');
-  const qs = new URLSearchParams({ accion, sessionToken: token || '', ...(params||{}) });
-  return _marcarTokenEnviado(await _fetchYParsear(`${WEBAPP_URL}?${qs.toString()}`, { cache:'no-store' }), token);
+  const paramsPlanos = Object.fromEntries(new URLSearchParams(params || {}));
+  return _marcarTokenEnviado(await _leerConSesionPorPost(accion, paramsPlanos, token || ''), token);
 }
 
 

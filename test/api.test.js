@@ -37,7 +37,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-function armarApi({ sessionTokenAdmin, respuesta, documento, actualizarNavCta, infoAdmin } = {}){
+function armarApi({ sessionTokenAdmin, respuesta, documento, actualizarNavCta, infoAdmin, fetchPropio } = {}){
   const almacen = (inicial) => {
     const datos = { ...(inicial || {}) };
     return {
@@ -50,9 +50,11 @@ function armarApi({ sessionTokenAdmin, respuesta, documento, actualizarNavCta, i
   const local = almacen({ ...(sessionTokenAdmin ? { terna_admin_token: sessionTokenAdmin } : {}), ...(infoAdmin ? { terna_admin_info: infoAdmin } : {}) });
   const sesion = almacen();
   const urls = [];
+  const pedidos = []; // §PF651: url + opciones (método y cuerpo) de cada fetch
   const sandbox = {
     localStorage: local, sessionStorage: sesion, URLSearchParams, setTimeout, console,
-    fetch: async (url) => { urls.push(url); return { json: async () => (respuesta ? respuesta(urls.length) : { ok: true, n: urls.length }) }; }
+    fetch: fetchPropio ? (url, opciones) => { urls.push(url); pedidos.push({ url, opciones }); return fetchPropio(url, opciones, urls.length); }
+      : async (url, opciones) => { urls.push(url); pedidos.push({ url, opciones }); return { json: async () => (respuesta ? respuesta(urls.length) : { ok: true, n: urls.length }) }; }
   };
   if (documento) sandbox.document = documento; // pruebas del aviso de sesión vencida
   if (actualizarNavCta) sandbox.actualizarNavCta = actualizarNavCta;
@@ -60,7 +62,7 @@ function armarApi({ sessionTokenAdmin, respuesta, documento, actualizarNavCta, i
   vm.runInContext("const WEBAPP_URL = 'https://ejemplo.test/exec'; const WEB_MEMBER_TOKEN = 'TOKEN_PUBLICO';", sandbox);
   const codigo = fs.readFileSync(path.join(__dirname, '..', 'assets/js/core/api.js'), 'utf8');
   vm.runInContext(codigo, sandbox, { filename: 'api.js' });
-  return { apiGet: sandbox.apiGet, local, sesion, urls };
+  return { apiGet: sandbox.apiGet, apiGetAuth: sandbox.apiGetAuth, local, sesion, urls, pedidos };
 }
 
 test('apiGet({conSesion}) sin admin logueado: no agrega sessionToken y cachea como siempre', async () => {
@@ -75,11 +77,13 @@ test('apiGet({conSesion}) sin admin logueado: no agrega sessionToken y cachea co
   assert.equal(urls.length, 1, 'la segunda llamada sale del caché');
 });
 
-test('apiGet({conSesion}) con admin logueado: manda sessionToken y NO guarda nada en el navegador', async () => {
-  const { apiGet, sesion, local, urls } = armarApi({ sessionTokenAdmin: 'SESION_ADMIN' });
+test('apiGet({conSesion}) con admin logueado: manda el sessionToken en el cuerpo de un POST (no en la URL) y NO guarda nada en el navegador', async () => {
+  const { apiGet, sesion, local, urls, pedidos } = armarApi({ sessionTokenAdmin: 'SESION_ADMIN' });
   await apiGet('webPerfil', { tag: '#AAA' }, { conSesion: true, staleIfError: true });
-  assert.ok(urls[0].includes('sessionToken=SESION_ADMIN'));
-  assert.ok(urls[0].includes('token=TOKEN_PUBLICO'), 'sigue mandando el token público');
+  assert.equal(pedidos[0].opciones.method, 'POST');
+  assert.equal(urls[0], 'https://ejemplo.test/exec?accion=webLeer');
+  assert.ok(!urls[0].includes('SESION_ADMIN') && !urls[0].includes('sessionToken'), 'el token no debe ir en la URL');
+  assert.deepEqual(JSON.parse(pedidos[0].opciones.body), { accion: 'webPerfil', params: { token: 'TOKEN_PUBLICO', tag: '#AAA' }, sessionToken: 'SESION_ADMIN' });
   assert.equal(Object.keys(sesion.datos).length, 0, 'nada en sessionStorage');
   assert.deepEqual(Object.keys(local.datos), ['terna_admin_token'], 'nada nuevo en localStorage salvo la sesión');
   await apiGet('webPerfil', { tag: '#AAA' }, { conSesion: true, staleIfError: true });
@@ -90,6 +94,102 @@ test('apiGet sin conSesion nunca manda sessionToken, aunque haya admin logueado'
   const { apiGet, urls } = armarApi({ sessionTokenAdmin: 'SESION_ADMIN' });
   await apiGet('webRoster', null, {});
   assert.ok(!urls[0].includes('sessionToken'));
+});
+
+
+/*
+ * §PF651 (3-dic-2026): las lecturas con sesión de admin salen por POST ?accion=webLeer, con el token en el cuerpo.
+ * LÍMITE: fetch simulado; no prueba Apps Script real ni la redirección que Google hace en los POST.
+ */
+test('apiGetAuth(): POST webLeer con el token en el cuerpo y los parámetros como texto; nunca el token en la URL', async () => {
+  const { apiGetAuth, urls, pedidos } = armarApi({ sessionTokenAdmin: 'SESION_ADMIN' });
+  const data = await apiGetAuth('webAdminBuscarMiembro', { tag: '#AAA', limite: 5, fresco: true });
+  assert.equal(urls[0], 'https://ejemplo.test/exec?accion=webLeer');
+  assert.equal(pedidos[0].opciones.method, 'POST');
+  assert.deepEqual(JSON.parse(pedidos[0].opciones.body), { accion: 'webAdminBuscarMiembro', params: { tag: '#AAA', limite: '5', fresco: 'true' }, sessionToken: 'SESION_ADMIN' });
+  assert.equal(data._tokenEnviado, 'SESION_ADMIN', 'la respuesta sigue marcada con el token enviado');
+});
+
+test('apiGetAuth(): sin sesión guardada manda sessionToken vacío y marca la respuesta con cadena vacía', async () => {
+  const { apiGetAuth, pedidos } = armarApi({});
+  const data = await apiGetAuth('webAdminX', {});
+  assert.equal(JSON.parse(pedidos[0].opciones.body).sessionToken, '');
+  assert.equal(data._tokenEnviado, '');
+});
+
+test('apiGetAuth(): un sessionToken o una accion metidos en params no pisan los verdaderos', async () => {
+  const { apiGetAuth, pedidos } = armarApi({ sessionTokenAdmin: 'SESION_ADMIN' });
+  await apiGetAuth('webAdminX', { sessionToken: 'AJENO', accion: 'webOtra', q: 'a' });
+  assert.deepEqual(JSON.parse(pedidos[0].opciones.body), { accion: 'webAdminX', params: { q: 'a' }, sessionToken: 'SESION_ADMIN' });
+});
+
+test('apiGet({conSesion}): dos sesiones distintas no comparten la petición en vuelo, y un visitante tampoco la comparte con un admin', async () => {
+  let liberar;
+  const espera = new Promise((r) => { liberar = r; });
+  const a = armarApi({ sessionTokenAdmin: 'S1', fetchPropio: async () => { await espera; return { json: async () => ({ ok: true }) }; } });
+  const p1 = a.apiGet('webPerfil', { tag: '#A' }, { conSesion: true });
+  const p2 = a.apiGet('webPerfil', { tag: '#A' }, { conSesion: true });
+  assert.equal(a.pedidos.length, 1, 'misma sesión y mismos parámetros: una sola petición');
+  liberar(); await Promise.all([p1, p2]);
+});
+
+test('apiGet({conSesion}) conserva sesionVencida: el POST pasa por el mismo manejo que antes', async () => {
+  const { apiGet, local } = armarApi({ sessionTokenAdmin: 'SESION_VIEJA', respuesta: () => ({ ok: true, dato: 1, sesionVencida: true }) });
+  const data = await apiGet('webPerfil', { tag: '#A' }, { conSesion: true });
+  assert.equal(data.dato, 1);
+  assert.equal(local.datos.terna_admin_token, undefined, 'la sesión vencida se borra igual que con el GET');
+});
+
+test('apiGet sin sesión sigue siendo un GET con token público y caché', async () => {
+  const { apiGet, pedidos, sesion } = armarApi({});
+  await apiGet('webRoster', {}, {});
+  assert.equal(pedidos[0].opciones.method, undefined, 'sin método = GET');
+  assert.ok(pedidos[0].url.includes('accion=webRoster') && pedidos[0].url.includes('token=TOKEN_PUBLICO'));
+  assert.ok(Object.keys(sesion.datos).some((k) => k.startsWith('terna_cache_')));
+});
+
+// Respaldo temporal: un backend sin webLeer responde el texto «OK» (no es JSON). Se simula que res.json() lanza SyntaxError.
+function fetchBackendViejo(){
+  return async (url, opciones) => {
+    if (opciones && opciones.method === 'POST') return { json: async () => JSON.parse('OK') };
+    return { json: async () => ({ ok: true, via: 'get' }) };
+  };
+}
+
+test('respaldo: un backend sin webLeer (responde «OK») hace que apiGetAuth() repita la lectura por GET como antes', async () => {
+  const { apiGetAuth, pedidos } = armarApi({ sessionTokenAdmin: 'SESION_ADMIN', fetchPropio: fetchBackendViejo() });
+  const data = await apiGetAuth('webAdminBuscarMiembro', { tag: '#AAA' });
+  assert.equal(data.via, 'get');
+  const get = pedidos[pedidos.length - 1];
+  assert.equal(get.opciones.method, undefined);
+  assert.ok(get.url.includes('accion=webAdminBuscarMiembro') && get.url.includes('sessionToken=SESION_ADMIN') && get.url.includes('tag=%23AAA'));
+});
+
+test('respaldo: tras detectar el backend viejo, las lecturas siguientes van directo por GET (sin volver a probar el POST)', async () => {
+  const { apiGetAuth, pedidos } = armarApi({ sessionTokenAdmin: 'SESION_ADMIN', fetchPropio: fetchBackendViejo() });
+  await apiGetAuth('webAdminX', {});
+  const antes = pedidos.length;
+  await apiGetAuth('webAdminY', {});
+  assert.equal(pedidos.length - antes, 1, 'una sola petición, ya por GET');
+  assert.equal(pedidos[pedidos.length - 1].opciones.method, undefined);
+});
+
+test('respaldo: una página HTML suelta una vez (primer POST) se reintenta y NO activa el respaldo', async () => {
+  let n = 0;
+  const { apiGetAuth, pedidos } = armarApi({ sessionTokenAdmin: 'SESION_ADMIN', fetchPropio: async () => {
+    n++;
+    return { json: async () => (n === 1 ? JSON.parse('<!DOCTYPE html>') : { ok: true, via: 'post' }) };
+  } });
+  const data = await apiGetAuth('webAdminX', {});
+  assert.equal(data.via, 'post');
+  assert.ok(pedidos.every((p) => p.opciones.method === 'POST'), 'todo por POST');
+});
+
+test('respaldo: una caída de red NO activa el respaldo; el error sube y el token no se manda por GET', async () => {
+  const { apiGetAuth, pedidos } = armarApi({ sessionTokenAdmin: 'SESION_ADMIN', fetchPropio: async () => { throw new TypeError('Failed to fetch'); } });
+  await assert.rejects(() => apiGetAuth('webAdminX', {}), /No pudimos conectar con el servidor/);
+  assert.equal(pedidos.length, 1, 'sin segundo intento ni GET de respaldo');
+  assert.equal(pedidos[0].opciones.method, 'POST');
 });
 
 
