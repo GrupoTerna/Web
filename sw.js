@@ -388,7 +388,8 @@
 // v363 (3-dic-2026): assets/js/features/grid-guerra.js cambió (CORE_ASSETS) -- el CSV y «Copiar» de las cuadrículas de guerra ya no agregan «(se abre en una pestaña nueva)» al nombre (§PF639).
 // v368 (3-dic-2026): assets/styles.css cambió (CORE_ASSETS) -- encabezados del PDF de guerra legibles y botones de la tarjeta de clan sin desborde en 360 px (§PF649).
 // v369 (3-dic-2026): assets/js/core/api.js cambió (CORE_ASSETS) -- las llamadas a Apps Script se abortan a los 90 s por intento; antes un fetch() colgado bloqueaba la cola de peticiones de la página (auditoría de debilidades).
-const CACHE_NAME = 'terna-static-v369';
+// v370 (3-dic-2026): sw.js cambió -- las navegaciones y recursos con ?query (p. ej. perfil.html?tag=…) se guardan con un tope de 40 entradas; antes el caché crecía sin límite (§PF650).
+const CACHE_NAME = 'terna-static-v370';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y
@@ -449,6 +450,15 @@ self.addEventListener('activate', event => {
   self.clients.claim();
 });
 
+// Auditoría de debilidades (3-dic-2026, §PF650): cada navegación con ?query (p. ej. perfil.html?tag=…) se guardaba sin tope y el caché crecía sin límite. Solo se recortan las entradas con query: las páginas sin query y el shell (CORE_ASSETS) no se tocan. cache.keys() devuelve las más antiguas primero.
+const MAX_ENTRADAS_CON_QUERY = 40;
+function recortarEntradasConQuery(cache){
+  return cache.keys().then(reqs => {
+    const conQuery = reqs.filter(r => { try { return new URL(r.url).search !== ''; } catch (err) { return false; } });
+    return Promise.all(conQuery.slice(0, Math.max(0, conQuery.length - MAX_ENTRADAS_CON_QUERY)).map(r => cache.delete(r)));
+  });
+}
+
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return; // nunca cachear POST (todas las llamadas al backend son POST, ver apiPost() en common.js)
@@ -464,7 +474,7 @@ self.addEventListener('fetch', event => {
           // Solo se guardan respuestas correctas: un 404/5xx cacheado se serviría después estando offline.
           if (res && res.ok) {
             const copia = res.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(req, copia));
+            caches.open(CACHE_NAME).then(cache => cache.put(req, copia).then(() => recortarEntradasConQuery(cache))).catch(() => {});
           }
           return res;
         })
@@ -481,7 +491,7 @@ self.addEventListener('fetch', event => {
       const enRed = fetch(req, { cache: 'no-cache' }).then(res => {
         if (res && res.ok) {
           const copia = res.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(req, copia));
+          caches.open(CACHE_NAME).then(cache => cache.put(req, copia).then(() => recortarEntradasConQuery(cache))).catch(() => {});
         }
         return res;
       }).catch(() => cacheado);
