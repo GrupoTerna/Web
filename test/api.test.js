@@ -62,7 +62,7 @@ function armarApi({ sessionTokenAdmin, respuesta, documento, actualizarNavCta, i
   vm.runInContext("const WEBAPP_URL = 'https://ejemplo.test/exec'; const WEB_MEMBER_TOKEN = 'TOKEN_PUBLICO';", sandbox);
   const codigo = fs.readFileSync(path.join(__dirname, '..', 'assets/js/core/api.js'), 'utf8');
   vm.runInContext(codigo, sandbox, { filename: 'api.js' });
-  return { apiGet: sandbox.apiGet, apiGetAuth: sandbox.apiGetAuth, local, sesion, urls, pedidos };
+  return { ctx: sandbox, apiGet: sandbox.apiGet, apiGetAuth: sandbox.apiGetAuth, local, sesion, urls, pedidos };
 }
 
 test('apiGet({conSesion}) sin admin logueado: no agrega sessionToken y cachea como siempre', async () => {
@@ -647,4 +647,38 @@ test('_fetchYParsear(): una respuesta normal no se ve afectada por el tiempo lí
   const sandbox = armarApiColgada(async () => ({ json: async () => ({ ok: true, v: 7 }) }));
   const r = await sandbox._fetchYParsear('https://ejemplo.test/exec?x=1', { cache: 'no-store' });
   assert.equal(r.v, 7);
+});
+
+/* apiPrepararLecturas() — §PF652: varias lecturas de admin en una petición. */
+function apiConLote(responder){
+  const pedidos = [];
+  const api = armarApi({ sessionTokenAdmin: 'T', fetchPropio: async (url, opts) => {
+    const cuerpo = JSON.parse(opts.body);
+    pedidos.push(url.split('accion=')[1] + (cuerpo.accion ? ':' + cuerpo.accion : ''));
+    return { json: async () => responder(url, cuerpo) };
+  } });
+  return { api, pedidos };
+}
+
+test('apiPrepararLecturas(): una sola petición atiende a cada apiGetAuth(), una vez', async () => {
+  const { api, pedidos } = apiConLote((url, c) => c.lecturas ? { ok: true, respuestas: c.lecturas.map((l) => ({ ok: true, de: l.accion })) } : { ok: true, de: 'suelta' });
+  api.ctx.apiPrepararLecturas([{ accion: 'webA' }, { accion: 'webB' }]);
+  assert.equal((await api.ctx.apiGetAuth('webB', {})).de, 'webB');
+  assert.equal((await api.ctx.apiGetAuth('webA', {})).de, 'webA');
+  assert.deepEqual(pedidos, ['webLeerVarias']);
+  assert.equal((await api.ctx.apiGetAuth('webA', {})).de, 'suelta');
+});
+
+test('apiPrepararLecturas(): si el backend no da respuestas, cada lectura sale por separado', async () => {
+  const { api, pedidos } = apiConLote((url, c) => c.lecturas ? { ok: false, error: 'x' } : { ok: true, de: c.accion });
+  api.ctx.apiPrepararLecturas([{ accion: 'webA' }, { accion: 'webB' }]);
+  assert.equal((await api.ctx.apiGetAuth('webA', {})).de, 'webA');
+  assert.equal((await api.ctx.apiGetAuth('webB', {})).de, 'webB');
+  assert.deepEqual(pedidos, ['webLeerVarias', 'webLeer:webA', 'webLeer:webB']);
+});
+
+test('apiPrepararLecturas(): con otros parámetros no usa la respuesta preparada', async () => {
+  const { api } = apiConLote((url, c) => c.lecturas ? { ok: true, respuestas: [{ de: 'lote' }, { de: 'lote' }] } : { de: 'suelta' });
+  api.ctx.apiPrepararLecturas([{ accion: 'webA' }, { accion: 'webB' }]);
+  assert.equal((await api.ctx.apiGetAuth('webA', { id: '1' })).de, 'suelta');
 });

@@ -393,7 +393,8 @@
 // v372 (4-dic-2026): sorteo.html cambió (CORE_ASSETS) -- sus 5 lecturas de admin (sugerencias de miembros, calificados, datos y lista de sorteos) salen por POST ?accion=webLeer y el sessionToken ya no va en la URL; con respaldo temporal al GET si el backend aún no tiene webLeer (§PF651).
 // v373 (4-dic-2026): admin.html cambió (CORE_ASSETS) -- «Ganadores del torneo más reciente» y «Editar autor de ascenso» se piden recién al abrir su sección (§PF651).
 // v374 (4-dic-2026): admin.html cambió (CORE_ASSETS) -- ya no pide las semanas antes del ingreso (§PF652).
-const CACHE_NAME = 'terna-static-v374';
+// v375 (4-dic-2026): admin.html y assets/js/core/api.js cambiaron (CORE_ASSETS) -- las lecturas de entrada salen juntas en webLeerVarias (§PF652).
+const CACHE_NAME = 'terna-static-v375';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

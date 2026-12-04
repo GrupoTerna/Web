@@ -1942,8 +1942,9 @@ function mostrarPanel(){
   // por si esta función corriera antes de tener el admin guardado.
   actualizarEtiquetaAutorPropio();
   aplicarVisibilidadPorFunciones();
+  cargarMisCuentas(); // va sola y primero: es lo que se ve al entrar y no debe esperar a las demás
+  prepararLecturasDeEntrada(); // §PF652: el resto viaja en una sola petición
   aplicarVisibilidadPanelPermisos();
-  cargarMisCuentas();
   cargarTorneosHoy();
   cargarSorteosHoy();
   // §PF651: «Editar autor de ascenso» y «Ganadores del torneo» se piden recién al abrir su sección, para no alargar la entrada al panel. Historial en CHANGELOG.md.
@@ -1966,6 +1967,17 @@ function mostrarPanel(){
     cargarRequisitosPorClan();
     cargarRequisitosSorteoPorClan();
   });
+}
+
+/** §PF652: pide juntas las lecturas que mostrarPanel() lanza después; cada cargarXxx() recoge la suya con apiGetAuth().
+ *  Solo van las que de verdad se van a pedir (las semanas y los clanes ya en caché no). Una lectura nueva de entrada se agrega aquí. */
+function prepararLecturasDeEntrada(){
+  if(typeof apiPrepararLecturas !== 'function') return;
+  const acciones = ['webAdminMisPermisos', 'webAdminTorneosHoy', 'webAdminSorteosHoy', 'webAdminNomMultisAdmins'];
+  if(!(_semanasRecientesCache && _semanasRecientesCache.length)) acciones.push('webAdminSemanasRecientes');
+  if(!_clanesFamiliaCache) acciones.push('webAdminClanesFamilia');
+  acciones.push('webAdminRequisitosClanes', 'webAdminRequisitosClanesSorteo');
+  apiPrepararLecturas(acciones.map(function(accion){ return { accion: accion }; }));
 }
 
 /** true si el admin con sesión iniciada tiene la función «Registrar miembro nuevo»

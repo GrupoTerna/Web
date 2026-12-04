@@ -582,12 +582,53 @@ async function apiPost(accion, body){
 
 
 /**
+ * apiPrepararLecturas(lecturas) — §PF652: pide varias lecturas de admin ([{ accion, params }]) en una sola petición
+ * (?accion=webLeerVarias). No devuelve nada: la siguiente apiGetAuth() de cada acción y parámetros usa la respuesta ya pedida.
+ * Si la petición agrupada falla, o el backend todavía no la tiene, cada apiGetAuth() pide la suya por separado, como antes.
+ */
+const _lecturasPreparadas = new Map();
+const _VIGENCIA_PREPARADA_MS = 30000; // una respuesta que nadie recogió no se sirve más tarde como si fuera nueva
+
+function _claveLectura(accion, paramsPlanos, token){
+  return JSON.stringify([token || '', accion, Object.entries(paramsPlanos).sort()]);
+}
+
+function apiPrepararLecturas(lecturas){
+  _lecturasPreparadas.clear();
+  const token = localStorage.getItem('terna_admin_token');
+  if (!token || !lecturas || lecturas.length < 2) return;
+  const lista = lecturas.map(function(l){ return { accion: l.accion, params: Object.fromEntries(new URLSearchParams(l.params || {})) }; });
+  const entradas = [];
+  const lote = _fetchYParsear(`${WEBAPP_URL}?accion=webLeerVarias`, {
+    method:'POST',
+    cache:'no-store',
+    body: JSON.stringify({ lecturas: lista, sessionToken: token })
+  }, false, 1).then(function(data){ // un solo intento: el respaldo es pedirlas por separado
+    entradas.forEach(function(e){ e.llegoEn = Date.now(); });
+    return (data && data.ok && Array.isArray(data.respuestas)) ? data.respuestas : [];
+  }, function(){ return []; });
+  lista.forEach(function(l, i){
+    const entrada = { llegoEn: 0, promesa: lote.then(function(r){ return (r[i] && typeof r[i] === 'object') ? r[i] : null; }) };
+    entradas.push(entrada);
+    _lecturasPreparadas.set(_claveLectura(l.accion, l.params, token), entrada);
+  });
+}
+
+
+/**
  * Lectura autenticada (requiere sessionToken de admin). CAMBIO (3-dic-2026, §PF651): ya no va por GET con el token en la URL sino por
  * POST ?accion=webLeer con el token en el cuerpo (ver _leerConSesionPorPost(), que trae también el respaldo temporal al GET).
  */
 async function apiGetAuth(accion, params){
   const token = localStorage.getItem('terna_admin_token');
   const paramsPlanos = Object.fromEntries(new URLSearchParams(params || {}));
+  const clave = _claveLectura(accion, paramsPlanos, token);
+  const preparada = _lecturasPreparadas.get(clave);
+  if (preparada){
+    _lecturasPreparadas.delete(clave); // se usa una sola vez
+    const dato = await preparada.promesa;
+    if (dato && (!preparada.llegoEn || Date.now() - preparada.llegoEn < _VIGENCIA_PREPARADA_MS)) return _marcarTokenEnviado(dato, token);
+  }
   return _marcarTokenEnviado(await _leerConSesionPorPost(accion, paramsPlanos, token || ''), token);
 }
 
