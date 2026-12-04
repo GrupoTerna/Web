@@ -953,6 +953,34 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
   var WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwxTdbddzujbus0e5JT8cDcSHrOB6i-txjdjTu6_cbUGIYmNsF0P8MF71eFmH8_3MKfiw/exec';
   var SESSION_KEY_SORTEO = 'terna_admin_token';
 
+  // §PF651 (4-dic-2026): las lecturas de admin salen por POST ?accion=webLeer con { accion, params, sessionToken } en el cuerpo, para que el sessionToken
+  // no quede en la URL (historial del navegador, registros, cabecera Referer). Sin Content-Type a propósito: así se evita el preflight OPTIONS que Apps Script
+  // no maneja. Respaldo al GET solo si el backend responde algo que no es JSON (aún sin webLeer, falta subirBaseDesdeGithub()); una caída de red no lo activa.
+  // Mismo criterio que _leerConSesionPorPost() de assets/js/core/api.js (sorteo.html es standalone y no carga ese archivo).
+  var webLeerNoSoportado = false;
+  function leerAdminPorPost(accion, params, token){
+    var parametros = {};
+    Object.keys(params || {}).forEach(function(k){ if (k !== 'accion' && k !== 'sessionToken') parametros[k] = params[k]; });
+    function porGet(){
+      var url = WEBAPP_URL + '?accion=' + encodeURIComponent(accion);
+      Object.keys(parametros).forEach(function(k){ url += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(parametros[k]); });
+      url += '&sessionToken=' + encodeURIComponent(token);
+      return fetch(url, { cache: 'no-store' }).then(function(res){ return res.json(); });
+    }
+    if (webLeerNoSoportado) return porGet();
+    return fetch(WEBAPP_URL + '?accion=webLeer', {
+      method: 'POST',
+      cache: 'no-store',
+      body: JSON.stringify({ accion: accion, params: parametros, sessionToken: token })
+    })
+      .then(function(res){ return res.text(); })
+      .then(function(texto){
+        var data;
+        try { data = JSON.parse(texto); } catch (e) { webLeerNoSoportado = true; return porGet(); }
+        return data;
+      });
+  }
+
   var winners = [];       // { id, order, pickedName, editedName, time, discarded }
 // ID (SL.ID) del sorteo al que se le atan las resoluciones que se guarden en S_Asistencia. Historial en CHANGELOG.md.
   var sorteoActualId = null;
@@ -1421,9 +1449,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     if (!token){ winnerResTagBuscarEstado.textContent = 'No hay sesión de admin activa. Vuelve a entrar desde admin.html.'; return; }
     var miReq = ++tagBuscarSeq;
     winnerResTagBuscarEstado.textContent = 'Buscando…';
-    var url = WEBAPP_URL + '?accion=webAdminBuscarMiembroSugerencias&q=' + encodeURIComponent(q) + '&sessionToken=' + encodeURIComponent(token);
-    fetch(url, { cache: 'no-store' })
-      .then(function(res){ return res.json(); })
+    leerAdminPorPost('webAdminBuscarMiembroSugerencias', { q: q }, token)
       .then(function(data){
         if (miReq !== tagBuscarSeq) return;
         if (!data || !data.ok || !Array.isArray(data.resultados)){
@@ -2015,9 +2041,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       return;
     }
     var miReq = ++sugerenciaSeq;
-    var url = WEBAPP_URL + '?accion=webAdminBuscarMiembroSugerencias&q=' + encodeURIComponent(q) + '&sessionToken=' + encodeURIComponent(token);
-    fetch(url, { cache: 'no-store' })
-      .then(function(res){ return res.json(); })
+    leerAdminPorPost('webAdminBuscarMiembroSugerencias', { q: q }, token)
       .then(function(data){
         if (miReq !== sugerenciaSeq) return; // llegó una respuesta más nueva
         if (!data || !data.ok || !Array.isArray(data.resultados)){
@@ -2080,11 +2104,10 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     loadQualifiedBtn.textContent = 'Cargando…';
     showQualifyStatus('Buscando participantes calificados…', 'ok');
 
-    var url = WEBAPP_URL + '?accion=webSorteoCalificados&sessionToken=' + encodeURIComponent(token);
-    if (sorteoSelect.value) url += '&idSorteo=' + encodeURIComponent(sorteoSelect.value);
+    var paramsCalificados = {};
+    if (sorteoSelect.value) paramsCalificados.idSorteo = sorteoSelect.value;
 
-    fetch(url, { cache: 'no-store' })
-      .then(function(res){ return res.json(); })
+    leerAdminPorPost('webSorteoCalificados', paramsCalificados, token)
       .then(function(data){
         loadQualifiedBtn.disabled = false;
         loadQualifiedBtn.textContent = 'Cargar participantes calificados';
@@ -2221,9 +2244,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     if (!id || !token) return;
     var miReq = ++infoReqSeq;
     mostrarMensajeSorteoInfo('Buscando los datos del sorteo…');
-    var url = WEBAPP_URL + '?accion=webSorteoCalificados&soloInfo=1&idSorteo=' + encodeURIComponent(id) + '&sessionToken=' + encodeURIComponent(token);
-    fetch(url, { cache: 'no-store' })
-      .then(function(res){ return res.json(); })
+    leerAdminPorPost('webSorteoCalificados', { soloInfo: '1', idSorteo: id }, token)
       .then(function(data){
         if (miReq !== infoReqSeq) return; // se eligió otro sorteo mientras tanto
         if (!data || !data.ok){
@@ -2246,9 +2267,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       sorteoSelect.innerHTML = '<option value="">Sin sesión de admin</option>';
       return;
     }
-    var url = WEBAPP_URL + '?accion=webAdminVigenteListar&categoria=Sorteo&sessionToken=' + encodeURIComponent(token);
-    fetch(url, { cache: 'no-store' })
-      .then(function(res){ return res.json(); })
+    leerAdminPorPost('webAdminVigenteListar', { categoria: 'Sorteo' }, token)
       .then(function(data){
         if (!data || !data.ok || !data.registros || !data.registros.length){
           sorteoSelect.innerHTML = '<option value="">No hay sorteos registrados</option>';
