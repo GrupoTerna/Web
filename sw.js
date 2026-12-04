@@ -396,7 +396,8 @@
 // v375 (4-dic-2026): admin.html y assets/js/core/api.js cambiaron (CORE_ASSETS) -- las lecturas de entrada salen juntas en webLeerVarias (§PF652).
 // v376 (4-dic-2026): assets/styles.css cambió (CORE_ASSETS) -- rendija entre las dos filas fijas del encabezado del Log de Guerra (§PF583).
 // v377 (4-dic-2026): assets/styles.css cambió (CORE_ASSETS) -- el arreglo de la rendija entre filas fijas vale para todas las tablas (§PF583).
-const CACHE_NAME = 'terna-static-v377';
+// v378 (4-dic-2026): assets/styles.css cambió (CORE_ASSETS) -- en la ventana «Cambios de rango anteriores» el encabezado con la × queda fijo y solo se desplaza la lista (§PF286 punto 35).
+const CACHE_NAME = 'terna-static-v378';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y
