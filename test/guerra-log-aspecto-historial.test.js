@@ -117,7 +117,7 @@ test('PF583: el encabezado fijo del Log de Guerra lleva una base opaca bajo el t
   assert.doesNotMatch(m[1], /background:\s*rgba/);
 });
 
-test('§PF583: la segunda fila fija del encabezado tapa la rendija con la primera', () => {
+test('§PF583: en toda tabla con dos filas fijas, la segunda tapa la rendija con la primera', () => {
   const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'assets/styles.css'), 'utf8');
-  assert.match(css, /\.tbl-log-guerra\.hist-tabla thead tr \+ tr th::before\{content:""; position:absolute;[^}]*bottom:100%; height:2px; background:#0e111c;/);
+  assert.match(css, /\.tabla-scroll-wrap thead tr \+ tr th::before\{content:""; position:absolute;[^}]*bottom:100%; height:2px; background:#0e111c;/);
 });
