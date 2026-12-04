@@ -1910,6 +1910,19 @@ let _semanasRecientesCargando = null; // Promise en vuelo, evita 2 fetch en para
 let _semanasRecientesError = '';      // motivo del último fallo ('' si no hubo); lo muestra pintarSemanasSelector() con la lista vacía.
 let _clanesFamiliaCargando = null; // Promise en vuelo, evita 2 fetch en paralelo si algo llama antes de que termine el primero.
 
+/** §PF651: ejecuta `cargar` una vez, cuando se abra el <details> que contiene #idContenido (enseguida si ya está abierto).
+ *  Se usa `ontoggle` para que una sesión nueva reemplace la carga pendiente en vez de sumar otra. */
+function cargarCuandoSeAbra(idContenido, cargar){
+  const detalle = document.getElementById(idContenido).closest('details');
+  const lanzar = function(){
+    if(!detalle.open) return;
+    detalle.ontoggle = null;
+    cargar();
+  };
+  detalle.ontoggle = lanzar;
+  lanzar();
+}
+
 function mostrarPanel(){
   document.getElementById('loginSec').style.display = 'none';
   document.getElementById('panelSec').style.display = 'block';
@@ -1933,9 +1946,11 @@ function mostrarPanel(){
   cargarMisCuentas();
   cargarTorneosHoy();
   cargarSorteosHoy();
-  // cargarAscensosEditables() se encadena después de cargarNomMultisAdmins() para que los <select> de "Editar autor" ya tengan opciones al pintarse. Historial en CHANGELOG.md.
-  cargarNomMultisAdmins().then(cargarAscensosEditables);
-  cargarGanadoresTorneo();
+  // §PF651: «Editar autor de ascenso» y «Ganadores del torneo» se piden recién al abrir su sección, para no alargar la entrada al panel. Historial en CHANGELOG.md.
+  // cargarAscensosEditables() se encadena después de cargarNomMultisAdmins() para que los <select> de "Editar autor" ya tengan opciones al pintarse.
+  const nomMultisListos = cargarNomMultisAdmins();
+  cargarCuandoSeAbra('ascEditLista', function(){ nomMultisListos.then(cargarAscensosEditables); });
+  cargarCuandoSeAbra('ganadoresLista', cargarGanadoresTorneo);
   abrirClanDesdeUrl(); // §PF508: admin.html?clan=%23TAG abre «Buscar clan» con ese clan
   // FIX (17-oct-2026): la carga inicial de semanas corre al abrir la página, antes del login; si falló por falta de sesión, se repite aquí con sesión válida (si ya hay semanas en caché no vuelve a pedir). [→ Contexto_Base_Web.md §PF097]
   cargarSemanasRecientes().then(function(){ repintarSelectoresSemanas(); });

@@ -12,6 +12,10 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 **Los pendientes del frontend ya no se llevan aquí: están en `Pendientes.md` del repo `Backend`** (grupo C, «Solo falta probar en navegador o celular», y los de Apps Script que también tocan a `Web`). Al abrir uno nuevo se agrega allí con su `§PF`; al cerrarlo se borra de allí y se anota en su sección del contexto. La lista anterior de esta sección (93 entradas) sigue en git: `git show 3c35049:CHANGELOG.md`. `[→ Contexto_Base_Web.md §PF547]`
 
+## 04-dic-2026
+
+- **`admin.html` (`mostrarPanel()`, `cargarCuandoSeAbra()`):** «Ganadores del torneo más reciente» y «Editar autor de ascenso» se piden recién al abrir su sección, no al entrar al panel. `sw.js` v373. [→ Contexto_Base_Web.md §PF651]
+
 ## 03-dic-2026
 
 - **`admin.html` (Registrar miembro nuevo, Datos de gestión, filtro y lista de miembros):** campo «Usuario de WhatsApp», alternativa al celular; basta con uno de los dos. `sw.js` v360. [→ Contexto_Base_Web.md §PF637]

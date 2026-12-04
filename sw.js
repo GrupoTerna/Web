@@ -391,7 +391,8 @@
 // v370 (3-dic-2026): sw.js cambió -- las navegaciones y recursos con ?query (p. ej. perfil.html?tag=…) se guardan con un tope de 40 entradas; antes el caché crecía sin límite (§PF650).
 // v371 (3-dic-2026): assets/js/core/api.js cambió (CORE_ASSETS) -- las lecturas con sesión de admin (apiGet con conSesion y apiGetAuth) salen por POST ?accion=webLeer y el sessionToken ya no va en la URL; con respaldo temporal al GET si el backend aún no tiene webLeer (§PF651).
 // v372 (4-dic-2026): sorteo.html cambió (CORE_ASSETS) -- sus 5 lecturas de admin (sugerencias de miembros, calificados, datos y lista de sorteos) salen por POST ?accion=webLeer y el sessionToken ya no va en la URL; con respaldo temporal al GET si el backend aún no tiene webLeer (§PF651).
-const CACHE_NAME = 'terna-static-v372';
+// v373 (4-dic-2026): admin.html cambió (CORE_ASSETS) -- «Ganadores del torneo más reciente» y «Editar autor de ascenso» se piden recién al abrir su sección (§PF651).
+const CACHE_NAME = 'terna-static-v373';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y
