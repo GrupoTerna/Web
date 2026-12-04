@@ -1952,7 +1952,7 @@ function mostrarPanel(){
   cargarCuandoSeAbra('ascEditLista', function(){ nomMultisListos.then(cargarAscensosEditables); });
   cargarCuandoSeAbra('ganadoresLista', cargarGanadoresTorneo);
   abrirClanDesdeUrl(); // §PF508: admin.html?clan=%23TAG abre «Buscar clan» con ese clan
-  // FIX (17-oct-2026): la carga inicial de semanas corre al abrir la página, antes del login; si falló por falta de sesión, se repite aquí con sesión válida (si ya hay semanas en caché no vuelve a pedir). [→ Contexto_Base_Web.md §PF097]
+  // §PF652: las semanas se piden aquí, ya con sesión (si hay semanas en caché no vuelve a pedir). [→ Contexto_Base_Web.md §PF097]
   cargarSemanasRecientes().then(function(){ repintarSelectoresSemanas(); });
   // Los grids de requisitos se piden a webAdminClanesFamilia() recién en mostrarPanel() (requiere sessionToken) y antes de precargar los valores ya guardados. Historial en CHANGELOG.md.
   cargarClanesFamilia().then(function (clanes) {
@@ -3820,8 +3820,8 @@ function obtenerSemanasSeleccionadas(containerId){
     .join(',');
 }
 
-// Carga inicial: un solo fetch para los 6 selectores (3 de Torneos + 3 de
-// Sorteos), luego se pintan todos desde el mismo caché.
+// Un solo fetch para los 6 selectores (3 de Torneos + 3 de Sorteos); se pintan todos desde el mismo caché.
+// §PF652: no se pide al abrir la página: sin sesión fallaba y el ingreso esperaba detrás en la cola. La pide mostrarPanel().
 function repintarSelectoresSemanas(){
   pintarSemanasSelector('semanasSelectorReg');
   pintarSemanasSelector('semanasSelectorMod');
@@ -3830,7 +3830,6 @@ function repintarSelectoresSemanas(){
   pintarSemanasSelector('semanasSelectorSorteoMod');
   pintarSemanasSelector('semanasSelectorSorteoPlan');
 }
-cargarSemanasRecientes().then(repintarSelectoresSemanas);
 // FIX (17-oct-2026): botón «Reintentar» del aviso de pintarSemanasSelector() (delegado: el botón se recrea en cada repintado).
 document.addEventListener('click', function(ev){
   if(!ev.target.closest || !ev.target.closest('[data-reintentar-semanas]')) return;

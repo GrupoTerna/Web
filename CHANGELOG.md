@@ -14,6 +14,7 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 ## 04-dic-2026
 
+- **`admin.html` (carga inicial del script, `mostrarPanel()`):** las semanas ya no se piden antes del ingreso; solo con sesión. `sw.js` v374. [→ Contexto_Base_Web.md §PF652]
 - **`admin.html` (`mostrarPanel()`, `cargarCuandoSeAbra()`):** «Ganadores del torneo más reciente» y «Editar autor de ascenso» se piden recién al abrir su sección, no al entrar al panel. `sw.js` v373. [→ Contexto_Base_Web.md §PF651]
 
 ## 03-dic-2026
