@@ -3621,6 +3621,54 @@ Promise.allSettled([rosterCargaPromise, cargarIngresosRecientes()]).then(() => {
   const sec = document.getElementById('ingresosRecientes');
   if (sec) sec.scrollIntoView({ block: 'start' });
 });
+
+/* §PF677 (6-dic-2026): ayuda para encontrar por qué la página «salta» en el celular. SOLO se activa con ?depurar=saltos en la dirección; sin ese parámetro no hace nada. Anota en una caja verde fija abajo: saltos de scroll de más de 400 px, cambios de la altura de la página de más de 300 px y cambios de diseño, con el elemento que se movió. Se puede quitar cuando se encuentre la causa. */
+(function depurarSaltos(){
+  if (new URLSearchParams(location.search).get('depurar') !== 'saltos') return;
+  const lineas = [];
+  const caja = document.createElement('pre');
+  caja.id = 'depurarSaltos';
+  caja.style.cssText = 'position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:hidden;margin:0;padding:6px 8px;background:rgba(0,0,0,.85);color:#7CFC00;font:11px/1.3 monospace;z-index:2147483647;pointer-events:none;white-space:pre-wrap;';
+  document.body.appendChild(caja);
+  const t0 = performance.now();
+  const sel = n => {
+    if (!n || !n.nodeName) return '?';
+    let s = n.nodeName.toLowerCase();
+    if (n.id) s += '#' + n.id;
+    else if (n.className && typeof n.className === 'string') s += '.' + n.className.trim().split(/\s+/).slice(0, 2).join('.');
+    return s;
+  };
+  const anotar = txt => {
+    lineas.push(((performance.now() - t0) / 1000).toFixed(1) + ' s  ' + txt);
+    if (lineas.length > 9) lineas.shift();
+    caja.textContent = '[depurar=saltos]\n' + lineas.join('\n');
+  };
+  anotar('activo; alto de la página ' + document.documentElement.scrollHeight);
+  let yUlt = window.scrollY, hUlt = document.documentElement.scrollHeight;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    if (Math.abs(y - yUlt) > 400) anotar('scroll ' + Math.round(yUlt) + ' → ' + Math.round(y) + ' (alto ' + hUlt + ')');
+    yUlt = y;
+  }, { passive: true });
+  if ('ResizeObserver' in window){
+    new ResizeObserver(() => {
+      const h = document.documentElement.scrollHeight;
+      if (Math.abs(h - hUlt) > 300) anotar('alto de la página ' + hUlt + ' → ' + h);
+      hUlt = h;
+    }).observe(document.documentElement);
+  }
+  if ('PerformanceObserver' in window){
+    try{
+      new PerformanceObserver(lista => {
+        lista.getEntries().forEach(e => {
+          if (e.value < 0.02) return;
+          const f = (e.sources || [])[0];
+          anotar('cambio de diseño ' + e.value.toFixed(2) + (f ? ' en ' + sel(f.node) + ' ' + Math.round(f.previousRect.top) + ' → ' + Math.round(f.currentRect.top) : ''));
+        });
+      }).observe({ type: 'layout-shift', buffered: true });
+    }catch(e){ /* navegador sin layout-shift: quedan los otros dos avisos */ }
+  }
+})();
 </script>
 <!-- Analítica de visitas (Fase 4): GoatCounter, gratis y sin cookies. Solo en index, directorio, guerra y torneos.
      CSP: gc.zgo.at (script-src) y grupoterna.goatcounter.com (img-src/connect-src) en las 12 páginas. -->

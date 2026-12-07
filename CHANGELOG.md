@@ -15,6 +15,7 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 ## 06-dic-2026
 
 - **`assets/js/ui/effects.js` (`initScrollReveal()`, `IntersectionObserver`):** una sección con `data-reveal` más alta que unos 5 300 px en celular nunca llegaba al 15 % de su altura y quedaba invisible (en `directorio.html`, «Ingresos recientes» se veía como espacio vacío). Ahora se revela al verse el 15 % o cuando lo visible ocupa el 30 % de la pantalla. `sw.js` v381. [→ Contexto_Base_Web.md §PF676]
+- **`directorio.html` (`depurarSaltos()`, al final del script):** con `?depurar=saltos` en la dirección, una caja verde fija abajo anota los saltos de scroll de más de 400 px, los cambios de altura de la página de más de 300 px y los cambios de diseño con el elemento que se movió; sin el parámetro no hace nada. `sw.js` v382. [→ Contexto_Base_Web.md §PF677]
 
 ## 04-dic-2026
 
