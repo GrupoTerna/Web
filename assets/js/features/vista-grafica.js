@@ -90,7 +90,7 @@ function vistaGraficaPintar(cont){
     if (a === 'ultimas6') VISTA_GRAFICA.ultimas6 = !VISTA_GRAFICA.ultimas6;
     else if (a === 'mas') VISTA_GRAFICA.zoom = VISTA_GRAFICA_ZOOMS[Math.min(VISTA_GRAFICA_ZOOMS.length - 1, iz + 1)];
     else if (a === 'menos') VISTA_GRAFICA.zoom = VISTA_GRAFICA_ZOOMS[Math.max(0, iz - 1)];
-    vistaGraficaRepintarTodas();
+    vistaGraficaRepintarTodas(cont);
   }));
   const sc = cont.querySelector('.perfil-chart-scroll');
   if (sc) sc.scrollLeft = sc.scrollWidth; // lo más reciente a la vista
@@ -98,8 +98,11 @@ function vistaGraficaPintar(cont){
   if (reg.despues) reg.despues(cont);
 }
 
-/** Repinta todas las gráficas montadas; cada una conserva su posición de desplazamiento (si estaba sin desplazar, va al final = lo más reciente). */
-function vistaGraficaRepintarTodas(){
+/** Repinta todas las gráficas montadas; cada una conserva su posición de desplazamiento (si estaba sin desplazar, va al final = lo más reciente).
+ * `ancla` (opcional) es la gráfica donde se pulsó: al terminar, si el repintado de las demás (o de ella misma) movió su lugar en pantalla, la página se corrige
+ * para dejarla donde estaba (7-dic-2026: al hacer zoom en «Barcos» la vista pasaba a «Medallas»). La corrección es inmediata, sin la animación de scroll-behavior:smooth. */
+function vistaGraficaRepintarTodas(ancla){
+  const topAntes = ancla && ancla.isConnected ? ancla.getBoundingClientRect().top : null;
   VISTA_GRAFICAS_MONTADAS.forEach((reg, cont) => {
     if (!cont.isConnected){ VISTA_GRAFICAS_MONTADAS.delete(cont); return; }
     const sc = cont.querySelector('.perfil-chart-scroll');
@@ -109,6 +112,10 @@ function vistaGraficaRepintarTodas(){
     const nuevo = cont.querySelector('.perfil-chart-scroll');
     if (nuevo && !sinDesplazar) nuevo.scrollLeft = Math.max(0, centro * nuevo.scrollWidth - nuevo.clientWidth / 2);
   });
+  if (topAntes !== null && ancla.isConnected && typeof window.scrollBy === 'function'){
+    const d = ancla.getBoundingClientRect().top - topAntes;
+    if (Math.abs(d) > 1) window.scrollBy({ top: d, left: 0, behavior: 'instant' });
+  }
 }
 
 /**

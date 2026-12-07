@@ -14,6 +14,7 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 ## 07-dic-2026
 
+- **`assets/js/features/vista-grafica.js` (`vistaGraficaRepintarTodas()`, `vistaGraficaPintar()`):** al hacer zoom o pulsar «Últimas 6 temporadas» se repintan todas las gráficas; si alguna cambiaba de altura, la vista se corría (en celular, del zoom en «Barcos» se pasaba a «Medallas»). Ahora la gráfica pulsada se queda donde estaba en pantalla (corrección inmediata de `scrollBy`, sin la animación de `scroll-behavior:smooth`). Prueba nueva: `test/vista-grafica-conserva-posicion.test.js`. `sw.js` v384. [→ Contexto_Base_Web.md §PF677]
 - **`directorio.html` (`depurarSaltos()`):** con `?depurar=saltos` la caja verde ahora también anota quién pide cada movimiento (llamadas a `focus()`, `scrollIntoView`, `scrollTo` y `scrollBy` con su línea de código), los toques y focos con su elemento, y los saltos de scroll desde 120 px (antes 400). Sin el parámetro no hace nada. `sw.js` v383. [→ Contexto_Base_Web.md §PF677]
 
 ## 06-dic-2026

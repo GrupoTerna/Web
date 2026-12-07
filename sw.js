@@ -402,7 +402,8 @@
 // v381 (6-dic-2026): assets/js/ui/effects.js cambió (CORE_ASSETS) -- el scroll-reveal ya no deja invisible una sección más alta que ~5 300 px en celular (la de «Ingresos recientes» de directorio.html se veía como espacio vacío) (§PF676).
 // v382 (6-dic-2026): directorio.html cambió (CORE_ASSETS) -- ayuda de diagnóstico ?depurar=saltos para encontrar por qué la página salta en el celular (§PF677).
 // v383 (7-dic-2026): directorio.html cambió (CORE_ASSETS) -- ?depurar=saltos ahora anota también quién pide cada movimiento del scroll y los toques (§PF677).
-const CACHE_NAME = 'terna-static-v383';
+// v384 (7-dic-2026): assets/js/features/vista-grafica.js cambió (CORE_ASSETS) -- al hacer zoom o pulsar «Últimas 6 temporadas» la gráfica pulsada se queda donde estaba en pantalla, aunque las demás cambien de altura (§PF677).
+const CACHE_NAME = 'terna-static-v384';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y
