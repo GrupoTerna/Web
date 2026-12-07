@@ -3640,16 +3640,36 @@ Promise.allSettled([rosterCargaPromise, cargarIngresosRecientes()]).then(() => {
   };
   const anotar = txt => {
     lineas.push(((performance.now() - t0) / 1000).toFixed(1) + ' s  ' + txt);
-    if (lineas.length > 9) lineas.shift();
+    if (lineas.length > 14) lineas.shift();
     caja.textContent = '[depurar=saltos]\n' + lineas.join('\n');
   };
   anotar('activo; alto de la página ' + document.documentElement.scrollHeight);
   let yUlt = window.scrollY, hUlt = document.documentElement.scrollHeight;
   window.addEventListener('scroll', () => {
     const y = window.scrollY;
-    if (Math.abs(y - yUlt) > 400) anotar('scroll ' + Math.round(yUlt) + ' → ' + Math.round(y) + ' (alto ' + hUlt + ')');
+    if (Math.abs(y - yUlt) > 120) anotar('scroll ' + Math.round(yUlt) + ' → ' + Math.round(y) + ' (alto ' + hUlt + ')');
     yUlt = y;
   }, { passive: true });
+  // §PF677 (7-dic-2026): además de ver QUÉ se mueve, se anota QUIÉN lo pide. Cada llamada que puede mover el scroll (focus, scrollIntoView, scrollTo, scrollBy) deja su línea de código;
+  // y los toques y focos dejan su elemento, para ver si el salto viene justo después de tocar un punto de una gráfica.
+  const quien = () => { const l = String(new Error().stack || '').split('\n').map(x => x.trim()).filter(x => x && x !== 'Error' && !/depurarSaltos|quien|<computed>|\[as /.test(x)); return (l[0] || '?').replace(/^at\s+/, '').replace(/https?:\/\/[^/]+\//, '').slice(-70); };
+  const envolver = (obj, nombre, texto) => {
+    const orig = obj && obj[nombre];
+    if (typeof orig !== 'function') return;
+    obj[nombre] = function(){
+      const opc = arguments[0];
+      if (nombre !== 'focus' || !(opc && opc.preventScroll)) anotar(texto(this, arguments) + ' ← ' + quien());
+      return orig.apply(this, arguments);
+    };
+  };
+  envolver(HTMLElement.prototype, 'focus', e => 'focus() en ' + sel(e));
+  envolver(SVGElement.prototype, 'focus', e => 'focus() en ' + sel(e));
+  envolver(Element.prototype, 'scrollIntoView', e => 'scrollIntoView en ' + sel(e));
+  envolver(window, 'scrollTo', () => 'scrollTo');
+  envolver(window, 'scrollBy', () => 'scrollBy');
+  envolver(Element.prototype, 'scrollTo', e => 'scrollTo de ' + sel(e));
+  document.addEventListener('pointerdown', e => anotar('toque en ' + sel(e.target) + ' y=' + Math.round(window.scrollY)), true);
+  document.addEventListener('focusin', e => anotar('foco en ' + sel(e.target) + ' y=' + Math.round(window.scrollY)), true);
   if ('ResizeObserver' in window){
     new ResizeObserver(() => {
       const h = document.documentElement.scrollHeight;
