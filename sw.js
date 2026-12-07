@@ -399,7 +399,8 @@
 // v378 (4-dic-2026): assets/styles.css cambió (CORE_ASSETS) -- en la ventana «Cambios de rango anteriores» el encabezado con la × queda fijo y solo se desplaza la lista (§PF286 punto 35).
 // v379 (4-dic-2026): admin.html cambió (CORE_ASSETS) -- la ventana «Cambios de rango anteriores» mueve el foco a la × al abrir, lo devuelve al 📜 al cerrar y Tab no sale de ella (§PF286 punto 36).
 // v380 (4-dic-2026): permisos.html cambió (CORE_ASSETS) -- el «Acceso restringido» pasa a un rojo más claro para llegar a 4,5:1 de contraste (§PF050).
-const CACHE_NAME = 'terna-static-v380';
+// v381 (6-dic-2026): assets/js/ui/effects.js cambió (CORE_ASSETS) -- el scroll-reveal ya no deja invisible una sección más alta que ~5 300 px en celular (la de «Ingresos recientes» de directorio.html se veía como espacio vacío) (§PF676).
+const CACHE_NAME = 'terna-static-v381';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

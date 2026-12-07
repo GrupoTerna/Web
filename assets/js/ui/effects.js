@@ -112,14 +112,21 @@ function fitOneLineAll(){
   if (!('IntersectionObserver' in window)) return;
   document.documentElement.classList.add('js-reveal');
 
+  /* §PF676 (6-dic-2026): antes bastaba `threshold: 0.15`, es decir, ver el 15 % de la ALTURA del elemento. Una sección más alta que la pantalla dividida entre 0,15 (en un celular de ~800 px, unos 5 300 px) nunca llegaba a ese 15 %: se quedaba en opacity:0 para siempre y se veía como un espacio vacío. Le pasó a «Ingresos recientes» de directorio.html cuando creció la lista de tarjetas en una sola columna. Ahora se revela cuando se ve el 15 % o, si no, cuando lo visible ocupa al menos el 30 % de la altura de la pantalla; los umbrales finos hacen que el navegador avise también en elementos muy altos. */
+  const UMBRAL_REVELADO = 0.15;
+  const FRACCION_PANTALLA_REVELADO = 0.3;
   const io = new IntersectionObserver((entradas) => {
     entradas.forEach(entrada => {
-      if (entrada.isIntersecting){
+      if (!entrada.isIntersecting) return;
+      const altoPantalla = entrada.rootBounds ? entrada.rootBounds.height : window.innerHeight;
+      const visible = entrada.intersectionRatio >= UMBRAL_REVELADO ||
+        entrada.intersectionRect.height >= altoPantalla * FRACCION_PANTALLA_REVELADO;
+      if (visible){
         entrada.target.classList.add('is-revealed');
         io.unobserve(entrada.target);
       }
     });
-  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  }, { threshold: [0, 0.0025, 0.005, 0.01, 0.02, 0.03, 0.05, 0.075, 0.1, UMBRAL_REVELADO], rootMargin: '0px 0px -40px 0px' });
 
   function escalonar(el){
     const grupo = el.closest('[data-reveal-stagger]');

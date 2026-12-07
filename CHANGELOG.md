@@ -12,6 +12,10 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 **Los pendientes del frontend ya no se llevan aquí: están en `Pendientes.md` del repo `Backend`** (grupo C, «Solo falta probar en navegador o celular», y los de Apps Script que también tocan a `Web`). Al abrir uno nuevo se agrega allí con su `§PF`; al cerrarlo se borra de allí y se anota en su sección del contexto. La lista anterior de esta sección (93 entradas) sigue en git: `git show 3c35049:CHANGELOG.md`. `[→ Contexto_Base_Web.md §PF547]`
 
+## 06-dic-2026
+
+- **`assets/js/ui/effects.js` (`initScrollReveal()`, `IntersectionObserver`):** una sección con `data-reveal` más alta que unos 5 300 px en celular nunca llegaba al 15 % de su altura y quedaba invisible (en `directorio.html`, «Ingresos recientes» se veía como espacio vacío). Ahora se revela al verse el 15 % o cuando lo visible ocupa el 30 % de la pantalla. `sw.js` v381. [→ Contexto_Base_Web.md §PF676]
+
 ## 04-dic-2026
 
 - **`admin.html` (`mostrarPanel()`, `prepararLecturasDeEntrada()`), `assets/js/core/api.js` (`apiPrepararLecturas()`, `apiGetAuth()`):** al entrar, ocho lecturas salen en una sola petición (`webLeerVarias`); «Tus cuentas» va aparte. `sw.js` v375. [→ Contexto_Base_Web.md §PF652]
