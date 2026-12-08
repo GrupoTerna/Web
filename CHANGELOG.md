@@ -14,6 +14,7 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 ## 08-dic-2026
 
+- **`admin.html` (`decidirFaltaWeb()`):** justificar una falta ya no exige escribir el motivo; `sw.js` v395 (§PF708).
 - **`admin.html` (`pintarFaltas()`, `repintarFaltasSinSaltar()`, `decidirFaltaWeb()`):** en «Faltas y permisos», cada clan ordena por decisión (sin revisar, incumplimiento, justificado) y nombre; al marcar no salta ni se cierran los miembros abiertos; `sw.js` v394 (§PF707).
 - **`admin.html` (estilos `.ju-controles` y `.ju-acciones`):** los campos de «Faltas y permisos» son oscuros, como los de «Buscar clan»; `sw.js` v393 (§PF706).
 - **`admin.html` (`aplicarVisibilidadPorFunciones()`, `cargarFaltas()`, `pintarFaltas()`, `decidirFaltaWeb()`, `cambiarCelularFaltas()`):** tarjeta interna «Faltas y permisos», solo con la función «Permisos y justificaciones»: faltas de guerra por clan y miembro con temporada, semana y fecha; justificar (vuelve opcional solo ese día), marcar incumplimiento o volver a «Sin revisar»; lista de «No pedir celular». Prueba nueva: `test/admin-faltas-permisos-dom.test.js`; `sw.js` v389 (§PF700).

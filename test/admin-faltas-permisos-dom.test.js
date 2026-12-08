@@ -79,13 +79,19 @@ test('filtros por clan y por decisión', async () => {
   assert.equal(w.document.querySelectorAll('.ju-falta').length, 1);
 });
 
-test('justificar exige motivo y manda la falta de ese día', async () => {
+test('justificar no exige motivo y manda la falta de ese día', async () => {
   const w = montar();
   await cargar(w);
   const boton = () => w.document.querySelector('.ju-falta [data-ju-decidir="Justificado"][data-ju-idx="0"]');
+  w.scrollBy = () => {};
   boton().click();
   await esperar();
-  assert.equal(w.__posts.length, 0, 'sin motivo no se envía');
+  assert.equal(w.__posts.length, 1, 'sin motivo también se envía');
+  assert.equal(w.__posts[0].cuerpo.datos.motivo, '');
+  w.__posts.length = 0;
+  w.document.querySelector('[data-ju-decidir="Sin revisar"][data-ju-idx="0"]').click();
+  await esperar();
+  w.__posts.length = 0;
   w.document.querySelector('[data-ju-motivo="0"]').value = 'Fuerza mayor';
   boton().click();
   await esperar();
