@@ -12,12 +12,9 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 **Los pendientes del frontend ya no se llevan aquí: están en `Pendientes.md` del repo `Backend`** (grupo C, «Solo falta probar en navegador o celular», y los de Apps Script que también tocan a `Web`). Al abrir uno nuevo se agrega allí con su `§PF`; al cerrarlo se borra de allí y se anota en su sección del contexto. La lista anterior de esta sección (93 entradas) sigue en git: `git show 3c35049:CHANGELOG.md`. `[→ Contexto_Base_Web.md §PF547]`
 
-## 08-dic-2026
-
-- **`admin.html` (`etiquetaParCR()`):** la etiqueta del par de cambio de rango muestra el mes de cada temporada («Temporada 40 · dic 2026»); `sw.js` v386 (§PF687).
-
 ## 07-dic-2026
 
+- **`admin.html` (`etiquetaParCR()`):** la etiqueta del par de cambio de rango muestra el mes de cada temporada («Temporada 40 · dic 2026»); `sw.js` v386 (§PF687).
 - **`assets/js/features/vista-grafica.js` (`vistaGraficaRepintarTodas()`, `vistaGraficaPintar()`):** al hacer zoom o pulsar «Últimas 6 temporadas» se repintan todas las gráficas; si alguna cambiaba de altura, la vista se corría (en celular, del zoom en «Barcos» se pasaba a «Medallas»). Ahora la gráfica pulsada se queda donde estaba en pantalla (corrección inmediata de `scrollBy`, sin la animación de `scroll-behavior:smooth`). Prueba nueva: `test/vista-grafica-conserva-posicion.test.js`. `sw.js` v384. [→ Contexto_Base_Web.md §PF677]
 - **`directorio.html` (`depurarSaltos()`):** con `?depurar=saltos` la caja verde ahora también anota quién pide cada movimiento (llamadas a `focus()`, `scrollIntoView`, `scrollTo` y `scrollBy` con su línea de código), los toques y focos con su elemento, y los saltos de scroll desde 120 px (antes 400). Sin el parámetro no hace nada. `sw.js` v383. [→ Contexto_Base_Web.md §PF677]
 - **`directorio.html` (`reordenarTarjetasIngresos()`):** al desmarcar a un miembro en «Ingresos recientes» la página saltaba a la primera fila de tarjetas (medido en Chromium móvil emulado con 36 tarjetas: `scrollY` 7567 → 2365). Se debía a que el reordenado sacaba y volvía a meter todas las tarjetas del grid (`grid.append(...)`), también la del casillero con foco. Ahora solo se mueven las tarjetas que cambian de sitio: al desmarcar, solo esa; el scroll queda igual y las de abajo suben un lugar. Prueba nueva: `test/directorio-ingresos-reorden-minimo-dom.test.js`. `sw.js` v385. [→ Contexto_Base_Web.md §PF686]
