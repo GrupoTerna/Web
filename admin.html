@@ -2071,12 +2071,21 @@ function pintarFaltas(){
   });
   const nombreClan = t => ((d.clanes || []).find(c => c.tag === t) || {}).nombre || t;
   const trozos = [];
+  // PF707: primero quien aún tiene alguna sin revisar, luego quien tiene algún incumplimiento y al final lo justificado; dentro de cada grupo, por nombre.
+  // El grupo sale de TODAS las faltas del miembro en ese clan (no solo las filtradas), así no se mueve mientras le quede una por revisar.
+  const grupo = new Map();
+  (d.faltas || []).forEach(f => {
+    const k = f.clanTag + '|' + f.tag;
+    const g = f.decision === 'Sin revisar' ? 0 : f.decision === 'Incumplimiento' ? 1 : 2;
+    grupo.set(k, grupo.has(k) ? Math.min(grupo.get(k), g) : g);
+  });
+  const grupoDe = fs => grupo.get(fs[0].clanTag + '|' + fs[0].tag);
   porClan.forEach((miembros, clanTag) => {
     trozos.push(`<h3 class="ju-sub">${esc(nombreClan(clanTag))}</h3>`);
-    Array.from(miembros.values()).sort((a, b) => String(a[0].nombre).localeCompare(String(b[0].nombre), 'es')).forEach(fs => {
+    Array.from(miembros.values()).sort((a, b) => grupoDe(a) - grupoDe(b) || String(a[0].nombre).localeCompare(String(b[0].nombre), 'es')).forEach(fs => {
       fs.sort((a, b) => a.semana - b.semana || ['Jueves', 'Viernes', 'Sábado', 'Domingo'].indexOf(a.dia) - ['Jueves', 'Viernes', 'Sábado', 'Domingo'].indexOf(b.dia));
       const sinRevisar = fs.filter(f => f.decision === 'Sin revisar').length;
-      trozos.push(`<details class="ju-miembro"><summary><span class="ju-nombre">${esc(fs[0].nombre)}</span><span class="ju-tag">${esc(fs[0].tag)}</span><span class="badge badge-gold">${fs.length} ${fs.length === 1 ? 'falta' : 'faltas'}</span>${sinRevisar ? `<span class="badge badge-purple">${sinRevisar} sin revisar</span>` : ''}</summary>${fs.map(f => _juBloqueFalta(f, indice.get(f))).join('')}</details>`);
+      trozos.push(`<details class="ju-miembro" data-ju-key="${esc(clanTag + '|' + fs[0].tag)}"><summary><span class="ju-nombre">${esc(fs[0].nombre)}</span><span class="ju-tag">${esc(fs[0].tag)}</span><span class="badge badge-gold">${fs.length} ${fs.length === 1 ? 'falta' : 'faltas'}</span>${sinRevisar ? `<span class="badge badge-purple">${sinRevisar} sin revisar</span>` : ''}</summary>${fs.map(f => _juBloqueFalta(f, indice.get(f))).join('')}</details>`);
     });
   });
   document.getElementById('juLista').innerHTML = trozos.length ? trozos.join('') : '<div class="empty">No hay faltas con estos filtros.</div>';
@@ -2107,6 +2116,18 @@ async function cargarFaltas(temporada){
     msg.innerHTML = `<div class="msg msg-error">Error de conexión: ${esc(err.message)}</div>`;
   }
 }
+// PF707: repinta tras decidir sin que la pantalla salte: conserva los miembros abiertos, los motivos a medio escribir (menos el de la falta ya decidida) y la posición de la lista.
+function repintarFaltasSinSaltar(decidida){
+  const lista = document.getElementById('juLista');
+  const abiertos = new Set(Array.from(lista.querySelectorAll('details.ju-miembro[open]'), x => x.getAttribute('data-ju-key')));
+  const motivos = Array.from(lista.querySelectorAll('[data-ju-motivo]'), x => [x.getAttribute('data-ju-motivo'), x.value]).filter(m => m[1] && m[0] !== String(decidida));
+  const antes = lista.getBoundingClientRect().top;
+  pintarFaltas();
+  lista.querySelectorAll('details.ju-miembro').forEach(x => { if(abiertos.has(x.getAttribute('data-ju-key'))) x.open = true; });
+  motivos.forEach(m => { const x = lista.querySelector(`[data-ju-motivo="${m[0]}"]`); if(x) x.value = m[1]; });
+  const salto = lista.getBoundingClientRect().top - antes;
+  if(salto) window.scrollBy({ top: salto, behavior: 'instant' });
+}
 async function decidirFaltaWeb(i, decision, msgEl){
   const f = _juDatos.faltas[i];
   const input = document.querySelector(`[data-ju-motivo="${i}"]`);
@@ -2120,10 +2141,7 @@ async function decidirFaltaWeb(i, decision, msgEl){
     f.motivo = motivo;
     const adm = (() => { try{ return JSON.parse(localStorage.getItem(SESSION_ADMIN_KEY) || '{}'); }catch(e){ return {}; } })();
     f.decididoPor = adm.nombre || '';
-    const abierto = msgEl.closest('details.ju-miembro');
-    const tag = f.tag;
-    pintarFaltas();
-    if(abierto){ const d = Array.from(document.querySelectorAll('details.ju-miembro')).find(x => x.querySelector('.ju-tag') && x.querySelector('.ju-tag').textContent === tag); if(d) d.open = true; }
+    repintarFaltasSinSaltar(i);
   }catch(err){
     msgEl.innerHTML = `<div class="msg msg-error">Error de conexión: ${esc(err.message)}</div>`;
   }

@@ -408,7 +408,8 @@
 // v389 (8-dic-2026): admin.html y permisos.html cambiaron (CORE_ASSETS) -- tarjeta interna «Faltas y permisos» (justificar o marcar incumplimiento por día; no pedir celular) y su función queda entre las sensibles de permisos.html (§PF700).
 // v392 (8-dic-2026): assets/js/features/grid-guerra.js, assets/js/features/pdf-temporada.js y guerra.html cambiaron (CORE_ASSETS) -- el día opcional o justificado por un administrador va en gris aunque el jugador no atacara o atacara incompleto, también en Inactivos y en el PDF (§PF703).
 // v393 (8-dic-2026): admin.html cambió (CORE_ASSETS) -- campos oscuros en «Faltas y permisos» (§PF706).
-const CACHE_NAME = 'terna-static-v393';
+// v394 (8-dic-2026): admin.html cambió (CORE_ASSETS) -- «Faltas y permisos» ordena por decisión y nombre, y no salta al marcar (§PF707).
+const CACHE_NAME = 'terna-static-v394';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

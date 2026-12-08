@@ -127,3 +127,34 @@ test('no pedir celular: lista, agrega con motivo y quita', async () => {
   assert.deepEqual(JSON.parse(JSON.stringify(w.__posts[1].cuerpo.datos)), { tag: '#C3', sinCelular: false, motivo: '' });
   assert.doesNotMatch(id(w, 'juCelLista').textContent, /Caro/);
 });
+
+test('PF707: ordena por decisión y nombre, y el miembro no se mueve mientras le quede una sin revisar', async () => {
+  const datos = DATOS();
+  datos.faltas = [
+    falta('#J', 'Aldo', '#T1', 1, 'Jueves', 0, 'Justificado'),
+    falta('#I', 'Bruno', '#T1', 1, 'Jueves', 0, 'Incumplimiento'),
+    falta('#Z', 'Zoe', '#T1', 1, 'Jueves', 0),
+    falta('#C', 'Carla', '#T1', 1, 'Jueves', 0),
+    falta('#C', 'Carla', '#T1', 2, 'Jueves', 0)
+  ];
+  const w = montar(datos);
+  await cargar(w);
+  const orden = () => [...w.document.querySelectorAll('.ju-miembro .ju-nombre')].map(x => x.textContent);
+  const abiertos = () => [...w.document.querySelectorAll('.ju-miembro[open] .ju-nombre')].map(x => x.textContent);
+  const marcar = async i => { w.document.querySelector(`[data-ju-decidir="Incumplimiento"][data-ju-idx="${i}"]`).click(); await esperar(); };
+  w.scrollBy = () => {};
+  assert.deepEqual(orden(), ['Carla', 'Zoe', 'Bruno', 'Aldo']);
+  w.document.querySelectorAll('.ju-miembro').forEach(x => { x.open = true; });
+  w.document.querySelector('[data-ju-motivo="2"]').value = 'a medias';
+  await marcar(3);
+  assert.deepEqual(orden(), ['Carla', 'Zoe', 'Bruno', 'Aldo'], 'le queda una sin revisar');
+  assert.equal(abiertos().length, 4, 'no se cierra ninguno');
+  assert.equal(w.document.querySelector('[data-ju-motivo="2"]').value, 'a medias');
+  id(w, 'juEstado').value = 'Incumplimiento';
+  id(w, 'juEstado').dispatchEvent(new w.Event('change'));
+  assert.deepEqual(orden(), ['Carla', 'Bruno'], 'con filtro, cuenta todas sus faltas');
+  id(w, 'juEstado').value = '';
+  id(w, 'juEstado').dispatchEvent(new w.Event('change'));
+  await marcar(4);
+  assert.deepEqual(orden(), ['Zoe', 'Bruno', 'Carla', 'Aldo']);
+});
