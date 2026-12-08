@@ -6,9 +6,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { loadBrowserScriptsWithDom } = require('./load-browser-script');
 
-// NUEVO (7-dic-2026, pedido de la usuaria, §PF680): al desmarcar a un miembro de «Ingresos recientes» la página saltaba a la primera fila de tarjetas, porque reordenarTarjetasIngresos()
+// NUEVO (7-dic-2026, pedido de la usuaria, §PF686): al desmarcar a un miembro de «Ingresos recientes» la página saltaba a la primera fila de tarjetas, porque reordenarTarjetasIngresos()
 // sacaba y volvía a meter TODAS las tarjetas (grid.append(...)). Medido en Chromium móvil emulado con 36 tarjetas: scrollY 7567 → 2365. Ahora solo se mueven las tarjetas que cambian de sitio.
-// LÍMITE: DOM simulado; el scroll real se midió en Chromium emulado (ver §PF680). Aquí se fija lo que lo causaba: cuántos nodos se sacan del grid.
+// LÍMITE: DOM simulado; el scroll real se midió en Chromium emulado (ver §PF686). Aquí se fija lo que lo causaba: cuántos nodos se sacan del grid.
 // Se extraen del <script> inline REAL las funciones por nombre (si se renombran, falla a propósito).
 // LÍMITE: DOM simulado, no un navegador; no prueba el aspecto ni el salto visual de la tarjeta.
 
