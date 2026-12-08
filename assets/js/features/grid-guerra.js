@@ -87,9 +87,11 @@ function estadoAtaquesFilaSemanal(f, colHoy, enCurso){
 }
 function claseCeldaCA(n){ return n >= 4 ? 'ai-cell ai-cell-full' : (n > 0 ? 'ai-cell ai-cell-part' : 'ai-cell ai-cell-zero'); }
 /* celdasMegacategoria(m, gpClase, conColor, keyPrefix) Historial en CHANGELOG.md. */
-function celdasMegacategoria(m, gpClase, conColor, keyPrefix, opc, colHoy, enCurso){
+function celdasMegacategoria(m, gpClase, conColor, keyPrefix, opc, colHoy, enCurso, just){
   // NUEVO (05-oct-2026): `opc` = letras de días en que el clan ya había cruzado la meta (atacar era opcional). Solo cambia el color de un 0 en esa celda; el valor no se altera.
   const diasOpc = Array.isArray(opc) ? opc : [];
+  // NUEVO (8-dic-2026, §PF703): `opc` ahora es por jugador (cruce de meta del clan + días que un administrador justificó) y `just` = solo los justificados (para el aviso de la celda).
+  const diasJust = Array.isArray(just) ? just : [];
   // FIX (05-oct-2026, pedido usuario): `null` = el jugador NO estuvo en el clan ese día -> celda VACÍA (no 0). El 0 queda solo para "estuvo y no atacó". `undefined` (otras fuentes, p. ej. Inactivos) se sigue leyendo como 0.
   const val = (x) => x === null ? null : (x ?? 0);
   const j = val(m?.j), v = val(m?.v), s = val(m?.s), d = val(m?.d), total = val(m?.total);
@@ -102,7 +104,12 @@ function celdasMegacategoria(m, gpClase, conColor, keyPrefix, opc, colHoy, enCur
   const dc = (k, x) => keyPrefix ? ` data-col="${keyPrefix}-${k}" data-raw="${x === null ? '' : esc(String(x))}"` : '';
   const celdaDia = (k, n) => {
     if (n === null) return `<td class="${gpClase} ai-num${hoy(k)}"${dc(k, n)}></td>`;
-    if (conColor && n === 0 && diasOpc.includes(k)) return `<td class="${gpClase} ai-cell ai-cell-opc${hoy(k)}"${dc(k, n)} data-opc="1" title="Meta ya cruzada: atacar era opcional">0</td>`;
+    // §PF703: un día opcional o justificado no es falta: con menos de 4 ataques (0 incluido: no atacó o atacó incompleto) va en gris; con 4 sigue en verde.
+    if (conColor && n < 4 && diasOpc.includes(k)) {
+      const justificado = diasJust.includes(k);
+      const aviso = justificado ? 'Día justificado por un administrador: atacar era opcional' : 'Meta ya cruzada: atacar era opcional';
+      return `<td class="${gpClase} ai-cell ai-cell-opc${hoy(k)}"${dc(k, n)} data-opc="1"${justificado ? ' data-just="1"' : ''} title="${aviso}">${n}</td>`;
+    }
     return `<td class="${claseDia(k, n)}"${dc(k, n)}>${conColor ? n : fmtNum(n)}</td>`;
   };
   return `

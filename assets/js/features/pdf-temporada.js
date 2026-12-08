@@ -58,14 +58,14 @@ function _pdfCeldaSemana(m, i, conColor, umbral){
   else if (n === 0) clase = 'pdf-t-cero';
   return `<td class="${clase}">${n}</td>`;
 }
-/** Celda de un día (Valores diarios). Ataques (conColor): verde con los 4 ataques del día, amarillo de 1 a 3, rojo el 0 y gris el 0 de un día opcional (`m.opc` trae las letras de los días en que el clan ya había cruzado la meta). `null` = no estuvo: vacía. */
+/** Celda de un día (Valores diarios). Ataques (conColor): verde con los 4 ataques del día, amarillo de 1 a 3, rojo el 0 y gris el día opcional con menos de 4 ataques (`m.opc` trae las letras de los días en que el clan ya había cruzado la meta o un administrador justificó al jugador; §PF703). `null` = no estuvo: vacía. */
 function _pdfCeldaDia(m, clave, conColor){
   const n = _pdfNumONull(m && m[clave]);
   if (n === null) return '<td></td>';
   if (!conColor) return `<td>${esc(fmtNum(n))}</td>`;
   const opc = Array.isArray(m && m.opc) ? m.opc : [];
   let clase = 'pdf-t-cero';
-  if (n === 0 && opc.includes(clave)) clase = 'pdf-t-opc';
+  if (n < 4 && opc.includes(clave)) clase = 'pdf-t-opc';
   else if (n >= 4) clase = 'pdf-t-full';
   else if (n > 0) clase = 'pdf-t-parc';
   return `<td class="${clase}">${n}</td>`;

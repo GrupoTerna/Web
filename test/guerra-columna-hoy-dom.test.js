@@ -221,3 +221,29 @@ test('celdasMegacategoria: el 0 de un día obligatorio cerrado va en rojo (.ai-c
   fila.innerHTML = T.celdasMegacategoria(m, 'ai-grp-atq', true);
   assert.equal(fila.querySelectorAll('.ai-cell-falta').length, 0);
 });
+
+// NUEVO (8-dic-2026, §PF703): el día opcional por cruce de meta o justificado por un administrador no es falta, aunque el jugador no atacara o atacara incompleto (0 a 3 ataques):
+// va en gris; con 4 ataques sigue verde. `just` (letras de los días justificados) solo cambia el aviso de la celda.
+test('celdasMegacategoria: un día opcional o justificado con 0 a 3 ataques va en gris y con 4 en verde; el aviso distingue lo justificado', () => {
+  const { T, window } = montar();
+  const fila = window.document.getElementById('f');
+  // jueves 4 (obligatorio), viernes 2 justificado, sábado 0 justificado, domingo 3 opcional por cruce de meta
+  fila.innerHTML = T.celdasMegacategoria({ j: 4, v: 2, s: 0, d: 3, total: 9 }, 'ai-grp-atq', true, 'atq', ['v', 's', 'd'], undefined, false, ['v', 's']);
+  const celda = (k) => fila.querySelector(`td[data-col="atq-${k}"]`);
+  assert.ok(celda('j').classList.contains('ai-cell-full'), 'el día obligatorio completo sigue verde');
+  ['v', 's', 'd'].forEach(k => assert.ok(celda(k).classList.contains('ai-cell-opc') && celda(k).dataset.opc === '1', `el día ${k} opcional/justificado va en gris`));
+  assert.equal(celda('v').textContent, '2', 'el valor no se altera: atacó incompleto y se muestra 2');
+  assert.equal(celda('v').dataset.just, '1');
+  assert.match(celda('v').title, /justificado por un administrador/i);
+  assert.equal(celda('s').dataset.just, '1');
+  assert.equal(celda('d').dataset.just, undefined, 'el domingo por cruce de meta no es una justificación');
+  assert.match(celda('d').title, /Meta ya cruzada/);
+  assert.ok(!celda('d').classList.contains('ai-cell-part') && !celda('d').classList.contains('ai-cell-falta'));
+  // un día justificado en el que cumplió los 4 ataques sigue verde
+  fila.innerHTML = T.celdasMegacategoria({ j: 4, v: 4, s: 4, d: 4, total: 16 }, 'ai-grp-atq', true, 'atq', ['v'], undefined, false, ['v']);
+  assert.ok(celda('v').classList.contains('ai-cell-full') && !celda('v').classList.contains('ai-cell-opc'));
+  // sin días opcionales todo sigue como antes: 2 = parcial, 0 = rojo de falta en Valores diarios
+  fila.innerHTML = T.celdasMegacategoria({ j: 4, v: 2, s: 0, d: 4, total: 10 }, 'ai-grp-atq', true, 'atq', [], undefined, false, []);
+  assert.ok(celda('v').classList.contains('ai-cell-part'));
+  assert.ok(celda('s').classList.contains('ai-cell-falta'));
+});

@@ -406,7 +406,8 @@
 // v385 (7-dic-2026): directorio.html cambió (CORE_ASSETS) -- al desmarcar a un miembro de «Ingresos recientes» la página ya no salta a la primera fila de tarjetas: solo se mueve la tarjeta desmarcada (§PF686).
 // v388 (8-dic-2026): admin.html cambió -- «Ver propuestas» de cambio de rango lista quiénes ya cambiaron de rango en la corrida (§PF696).
 // v389 (8-dic-2026): admin.html y permisos.html cambiaron (CORE_ASSETS) -- tarjeta interna «Faltas y permisos» (justificar o marcar incumplimiento por día; no pedir celular) y su función queda entre las sensibles de permisos.html (§PF700).
-const CACHE_NAME = 'terna-static-v391';
+// v392 (8-dic-2026): assets/js/features/grid-guerra.js, assets/js/features/pdf-temporada.js y guerra.html cambiaron (CORE_ASSETS) -- el día opcional o justificado por un administrador va en gris aunque el jugador no atacara o atacara incompleto, también en Inactivos y en el PDF (§PF703).
+const CACHE_NAME = 'terna-static-v392';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

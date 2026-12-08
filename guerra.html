@@ -515,7 +515,7 @@
         <span><b class="ai-cell ai-cell-full">4+</b> Ataques completos</span>
         <span><b class="ai-cell ai-cell-part">1-3</b> Ataques parciales</span>
         <span><b class="ai-cell ai-cell-zero">0</b> Estuvo en el clan y no atacó</span>
-        <span><b class="ai-cell ai-cell-opc">0</b> Meta ya cruzada por el clan: atacar era opcional (no cuenta como falta)</span>
+        <span><b class="ai-cell ai-cell-opc">0</b> Día opcional: el clan ya cruzó la meta o un administrador lo justificó (atacar no era obligatorio; no cuenta como falta, aunque haya atacado menos de 4)</span>
         <span><b class="ai-cell ai-cell-full">16</b> En Valores semanales el verde exige 16 ataques, menos 4 por cada día en que la meta ya estaba cruzada</span>
         <span><b>(vacío)</b> No estuvo en el clan ese día o semana</span>
         <span><b style="color:var(--danger);">▌</b> Fila resaltada: estuvo y tiene algún 0</span>
@@ -1196,7 +1196,7 @@ function render(data){
               <tr data-letra="${esc(primeraLetraFiltro(f.nombre || f.tag))}" data-buscar="${esc((f.nombre || '') + ' ' + (f.tag || ''))}" data-rango="${esc(f.rango || '')}" data-atq-estado="${estadoAtaquesFilaDiaria(f, colHoyDia, !!(data.ctx && data.ctx.esDiaGuerra))}" class="${f.activo === false ? 'fila-inactivo' : ''}">
                 <td class="col-n"></td>
                 ${celdaJugadorGrid(f)}
-                ${celdasMegacategoria({j:f.j, v:f.v, s:f.s, d:f.d, total:f.total}, 'ai-grp-atq', true, 'atq', f.opc, colHoyDia && colHoyDia.key, !!(data.ctx && data.ctx.esDiaGuerra))}
+                ${celdasMegacategoria({j:f.j, v:f.v, s:f.s, d:f.d, total:f.total}, 'ai-grp-atq', true, 'atq', f.opc, colHoyDia && colHoyDia.key, !!(data.ctx && data.ctx.esDiaGuerra), f.just)}
                 ${celdasMegacategoria(f.puntaje, 'ai-grp-pje', false, 'pje', undefined, colHoyDia && colHoyDia.key)}
                 ${celdasMegacategoria(f.barcos, 'ai-grp-brc', false, 'brc', undefined, colHoyDia && colHoyDia.key)}
               </tr>`;
@@ -1615,7 +1615,7 @@ async function cargarAportesInactivosSiAdmin(ctx){
             <tr>
               <td class="col-n">${i + 1}</td>
               <td class="col-jugador">${f.tag ? enlaceJugador(f.nombre || f.tag, f.tag) : esc(f.nombre || f.tag)}</td>
-              ${celdasMegacategoria({j:f.j, v:f.v, s:f.s, d:f.d, total:f.total}, 'ai-grp-atq', true)}
+              ${celdasMegacategoria({j:f.j, v:f.v, s:f.s, d:f.d, total:f.total}, 'ai-grp-atq', true, undefined, f.opc, undefined, false, f.just)}
               ${celdasMegacategoria(f.puntaje, 'ai-grp-pje', false)}
               ${celdasMegacategoria(f.barcos, 'ai-grp-brc', false)}
             </tr>`).join('')}
