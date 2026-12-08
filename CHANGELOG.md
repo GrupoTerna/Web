@@ -14,6 +14,8 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 ## 08-dic-2026
 
+- **`admin.html` (`aplicarVisibilidadPorFunciones()`, `cargarFaltas()`, `pintarFaltas()`, `decidirFaltaWeb()`, `cambiarCelularFaltas()`):** tarjeta interna «Faltas y permisos», solo con la función «Permisos y justificaciones»: faltas de guerra por clan y miembro con temporada, semana y fecha; justificar (vuelve opcional solo ese día), marcar incumplimiento o volver a «Sin revisar»; lista de «No pedir celular». Prueba nueva: `test/admin-faltas-permisos-dom.test.js`; `sw.js` v389 (§PF700).
+- **`permisos.html` (`pintarCardAdmin()`):** «Otorgar permisos o justificaciones» va entre las funciones sensibles (doradas, al final) (§PF700).
 - **`admin.html` (`_listaCambiosCorridaCR()`, `_tablaPropuestasCR()`):** «Ver propuestas» de cambio de rango lista debajo de la tabla quiénes ya cambiaron de rango en la corrida (no se les propone otro). Prueba nueva: `test/cambio-rango-cambios-corrida-dom.test.js`; `sw.js` v388 (§PF696).
 - **`admin.html` (`_filaPropuestaCR()`, `_filasDesgloseClanesCR()`, `_tablaPropuestasCR()`):** en «Ver propuestas», quien jugó en 2 o más clanes Terna en las semanas evaluadas lleva bajo su fila una fila «↳ en …» por clan (Ataques y Medallas: promedio por semana jugada en ese clan; Barcos: suma), sea cual sea el clan que se revise. Prueba nueva: `test/cambio-rango-desglose-clanes-dom.test.js`. `sw.js` v387. [→ Contexto_Base_Web.md §PF692]
 
