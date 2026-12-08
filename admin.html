@@ -379,6 +379,26 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
   /* 12-oct-2026 (banners, tanda 9): bloque de título del login con cinta (relleno propio y eyebrow sin margen izquierdo, que ya lo da el relleno). [→ Contexto_Base_Web.md §PF065] */
   .login-titulo.pf-cinta--seccion{padding:18px 16px 0;} /* 13-oct-2026: sin relleno inferior; la tarjeta del login ya trae margin-top:20px (§PF069) */
   .login-titulo.pf-cinta--seccion > .eyebrow{margin-left:0;}
+  /* PF700: tarjeta «Faltas y permisos» (interna; solo con la función «Permisos y justificaciones»). Clan → miembro → días con falta. */
+  .ju-controles{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:14px;}
+  .ju-controles select, .ju-controles input[type="text"]{flex:1 1 160px; min-width:0;}
+  .ju-clanes{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+  .ju-clan-btn{font-family:var(--f-mono); font-size:13px; padding:8px 12px; border:1px solid var(--line-strong); border-radius:var(--radius-sm); background:transparent; color:var(--text-dim); cursor:pointer;}
+  .ju-clan-btn[aria-pressed="true"]{border-color:var(--gold); color:var(--gold); background:rgba(243,169,34,.1);}
+  .ju-miembro{border:1px solid var(--line-strong); border-radius:var(--radius); background:rgba(27,32,54,.94); margin-top:10px; overflow:hidden;}
+  .ju-miembro > summary{display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 14px; cursor:pointer; list-style:none;}
+  .ju-miembro > summary::-webkit-details-marker{display:none;}
+  .ju-miembro .ju-nombre{font-weight:600; color:var(--text); overflow-wrap:anywhere;}
+  .ju-miembro .ju-tag{font-family:var(--f-mono); font-size:12px; color:var(--text-faint);}
+  .ju-falta{border-top:1px solid var(--line); padding:10px 14px;}
+  .ju-falta-cab{display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; font-size:14px; color:#d5dbe8;}
+  .ju-falta-cab b{color:var(--text);}
+  .ju-motivo-txt{font-size:13px; color:var(--text-dim); margin-top:4px; overflow-wrap:anywhere;}
+  .ju-acciones{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;}
+  .ju-acciones input[type="text"]{flex:1 1 180px; min-width:0;}
+  .ju-acciones .btn{padding:8px 12px; font-size:13px;}
+  .ju-cel-fila{display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; border-top:1px solid var(--line); padding:8px 0; font-size:14px;}
+  .ju-sub{font-size:15px; color:var(--gold); margin:22px 0 6px;}
 </style>
 </head>
 <body data-page="admin">
@@ -728,6 +748,38 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
         <label class="ce-check"><input type="checkbox" id="ceSoloActivos"> Solo clanes con miembros activos</label>
       </div>
       <div id="ceLista"></div>
+    </div>
+
+    <!-- PF700 (8-dic-2026, pedido de la usuaria): «Faltas y permisos». Manejo interno, no se muestra a los miembros: solo con la función «Permisos y justificaciones» (aplicarVisibilidadPorFunciones()); el backend lo vuelve a validar en _webAdminFaltas() y _webAdminFaltasDecidir() (62_Justificaciones.gs). Lista por clan los días de guerra sin sus 4 ataques, con temporada, semana y fecha; «Justificado» vuelve opcional solo ese día. También registra a quién no se le pide el celular. -->
+    <div class="card pf-cinta" id="cardFaltas" style="display:none; --cinta:url(Im%C3%A1genes/Banners/Fankit/cinta-admin-buscar.webp); margin-top:24px;">
+      <div class="eyebrow">Faltas y permisos</div>
+      <p class="text-dim" style="font-size:13px; margin:10px 0 14px;">Días de guerra en que un miembro no hizo sus 4 ataques, por clan. «Justificado» vuelve opcional solo ese día (no se le exigen sus ataques ni sus medallas, tampoco para Cambio de rango); «Incumplimiento» deja constancia y cuenta igual que antes. Que otra cuenta haya hecho sus ataques no lo justifica. Es información interna: no la compartas con los miembros.</p>
+      <button type="button" class="btn btn-primary" id="btnCargarFaltas">Cargar faltas</button>
+      <div id="juMsg" aria-live="polite"></div>
+      <div id="juCuerpo" style="display:none;">
+        <div class="ju-controles">
+          <select id="juTemporada" aria-label="Temporada"></select>
+          <select id="juEstado" aria-label="Filtrar por decisión">
+            <option value="">Todas las decisiones</option>
+            <option value="Sin revisar">Sin revisar</option>
+            <option value="Incumplimiento">Incumplimiento</option>
+            <option value="Justificado">Justificado</option>
+          </select>
+          <input type="text" id="juFiltro" aria-label="Filtrar por nombre o Tag" placeholder="Filtrar por nombre o Tag" autocomplete="off">
+        </div>
+        <div class="ju-clanes" id="juClanes" role="group" aria-label="Clan"></div>
+        <div id="juLista"></div>
+        <h3 class="ju-sub">No pedir celular</h3>
+        <p class="text-dim" style="font-size:13px; margin:0 0 8px;">A estos miembros el sistema deja de reclamarles el celular.</p>
+        <div id="juCelLista"></div>
+        <div class="ju-acciones">
+          <input type="text" id="juCelBuscar" list="juCelOpciones" aria-label="Miembro (nombre o Tag)" placeholder="Miembro (nombre o Tag)" autocomplete="off">
+          <datalist id="juCelOpciones"></datalist>
+          <input type="text" id="juCelMotivo" maxlength="200" aria-label="Motivo" placeholder="Motivo">
+          <button type="button" class="btn btn-primary" id="btnJuCelAgregar">Agregar</button>
+        </div>
+        <div id="juCelMsg" aria-live="polite"></div>
+      </div>
     </div>
 
     <!-- 5-nov-2026 (pedido de la usuaria): el grupo «Directorio» (solo traía la tarjeta «Vetar miembro») se retiró: «Vetar miembro» pasó a la ficha de «Buscar miembro» como la pastilla #btnVetarPastilla. Historial en CHANGELOG.md. -->
@@ -1971,6 +2023,159 @@ function mostrarPanel(){
   });
 }
 
+/* PF700 (8-dic-2026, pedido de la usuaria): tarjeta «Faltas y permisos». Lee webAdminFaltas (por temporada) y decide con webAdminFaltasDecidir; todo lo del backend se pinta con esc().
+   Organiza clan → miembro → días con falta. Tras decidir se actualiza la lista en memoria, sin volver a pedirla. [→ Contexto_Base_Web.md §PF700] */
+let _juDatos = null;
+let _juClan = '';
+const JU_CLASE_DECISION = { 'Sin revisar': 'badge-purple', 'Incumplimiento': 'badge-warn', 'Justificado': 'badge-ok' };
+function _juFiltradas(){
+  const estado = document.getElementById('juEstado').value;
+  const q = document.getElementById('juFiltro').value.trim().toLowerCase();
+  return (_juDatos.faltas || []).filter(f => (!_juClan || f.clanTag === _juClan)
+    && (!estado || f.decision === estado)
+    && (!q || String(f.nombre).toLowerCase().indexOf(q) !== -1 || String(f.tag).toLowerCase().indexOf(q) !== -1));
+}
+function _juBloqueFalta(f, i){
+  const ataques = f.ataques === null || f.ataques === undefined ? 'sin registro' : `${f.ataques}/4 ataques`;
+  const motivo = f.motivo ? `<div class="ju-motivo-txt">Motivo: ${esc(f.motivo)}${f.decididoPor ? ' · ' + esc(f.decididoPor) : ''}</div>` : '';
+  const botones = ['Justificado', 'Incumplimiento', 'Sin revisar'].filter(d => d !== f.decision)
+    .map(d => `<button type="button" class="btn ${d === 'Justificado' ? 'btn-primary' : 'btn-ghost'}" data-ju-decidir="${esc(d)}" data-ju-idx="${i}">${d === 'Justificado' ? 'Justificar' : d === 'Incumplimiento' ? 'Incumplimiento' : 'Volver a «Sin revisar»'}</button>`).join('');
+  return `<div class="ju-falta" data-ju-falta="${i}">
+    <div class="ju-falta-cab"><b>Semana ${esc(f.semana)} · ${esc(f.dia)}</b><span>${esc(f.fecha)}</span><span>${esc(ataques)}</span><span class="badge ${JU_CLASE_DECISION[f.decision] || 'badge-purple'}">${esc(f.decision)}</span></div>
+    ${motivo}
+    <div class="ju-acciones"><input type="text" maxlength="200" data-ju-motivo="${i}" aria-label="Motivo (semana ${esc(f.semana)}, ${esc(f.dia)})" placeholder="Motivo (opcional)">${botones}</div>
+  </div>`;
+}
+function pintarFaltas(){
+  const d = _juDatos;
+  const sel = document.getElementById('juTemporada');
+  sel.innerHTML = (d.temporadas.length ? d.temporadas : [d.temporada]).map(t => `<option value="${esc(t)}"${Number(t) === Number(d.temporada) ? ' selected' : ''}>Temporada ${esc(t)}</option>`).join('');
+  const conteo = {};
+  (d.faltas || []).forEach(f => { if(f.decision === 'Sin revisar') conteo[f.clanTag] = (conteo[f.clanTag] || 0) + 1; });
+  document.getElementById('juClanes').innerHTML = [{ tag: '', nombre: 'Todos' }].concat(d.clanes || []).map(c =>
+    `<button type="button" class="ju-clan-btn" data-ju-clan="${esc(c.tag)}" aria-pressed="${c.tag === _juClan}">${esc(c.nombre)}${c.tag && conteo[c.tag] ? ` (${conteo[c.tag]} sin revisar)` : ''}</button>`).join('');
+  const lista = _juFiltradas();
+  const indice = new Map((d.faltas || []).map((f, i) => [f, i]));
+  const porClan = new Map();
+  lista.forEach(f => {
+    if(!porClan.has(f.clanTag)) porClan.set(f.clanTag, new Map());
+    const m = porClan.get(f.clanTag);
+    if(!m.has(f.tag)) m.set(f.tag, []);
+    m.get(f.tag).push(f);
+  });
+  const nombreClan = t => ((d.clanes || []).find(c => c.tag === t) || {}).nombre || t;
+  const trozos = [];
+  porClan.forEach((miembros, clanTag) => {
+    trozos.push(`<h3 class="ju-sub">${esc(nombreClan(clanTag))}</h3>`);
+    Array.from(miembros.values()).sort((a, b) => String(a[0].nombre).localeCompare(String(b[0].nombre), 'es')).forEach(fs => {
+      fs.sort((a, b) => a.semana - b.semana || ['Jueves', 'Viernes', 'Sábado', 'Domingo'].indexOf(a.dia) - ['Jueves', 'Viernes', 'Sábado', 'Domingo'].indexOf(b.dia));
+      const sinRevisar = fs.filter(f => f.decision === 'Sin revisar').length;
+      trozos.push(`<details class="ju-miembro"><summary><span class="ju-nombre">${esc(fs[0].nombre)}</span><span class="ju-tag">${esc(fs[0].tag)}</span><span class="badge badge-gold">${fs.length} ${fs.length === 1 ? 'falta' : 'faltas'}</span>${sinRevisar ? `<span class="badge badge-purple">${sinRevisar} sin revisar</span>` : ''}</summary>${fs.map(f => _juBloqueFalta(f, indice.get(f))).join('')}</details>`);
+    });
+  });
+  document.getElementById('juLista').innerHTML = trozos.length ? trozos.join('') : '<div class="empty">No hay faltas con estos filtros.</div>';
+  pintarCelularesFaltas();
+}
+function pintarCelularesFaltas(){
+  const d = _juDatos;
+  const nombreClan = t => ((d.clanes || []).find(c => c.tag === t) || {}).nombre || t;
+  const con = (d.miembros || []).filter(m => m.sinCelular).sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es'));
+  document.getElementById('juCelLista').innerHTML = con.length ? con.map(m =>
+    `<div class="ju-cel-fila"><span><b>${esc(m.nombre)}</b> <span class="ju-tag">${esc(m.tag)}</span> · ${esc(nombreClan(m.clanTag))}${m.motivo ? ' · ' + esc(m.motivo) : ''}</span><button type="button" class="btn btn-ghost" data-ju-cel-quitar="${esc(m.tag)}">Quitar</button></div>`).join('')
+    : '<div class="empty" style="padding:12px;">Nadie tiene este permiso.</div>';
+  document.getElementById('juCelOpciones').innerHTML = (d.miembros || []).filter(m => !m.sinCelular)
+    .map(m => `<option value="${esc(m.nombre)} (${esc(m.tag)})"></option>`).join('');
+}
+async function cargarFaltas(temporada){
+  const msg = document.getElementById('juMsg');
+  msg.innerHTML = '<div class="empty">Cargando…</div>';
+  try{
+    const data = await apiGetAuth('webAdminFaltas', temporada ? { temporada: String(temporada) } : {});
+    if(manejarRespuestaAuth(data)) return;
+    if(!data.ok){ msg.innerHTML = `<div class="msg msg-error">${esc(data.error)}</div>`; return; }
+    msg.innerHTML = '';
+    _juDatos = data;
+    document.getElementById('juCuerpo').style.display = '';
+    pintarFaltas();
+  }catch(err){
+    msg.innerHTML = `<div class="msg msg-error">Error de conexión: ${esc(err.message)}</div>`;
+  }
+}
+async function decidirFaltaWeb(i, decision, msgEl){
+  const f = _juDatos.faltas[i];
+  const input = document.querySelector(`[data-ju-motivo="${i}"]`);
+  const motivo = input ? input.value.trim() : '';
+  if(decision === 'Justificado' && !motivo){ msgEl.innerHTML = '<div class="msg msg-error">Escribe el motivo de la justificación.</div>'; if(input) input.focus(); return; }
+  try{
+    const data = await apiPost('webAdminFaltasDecidir', { sessionToken: localStorage.getItem(SESSION_KEY), datos: { items: [{ tag: f.tag, temporada: f.temporada, semana: f.semana, dia: f.dia }], decision: decision, motivo: motivo } });
+    if(manejarRespuestaAuth(data)) return;
+    if(!data.ok){ msgEl.innerHTML = `<div class="msg msg-error">${esc(data.error)}</div>`; return; }
+    f.decision = decision;
+    f.motivo = motivo;
+    const adm = (() => { try{ return JSON.parse(localStorage.getItem(SESSION_ADMIN_KEY) || '{}'); }catch(e){ return {}; } })();
+    f.decididoPor = adm.nombre || '';
+    const abierto = msgEl.closest('details.ju-miembro');
+    const tag = f.tag;
+    pintarFaltas();
+    if(abierto){ const d = Array.from(document.querySelectorAll('details.ju-miembro')).find(x => x.querySelector('.ju-tag') && x.querySelector('.ju-tag').textContent === tag); if(d) d.open = true; }
+  }catch(err){
+    msgEl.innerHTML = `<div class="msg msg-error">Error de conexión: ${esc(err.message)}</div>`;
+  }
+}
+async function cambiarCelularFaltas(tag, sinCelular, motivo){
+  const msg = document.getElementById('juCelMsg');
+  try{
+    const data = await apiPost('webAdminFaltasDecidir', { sessionToken: localStorage.getItem(SESSION_KEY), datos: { tag: tag, sinCelular: sinCelular, motivo: motivo } });
+    if(manejarRespuestaAuth(data)) return;
+    if(!data.ok){ msg.innerHTML = `<div class="msg msg-error">${esc(data.error)}</div>`; return; }
+    const m = (_juDatos.miembros || []).find(x => x.tag === tag);
+    if(m){ m.sinCelular = sinCelular; m.motivo = sinCelular ? motivo : ''; }
+    msg.innerHTML = `<div class="msg msg-ok">${sinCelular ? 'Permiso registrado.' : 'Permiso quitado.'}</div>`;
+    pintarCelularesFaltas();
+  }catch(err){
+    msg.innerHTML = `<div class="msg msg-error">Error de conexión: ${esc(err.message)}</div>`;
+  }
+}
+document.getElementById('btnCargarFaltas').addEventListener('click', () => conBotonOcupado(document.getElementById('btnCargarFaltas'), () => cargarFaltas(_juDatos ? _juDatos.temporada : 0)));
+document.getElementById('juTemporada').addEventListener('change', e => cargarFaltas(e.target.value));
+document.getElementById('juEstado').addEventListener('change', () => pintarFaltas());
+document.getElementById('juFiltro').addEventListener('input', () => pintarFaltas());
+document.getElementById('juClanes').addEventListener('click', e => {
+  const b = e.target.closest('[data-ju-clan]');
+  if(!b) return;
+  _juClan = b.getAttribute('data-ju-clan');
+  pintarFaltas();
+});
+document.getElementById('juLista').addEventListener('click', e => {
+  const b = e.target.closest('button[data-ju-decidir]');
+  if(!b) return;
+  const falta = b.closest('.ju-falta');
+  let msgEl = falta.querySelector('.ju-msg');
+  if(!msgEl){ msgEl = document.createElement('div'); msgEl.className = 'ju-msg'; msgEl.setAttribute('aria-live', 'polite'); falta.appendChild(msgEl); }
+  conBotonOcupado(b, () => decidirFaltaWeb(Number(b.getAttribute('data-ju-idx')), b.getAttribute('data-ju-decidir'), msgEl));
+});
+document.getElementById('juCelLista').addEventListener('click', e => {
+  const b = e.target.closest('button[data-ju-cel-quitar]');
+  if(!b) return;
+  if(!window.confirm('¿Quitar el permiso de no dejar celular? El sistema volverá a pedírselo.')) return;
+  conBotonOcupado(b, () => cambiarCelularFaltas(b.getAttribute('data-ju-cel-quitar'), false, ''));
+});
+document.getElementById('btnJuCelAgregar').addEventListener('click', () => {
+  const msg = document.getElementById('juCelMsg');
+  const texto = document.getElementById('juCelBuscar').value.trim();
+  const motivo = document.getElementById('juCelMotivo').value.trim();
+  const tagEnTexto = (texto.match(/\((#[0-9A-Z]+)\)\s*$/i) || [])[1] || (/^#?[0-9A-Z]{3,}$/i.test(texto) ? '#' + texto.replace(/^#/, '').toUpperCase() : '');
+  const m = (_juDatos.miembros || []).find(x => x.tag.toUpperCase() === String(tagEnTexto).toUpperCase())
+    || (_juDatos.miembros || []).find(x => String(x.nombre).toLowerCase() === texto.toLowerCase());
+  if(!m){ msg.innerHTML = '<div class="msg msg-error">Elige un miembro activo de la lista.</div>'; return; }
+  if(!motivo){ msg.innerHTML = '<div class="msg msg-error">Escribe el motivo.</div>'; return; }
+  conBotonOcupado(document.getElementById('btnJuCelAgregar'), async () => {
+    await cambiarCelularFaltas(m.tag, true, motivo);
+    if(m.sinCelular){ document.getElementById('juCelBuscar').value = ''; document.getElementById('juCelMotivo').value = ''; }
+  });
+});
+/* fin PF700: tarjeta «Faltas y permisos» */
+
 /** §PF652: pide juntas las lecturas que mostrarPanel() lanza después; cada cargarXxx() recoge la suya con apiGetAuth().
  *  Solo van las que de verdad se van a pedir (las semanas y los clanes ya en caché no). Una lectura nueva de entrada se agrega aquí. */
 function prepararLecturasDeEntrada(){
@@ -2020,6 +2225,9 @@ function aplicarVisibilidadPorFunciones(){
   // 5-nov-2026 (§PF368): lo mismo para vetar un clan desde «Buscar clan».
   document.getElementById('clanVetarPastillaBox').style.display = puedeVetar ? '' : 'none';
   document.getElementById('clanVetarBox').style.display = puedeVetar ? '' : 'none';
+  // PF700: «Faltas y permisos» solo con la función «Permisos y justificaciones»; el backend lo vuelve a validar en _webAdminFaltas().
+  const cardFaltas = document.getElementById('cardFaltas');
+  if(cardFaltas) cardFaltas.style.display = funciones.indexOf('Permisos y justificaciones') !== -1 ? '' : 'none';
 }
 
 /**
@@ -9320,6 +9528,7 @@ document.getElementById('btnVetar').addEventListener('click', () => conBotonOcup
     msgEl.innerHTML = `<div class="msg msg-error">Error de conexión: ${esc(err.message)}</div>`;
   }
 }));
+
 </script>
 </body>
 </html>
