@@ -6446,8 +6446,13 @@ function precargarGridCR(tipo, porClan){
 function etiquetaParCR(p){
   const idTxt = p.idAscenso || p.idDescenso || '';
   const m = idTxt.match(/^[AD]_(\d+)_(?:S_)?(\d+)_(?:N_)?(\d+)$/); // acepta «A_005_1_01» (formato anterior) y «A_05_S_01_N_01» (PF286)
+  // «Temporada 40 · dic 2026»: el mes sale de la temporada de Supercell («AAAA-MM») que manda el backend; sin ese dato queda solo el número.
+  const temporadaConMes = t => {
+    const sc = String((p.mesesSupercell && p.mesesSupercell[t]) || '').match(/^(\d{4})-(\d{2})$/);
+    return sc ? `Temporada ${t} · ${MESES_ES_ABR[Number(sc[2]) - 1]} ${sc[1]}` : `Temporada ${t}`;
+  };
   const cabecera = m
-    ? `Temporada ${Number(m[1])} - Semana ${Number(m[2])} - Registro ${Number(m[3])}`
+    ? `${temporadaConMes(Number(m[1]))} - Semana ${Number(m[2])} - Registro ${Number(m[3])}`
     : (idTxt || 'Corrida sin identificar');
 
   const porTemporada = new Map();
@@ -6472,7 +6477,7 @@ function etiquetaParCR(p){
     .map(t => {
       const semanas = porTemporada.get(t).sort((a, b) => a - b);
       const rango = semanas.length > 1 ? `${semanas[0]}-${semanas[semanas.length - 1]}` : `${semanas[0]}`;
-      return `Temporada ${t} - Semanas (${rango})`;
+      return `${temporadaConMes(t)} - Semanas (${rango})`;
     });
 
   const evaluacion = bloques.length === 1
