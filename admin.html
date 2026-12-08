@@ -359,6 +359,8 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
      ABAJO (ver activarBarraScrollTabla(), assets/js/ui/tables.js). */
   .tabla-propuestas-cr-wrap th, .tabla-propuestas-cr-wrap td{white-space:nowrap;}
   .tabla-propuestas-cr-wrap td:last-child{white-space:normal; min-width:320px;}
+  /* §PF692: filas del desglose por clan, más chicas y sin la línea superior, para que se lean como parte de la fila del jugador. */
+  .tabla-propuestas-cr-wrap tr.fila-desglose-clan-cr td{font-size:13px; border-top:0; padding-top:2px; padding-bottom:4px;}
   /* Tablas de la rama «verificar» (28-oct-2026, pedido de la usuaria): encabezado y celdas centrados en horizontal y en vertical, salvo el contenido de la columna Nombre, que va a la izquierda (también centrado en vertical). Va en una clase aparte para no tocar la tabla de «Ver propuestas», que comparte .tabla-propuestas-cr-wrap. */
   .tabla-verificacion-cr th, .tabla-verificacion-cr td{text-align:center; vertical-align:middle;}
   .tabla-verificacion-cr td:first-child{text-align:left;}
@@ -7821,7 +7823,27 @@ function _filaPropuestaCR(p, i){
       <td>${_celdaUmbralCR(p.fameProm, p.umbralPuntaje, p.cumplePuntaje)}</td>
       <td>${_celdaUmbralCR((p.barcosSuma !== undefined && p.barcosSuma !== null) ? p.barcosSuma : p.barcosProm, p.umbralBarcos, p.cumpleBarcos)}</td>
       <td>${esc(p.detalle)}</td>
-    </tr>`;
+    </tr>${_filasDesgloseClanesCR(p)}`;
+}
+
+/* Desglose por clan (8-dic-2026, §PF692; pedido de la usuaria): si la cuenta jugó en 2 o más clanes Terna en las semanas evaluadas, el backend manda
+   p.desgloseClanes y aquí se pinta una fila por clan bajo la suya, sea cual sea el clan que se esté revisando. Ataques y Medallas son el promedio por
+   semana jugada en ESE clan; Barcos, la suma. La fila del jugador sigue siendo la que decide (ya suma todos los clanes). */
+function _filasDesgloseClanesCR(p){
+  if(!p || !Array.isArray(p.desgloseClanes) || p.desgloseClanes.length < 2) return '';
+  return p.desgloseClanes.map(d => `
+    <tr class="fila-desglose-clan-cr">
+      <td></td>
+      <td class="text-dim">↳ en ${esc(d.clan)}</td>
+      <td></td>
+      <td>${d.clan ? enlaceClan(d.clan, { tag: d.clanTag }) : '—'}</td>
+      <td></td>
+      <td></td>
+      <td title="Promedio por semana jugada en este clan">${esc(_round1CR(d.ataquesProm))}</td>
+      <td title="Promedio por semana jugada en este clan">${esc(_round1CR(d.fameProm))}</td>
+      <td title="Suma de ataques a barcos en este clan">${esc(d.barcos)}</td>
+      <td class="text-dim">${esc(d.texto || '')}</td>
+    </tr>`).join('');
 }
 
 /* Modal «Cambios de rango anteriores» de la tabla de propuestas (21-nov-2026, PF286 punto 17 (a); pedido de la usuaria del 28-oct-2026).
@@ -7953,7 +7975,10 @@ function _tablaPropuestasCR(propuestas, diagnostico){
     return avisoDiagnostico || '<div class="empty">Sin propuestas -- nadie del roster activo cumple ni deja de cumplir los requisitos de arriba.</div>';
   }
   const propuestasOrdenadas = _ordenarPropuestasCR(propuestas);
-  return `${avisoDiagnostico}${_resumenPropuestasCR(propuestasOrdenadas)}<div class="tabla-propuestas-cr-wrap" style="overflow-x:auto;"><table>
+  const notaDesglose = propuestasOrdenadas.some(p => Array.isArray(p.desgloseClanes) && p.desgloseClanes.length > 1)
+    ? '<div class="text-dim" style="font-size:13px; margin-bottom:8px;">Las filas «↳ en …» muestran, para quien jugó en más de un clan Terna en las semanas evaluadas, su desempeño en cada clan (Ataques y Medallas: promedio por semana jugada en ese clan; Barcos: suma). La fila del jugador suma todos los clanes y es la que se compara con los requisitos.</div>'
+    : '';
+  return `${avisoDiagnostico}${_resumenPropuestasCR(propuestasOrdenadas)}${notaDesglose}<div class="tabla-propuestas-cr-wrap" style="overflow-x:auto;"><table>
     <thead><tr><th scope="col">N°</th><th scope="col">Nombre</th><th scope="col">Tag</th><th scope="col">Clan</th><th scope="col">Rango actual</th><th scope="col">Tipo</th><th scope="col">Ataques</th><th scope="col">Medallas</th><th scope="col" title="Suma de ataques a barcos de las semanas evaluadas / máximo permitido">Barcos</th><th scope="col">Detalle</th></tr></thead>
     <tbody>${propuestasOrdenadas.map((p, i) => _filaPropuestaCR(p, i)).join('')}</tbody>
   </table></div>`;

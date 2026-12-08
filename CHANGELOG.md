@@ -12,6 +12,10 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 **Los pendientes del frontend ya no se llevan aquí: están en `Pendientes.md` del repo `Backend`** (grupo C, «Solo falta probar en navegador o celular», y los de Apps Script que también tocan a `Web`). Al abrir uno nuevo se agrega allí con su `§PF`; al cerrarlo se borra de allí y se anota en su sección del contexto. La lista anterior de esta sección (93 entradas) sigue en git: `git show 3c35049:CHANGELOG.md`. `[→ Contexto_Base_Web.md §PF547]`
 
+## 08-dic-2026
+
+- **`admin.html` (`_filaPropuestaCR()`, `_filasDesgloseClanesCR()`, `_tablaPropuestasCR()`):** en «Ver propuestas», quien jugó en 2 o más clanes Terna en las semanas evaluadas lleva bajo su fila una fila «↳ en …» por clan (Ataques y Medallas: promedio por semana jugada en ese clan; Barcos: suma), sea cual sea el clan que se revise. Prueba nueva: `test/cambio-rango-desglose-clanes-dom.test.js`. `sw.js` v387. [→ Contexto_Base_Web.md §PF692]
+
 ## 07-dic-2026
 
 - **`admin.html` (`etiquetaParCR()`):** la etiqueta del par de cambio de rango muestra el mes de cada temporada («Temporada 40 · dic 2026»); `sw.js` v386 (§PF687).
