@@ -87,7 +87,7 @@ function estadoAtaquesFilaSemanal(f, colHoy, enCurso){
 }
 function claseCeldaCA(n){ return n >= 4 ? 'ai-cell ai-cell-full' : (n > 0 ? 'ai-cell ai-cell-part' : 'ai-cell ai-cell-zero'); }
 /* celdasMegacategoria(m, gpClase, conColor, keyPrefix) Historial en CHANGELOG.md. */
-function celdasMegacategoria(m, gpClase, conColor, keyPrefix, opc, colHoy){
+function celdasMegacategoria(m, gpClase, conColor, keyPrefix, opc, colHoy, enCurso){
   // NUEVO (05-oct-2026): `opc` = letras de días en que el clan ya había cruzado la meta (atacar era opcional). Solo cambia el color de un 0 en esa celda; el valor no se altera.
   const diasOpc = Array.isArray(opc) ? opc : [];
   // FIX (05-oct-2026, pedido usuario): `null` = el jugador NO estuvo en el clan ese día -> celda VACÍA (no 0). El 0 queda solo para "estuvo y no atacó". `undefined` (otras fuentes, p. ej. Inactivos) se sigue leyendo como 0.
@@ -95,7 +95,9 @@ function celdasMegacategoria(m, gpClase, conColor, keyPrefix, opc, colHoy){
   const j = val(m?.j), v = val(m?.v), s = val(m?.s), d = val(m?.d), total = val(m?.total);
   // NUEVO (23-oct-2026, tanda 6): `colHoy` = clave ('j','v','s','d') de la columna del día de hoy; solo vale en las cuadrículas con keyPrefix (Valores diarios), no en Inactivos. [→ Contexto_Base_Web.md §PF176]
   const hoy = (k) => keyPrefix && colHoy === k ? ' ai-hoy' : '';
-  const claseDia = (k, n) => `${gpClase} ${conColor ? claseCeldaCA(n) : 'ai-num'}${hoy(k)}`;
+  // NUEVO (08-dic-2026, pedido de la usuaria; §PF696): en Valores diarios, un 0 de un día obligatorio ya cerrado va en rojo (la cuenta es reemplazable). El día en curso (`enCurso` y columna de hoy) todavía puede atacar.
+  const falta = (k, n) => conColor && keyPrefix && n === 0 && !(enCurso && colHoy === k) ? ' ai-cell-falta' : '';
+  const claseDia = (k, n) => `${gpClase} ${conColor ? claseCeldaCA(n) : 'ai-num'}${falta(k, n)}${hoy(k)}`;
   const claseTotal = `${gpClase} ai-total ${conColor && total >= 16 ? 'ai-total-full' : ''}`;
   const dc = (k, x) => keyPrefix ? ` data-col="${keyPrefix}-${k}" data-raw="${x === null ? '' : esc(String(x))}"` : '';
   const celdaDia = (k, n) => {

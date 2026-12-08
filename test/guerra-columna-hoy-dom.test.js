@@ -206,3 +206,18 @@ test('filaSubEncabezadosSemanas: solo el encabezado de la semana marcada lleva .
   r.innerHTML = T.filaSubEncabezadosSemanas('ai-grp-pje', 'pje', SEMANAS, 'Prom', null);
   assert.equal(r.querySelectorAll('.ai-hoy, [aria-current]').length, 0);
 });
+
+test('celdasMegacategoria: el 0 de un día obligatorio cerrado va en rojo (.ai-cell-falta); no el opcional, el día en curso, medallas ni Inactivos', () => {
+  const { T, window } = montar();
+  const fila = window.document.getElementById('f');
+  const m = { j: 0, v: 0, s: 0, d: null, total: 0 };
+  const rojas = () => [...fila.querySelectorAll('.ai-cell-falta')].map(td => td.getAttribute('data-col'));
+  fila.innerHTML = T.celdasMegacategoria(m, 'ai-grp-atq', true, 'atq', ['v'], 's', true);
+  assert.deepEqual(rojas(), ['atq-j']);
+  fila.innerHTML = T.celdasMegacategoria(m, 'ai-grp-atq', true, 'atq', [], 's', false);
+  assert.deepEqual(rojas(), ['atq-j', 'atq-v', 'atq-s'], 'en entrenamiento la columna marcada ya cerró');
+  fila.innerHTML = T.celdasMegacategoria(m, 'ai-grp-pje', false, 'pje', [], null, false);
+  assert.equal(rojas().length, 0);
+  fila.innerHTML = T.celdasMegacategoria(m, 'ai-grp-atq', true);
+  assert.equal(fila.querySelectorAll('.ai-cell-falta').length, 0);
+});
