@@ -3219,7 +3219,27 @@ function reordenarTarjetasIngresos(){
   if (nuevas.length !== tarjetas.length || nuevas.every((c, k) => c === tarjetas[k])) return;
   const foco = document.activeElement;
   const teniaFoco = !!(foco && grid.contains(foco));
-  grid.append(...nuevas);
+  // 7-dic-2026 (pedido de la usuaria, §PF680): al desmarcar a un miembro la página saltaba a la primera fila de tarjetas. Antes se hacía grid.append(...nuevas), que saca y vuelve a meter TODAS las tarjetas (también la del checkbox con foco) y Chromium del celular manda el scroll arriba (medido: scrollY 7567 → 2365 con 36 tarjetas). Ahora solo se mueven las tarjetas que cambian de sitio: las que ya van en orden relativo (la subsecuencia creciente más larga de sus posiciones actuales) no se tocan. Desmarcar una tarjeta mueve solo esa. [→ Contexto_Base_Web.md §PF680]
+  const posActual = new Map(tarjetas.map((c, i) => [c, i]));
+  const secuencia = nuevas.map(c => posActual.get(c));
+  // Índices (dentro de `secuencia`, sin valores repetidos) de una subsecuencia estrictamente creciente de longitud máxima. Va aquí dentro (sin helper de nivel superior) porque las pruebas extraen esta función por nombre.
+  const subsecuenciaCreciente = v => {
+    const colas = [], previo = new Array(v.length).fill(-1);
+    for (let i = 0; i < v.length; i++){
+      let lo = 0, hi = colas.length;
+      while (lo < hi){ const m = (lo + hi) >> 1; if (v[colas[m]] < v[i]) lo = m + 1; else hi = m; }
+      if (lo > 0) previo[i] = colas[lo - 1];
+      colas[lo] = i;
+    }
+    const res = [];
+    for (let i = colas.length ? colas[colas.length - 1] : -1; i >= 0; i = previo[i]) res.push(i);
+    return res;
+  };
+  const quedan = new Set(subsecuenciaCreciente(secuencia));
+  for (let k = nuevas.length - 1; k >= 0; k--){
+    if (quedan.has(k)) continue;
+    grid.insertBefore(nuevas[k], k + 1 < nuevas.length ? nuevas[k + 1] : null);
+  }
   if (teniaFoco && document.activeElement !== foco && typeof foco.focus === 'function') foco.focus({ preventScroll: true });
 }
 
