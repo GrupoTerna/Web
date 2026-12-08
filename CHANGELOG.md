@@ -14,6 +14,7 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 ## 08-dic-2026
 
+- **`admin.html` (`_listaCambiosCorridaCR()`, `_tablaPropuestasCR()`):** «Ver propuestas» de cambio de rango lista debajo de la tabla quiénes ya cambiaron de rango en la corrida (no se les propone otro). Prueba nueva: `test/cambio-rango-cambios-corrida-dom.test.js`; `sw.js` v388 (§PF696).
 - **`admin.html` (`_filaPropuestaCR()`, `_filasDesgloseClanesCR()`, `_tablaPropuestasCR()`):** en «Ver propuestas», quien jugó en 2 o más clanes Terna en las semanas evaluadas lleva bajo su fila una fila «↳ en …» por clan (Ataques y Medallas: promedio por semana jugada en ese clan; Barcos: suma), sea cual sea el clan que se revise. Prueba nueva: `test/cambio-rango-desglose-clanes-dom.test.js`. `sw.js` v387. [→ Contexto_Base_Web.md §PF692]
 
 ## 07-dic-2026

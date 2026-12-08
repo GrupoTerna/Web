@@ -404,7 +404,8 @@
 // v383 (7-dic-2026): directorio.html cambió (CORE_ASSETS) -- ?depurar=saltos ahora anota también quién pide cada movimiento del scroll y los toques (§PF677).
 // v384 (7-dic-2026): assets/js/features/vista-grafica.js cambió (CORE_ASSETS) -- al hacer zoom o pulsar «Últimas 6 temporadas» la gráfica pulsada se queda donde estaba en pantalla, aunque las demás cambien de altura (§PF677).
 // v385 (7-dic-2026): directorio.html cambió (CORE_ASSETS) -- al desmarcar a un miembro de «Ingresos recientes» la página ya no salta a la primera fila de tarjetas: solo se mueve la tarjeta desmarcada (§PF686).
-const CACHE_NAME = 'terna-static-v387';
+// v388 (8-dic-2026): admin.html cambió -- «Ver propuestas» de cambio de rango lista quiénes ya cambiaron de rango en la corrida (§PF696).
+const CACHE_NAME = 'terna-static-v388';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y
