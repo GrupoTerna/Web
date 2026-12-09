@@ -756,6 +756,36 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       <div id="ceLista"></div>
     </div>
 
+    <!-- PF711 (8-dic-2026, pedido de la usuaria): «Jugadores vigilados». Lista de jugadores externos que entran y salen de nuestros clanes: se guarda su clan y su rol, se registra cada cambio, se avisa cuando entran a un clan Terna y, si se pidió, se vetan solos apenas aparecen en el Directorio. Pide webAdminVigilados (cualquier admin la ve); agregar y cambiar opciones exigen la función «Vetar» y el backend lo vuelve a validar. Lo que viene del backend se pinta con esc(). -->
+    <div class="card pf-cinta" id="cardVigilados" style="--cinta:url(Im%C3%A1genes/Banners/Fankit/cinta-admin-buscar.webp); margin-top:24px;">
+      <div class="eyebrow">Jugadores vigilados</div>
+      <p class="text-dim" style="font-size:13px; margin:10px 0 14px;">Jugadores que entran y salen de nuestros clanes. Se revisa su clan y su rol cada hora, se anota cada cambio y se avisa aquí cuando entran a un clan Terna. Si se activa «Vetar al entrar», el veto se aplica solo apenas aparezcan en el Directorio.</p>
+      <button type="button" class="btn btn-primary" id="btnCargarVigilados">Cargar lista</button>
+      <div id="vigMsg" aria-live="polite"></div>
+      <div id="vigAgregarBox" style="display:none; margin-top:16px;">
+        <div class="eyebrow" style="font-size:12px;">Vigilar a otro jugador</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+          <input type="text" id="vigTag" aria-label="Tag del jugador a vigilar" placeholder="Tag (#ABC123)" autocomplete="off" style="flex:1 1 140px;">
+          <input type="text" id="vigMotivo" aria-label="Motivo de la vigilancia" placeholder="Motivo" maxlength="200" autocomplete="off" style="flex:2 1 220px;">
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-top:8px;">
+          <label><input type="checkbox" id="vigAvisar" checked> Avisar si entra</label>
+          <label><input type="checkbox" id="vigVetar"> Vetar al entrar</label>
+          <select id="vigRazon" aria-label="Razón del veto">
+            <option value="Conducta inapropiada">Conducta inapropiada</option>
+            <option value="NARANJA x">NARANJA x</option>
+            <option value="Vetado por clan">Vetado por clan</option>
+            <option value="Incumplimiento de ataques">Incumplimiento de ataques</option>
+            <option value="Inactividad prolongada">Inactividad prolongada</option>
+            <option value="Solicitud propia">Solicitud propia</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="btnVigAgregar">Vigilar</button>
+        </div>
+      </div>
+      <div id="vigLista" style="margin-top:16px;"></div>
+      <div id="vigEventos" style="margin-top:16px;"></div>
+    </div>
+
     <!-- PF700 (8-dic-2026, pedido de la usuaria): «Faltas y permisos». Manejo interno, no se muestra a los miembros: solo con la función «Permisos y justificaciones» (aplicarVisibilidadPorFunciones()); el backend lo vuelve a validar en _webAdminFaltas() y _webAdminFaltasDecidir() (62_Justificaciones.gs). Lista por clan los días de guerra sin sus 4 ataques, con temporada, semana y fecha; «Justificado» vuelve opcional solo ese día. También registra a quién no se le pide el celular. -->
     <div class="card pf-cinta" id="cardFaltas" style="display:none; --cinta:url(Im%C3%A1genes/Banners/Fankit/cinta-admin-buscar.webp); margin-top:24px;">
       <div class="eyebrow">Faltas y permisos</div>
@@ -3368,6 +3398,114 @@ function abrirClanDesdeUrl(){
   if(q) abrirClanEnBuscar(q);
 }
 document.getElementById('btnCargarClanesExternos').addEventListener('click', () => conBotonOcupado(document.getElementById('btnCargarClanesExternos'), cargarClanesExternos));
+
+/* 8-dic-2026 (pedido de la usuaria, §PF711): tarjeta «Jugadores vigilados». Pide webAdminVigilados y manda webAdminVigiladoAgregar / webAdminVigiladoActualizar (acciones 'visto', 'opciones' y 'retirar').
+   Todo dato del backend va con esc(); el Tag se normaliza y se codifica antes de entrar en una URL. */
+let _vigDatos = null;
+const VIG_RAZONES = ['Conducta inapropiada', 'NARANJA x', 'Vetado por clan', 'Incumplimiento de ataques', 'Inactividad prolongada', 'Solicitud propia'];
+function _vigMsg(texto, ok){
+  const m = document.getElementById('vigMsg');
+  m.innerHTML = texto ? `<div class="msg ${ok ? 'msg-ok' : 'msg-error'}">${esc(texto)}</div>` : '';
+}
+function _vigFilaHtml(v){
+  const puede = !!(_vigDatos && _vigDatos.puedeAdministrar);
+  const tagUrl = _ceTagUrl(v.tag);
+  const enlace = `<a href="https://royaleapi.com/player/${tagUrl}" target="_blank" rel="noopener noreferrer">${esc(v.nombre || v.tag)}</a>`;
+  const clan = v.clan ? `${esc(v.clan)} (${esc(v.rol || 'sin rol')})` : 'Sin clan';
+  const estado = v.estado === 'Vetado' ? '<strong>Vetado</strong>' : (v.estado === 'Retirado' ? 'Retirado' : 'Vigilando');
+  const aviso = v.aviso ? `<div class="msg msg-error" style="margin:6px 0;">⚠️ Entró a un clan Terna (${esc(v.aviso)}). <button type="button" class="btn btn-ghost" data-vig-accion="visto" data-vig-tag="${esc(v.tag)}">Marcar como visto</button></div>` : '';
+  const nota = v.nota ? `<div class="text-dim" style="font-size:12px;">${esc(v.nota)}</div>` : '';
+  let ctrl = '';
+  if(puede && v.estado === 'Vigilando'){
+    const opciones = VIG_RAZONES.map(r => `<option value="${esc(r)}"${r === v.razon ? ' selected' : ''}>${esc(r)}</option>`).join('');
+    ctrl = `<div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:6px;">
+      <label><input type="checkbox" data-vig-campo="avisar" data-vig-tag="${esc(v.tag)}"${v.avisar ? ' checked' : ''}> Avisar si entra</label>
+      <label><input type="checkbox" data-vig-campo="vetar" data-vig-tag="${esc(v.tag)}"${v.vetar ? ' checked' : ''}> Vetar al entrar</label>
+      <select data-vig-campo="razon" data-vig-tag="${esc(v.tag)}" aria-label="Razón del veto">${opciones}</select>
+      <button type="button" class="btn btn-ghost" data-vig-accion="opciones" data-vig-tag="${esc(v.tag)}">Guardar opciones</button>
+      <button type="button" class="btn btn-ghost" data-vig-accion="retirar" data-vig-tag="${esc(v.tag)}">Dejar de vigilar</button>
+    </div>`;
+  } else {
+    ctrl = `<div class="text-dim" style="font-size:12px;">Avisar si entra: ${v.avisar ? 'sí' : 'no'} · Vetar al entrar: ${v.vetar ? 'sí (' + esc(v.razon) + ')' : 'no'}</div>`;
+  }
+  return `<div class="card" style="margin:8px 0; padding:12px;">
+    <div><strong>${enlace}</strong> <span class="text-dim">${esc(v.tag)}</span> · ${estado}</div>
+    <div>${clan}</div>
+    <div class="text-dim" style="font-size:12px;">${esc(v.motivo)} · desde ${esc(v.alta)}${v.autor ? ' por ' + esc(v.autor) : ''} · última revisión ${esc(v.revision)}</div>
+    ${aviso}${nota}${ctrl}
+  </div>`;
+}
+function pintarVigilados(){
+  const d = _vigDatos;
+  document.getElementById('vigAgregarBox').style.display = d && d.puedeAdministrar ? '' : 'none';
+  const lista = document.getElementById('vigLista');
+  const vig = (d && d.vigilados) || [];
+  lista.innerHTML = vig.length ? vig.map(_vigFilaHtml).join('') : '<div class="empty">Todavía no hay jugadores vigilados.</div>';
+  const ev = (d && d.eventos) || [];
+  document.getElementById('vigEventos').innerHTML = ev.length
+    ? '<div class="eyebrow" style="font-size:12px;">Últimos movimientos</div>' + ev.map(e => `<div class="text-dim" style="font-size:13px; margin-top:4px;">${esc(e.fecha)} · ${esc(e.nombre || e.tag)} · <strong>${esc(e.evento)}</strong>${e.detalle ? ': ' + esc(e.detalle) : ''}</div>`).join('')
+    : '';
+}
+async function cargarVigilados(){
+  const msg = document.getElementById('vigMsg');
+  msg.innerHTML = '<div class="empty">Cargando…</div>';
+  try{
+    const data = await apiGetAuth('webAdminVigilados');
+    if(manejarRespuestaAuth(data)) return;
+    if(!data.ok){ _vigMsg(data.error, false); return; }
+    _vigDatos = data;
+    _vigMsg('', true);
+    pintarVigilados();
+  }catch(err){
+    _vigMsg('Error de conexión: ' + err.message, false);
+  }
+}
+async function _vigEnviar(accion, datos, textoOk){
+  try{
+    const data = await apiPost(accion, { sessionToken: localStorage.getItem(SESSION_KEY), datos: datos });
+    if(manejarRespuestaAuth(data)) return false;
+    if(!data.ok){ _vigMsg(data.error || 'No se pudo guardar.', false); return false; }
+    await cargarVigilados();
+    _vigMsg(textoOk, true);
+    return true;
+  }catch(err){
+    _vigMsg('Error de conexión: ' + err.message, false);
+    return false;
+  }
+}
+async function agregarVigilado(){
+  const tag = normalizarTag(document.getElementById('vigTag').value);
+  const motivo = document.getElementById('vigMotivo').value.trim();
+  if(!tag){ _vigMsg('Escribe el Tag del jugador.', false); return; }
+  if(!motivo){ _vigMsg('Escribe por qué se vigila a este jugador.', false); return; }
+  const ok = await _vigEnviar('webAdminVigiladoAgregar', {
+    tag: tag, motivo: motivo,
+    avisar: document.getElementById('vigAvisar').checked,
+    vetar: document.getElementById('vigVetar').checked,
+    razon: document.getElementById('vigRazon').value
+  }, 'Jugador agregado a la vigilancia.');
+  if(ok){ document.getElementById('vigTag').value = ''; document.getElementById('vigMotivo').value = ''; }
+}
+async function accionVigilado(btn){
+  const tag = btn.getAttribute('data-vig-tag');
+  const accion = btn.getAttribute('data-vig-accion');
+  const caja = btn.closest('.card');
+  if(accion === 'retirar' && !window.confirm('¿Dejar de vigilar a este jugador?')) return;
+  const datos = { tag: tag, accion: accion };
+  if(accion === 'opciones' && caja){
+    datos.avisar = caja.querySelector('[data-vig-campo="avisar"]').checked;
+    datos.vetar = caja.querySelector('[data-vig-campo="vetar"]').checked;
+    datos.razon = caja.querySelector('[data-vig-campo="razon"]').value;
+  }
+  await _vigEnviar('webAdminVigiladoActualizar', datos, accion === 'visto' ? 'Aviso marcado como visto.' : (accion === 'retirar' ? 'Jugador retirado de la vigilancia.' : 'Opciones guardadas.'));
+}
+document.getElementById('btnCargarVigilados').addEventListener('click', () => conBotonOcupado(document.getElementById('btnCargarVigilados'), cargarVigilados));
+document.getElementById('btnVigAgregar').addEventListener('click', () => conBotonOcupado(document.getElementById('btnVigAgregar'), agregarVigilado));
+document.getElementById('vigLista').addEventListener('click', e => {
+  const b = e.target.closest('button[data-vig-accion]');
+  if(b) conBotonOcupado(b, () => accionVigilado(b));
+});
+/* fin PF711 */
 document.getElementById('ceFiltroTexto').addEventListener('input', () => pintarClanesExternos());
 document.getElementById('ceSoloActivos').addEventListener('change', () => pintarClanesExternos());
 // Al cambiar el criterio, el sentido vuelve al natural: nombre y Tag de A a Z; cantidades de mayor a menor.
