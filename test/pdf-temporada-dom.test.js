@@ -493,3 +493,19 @@ test('la hoja va vertical si no se muestra Barcos y horizontal si se muestra (§
   assert.match(w.document.getElementById('pdfTemporadaPagina').textContent, /A4 portrait/);
   w.dispatchEvent(new w.Event('afterprint'));
 });
+
+test('el contenedor lleva la orientación y el CSS centra el bloque en vertical con un alto mínimo por orientación (§PF726)', () => {
+  const w = cargar();
+  w.__m.registrarPdfTemporada(opc());
+  w.__m.imprimirPdfTemporada('Terna', 'activos');
+  assert.equal(w.document.getElementById('pdfTemporadaImpresion').dataset.orientacion, 'landscape');
+  w.dispatchEvent(new w.Event('afterprint'));
+  w.__m.registrarPdfTemporada(sinBarcos());
+  w.__m.imprimirPdfTemporada('Terna', 'activos');
+  assert.equal(w.document.getElementById('pdfTemporadaImpresion').dataset.orientacion, 'portrait');
+  w.dispatchEvent(new w.Event('afterprint'));
+  const css = fs.readFileSync(path.join(raiz, 'assets/styles.css'), 'utf8');
+  assert.match(css, /body\.imprimiendo-pdf-temporada #pdfTemporadaImpresion\{display:flex;flex-direction:column;justify-content:center;/);
+  assert.match(css, /#pdfTemporadaImpresion\[data-orientacion="portrait"\]\{min-height:280mm;\}/);
+  assert.match(css, /#pdfTemporadaImpresion\[data-orientacion="landscape"\]\{min-height:193mm;\}/);
+});

@@ -209,6 +209,7 @@ function imprimirPdfTemporada(clanNombre, estado, modo){
   const cont = document.createElement('div');
   cont.id = PDF_TEMPORADA_ID;
   cont.className = 'pdf-temporada-print';
+  cont.dataset.orientacion = _pdfOrientacion(opc); // §PF726: el CSS centra el bloque en vertical según el alto útil de la hoja
   cont.innerHTML = htmlPdfTemporada(opc);
   const pagina = document.createElement('style');
   pagina.id = PDF_TEMPORADA_PAGINA_ID;
