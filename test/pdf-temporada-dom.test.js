@@ -44,7 +44,7 @@ const jugadores = {
 };
 const opc = () => ({
   clanes: Object.keys(jugadores).map(nombre => ({ nombre, filas: jugadores[nombre] })),
-  semanas: ['Sem 1', 'Sem 2'], temporada: '39', umbral: 16,
+  semanas: ['Sem 1', 'Sem 2'], temporada: '39', anio: 2026, mes: 11, umbral: 16,
 });
 function tabla(w) {
   const d = new w.DOMParser().parseFromString('<body>' + w.__m.htmlPdfTemporada(opc()) + '</body>', 'text/html');
@@ -185,10 +185,22 @@ test('con un solo clan el título del archivo y el encabezado llevan el nombre d
   assert.match(w.__m.tituloPdfTemporada(uno), /^Guerra - Terna 2 - Temporada 39 - Sem 1 a Sem 2 - \d{4}-\d{2}-\d{2}$/);
   const d = new w.DOMParser().parseFromString('<body>' + w.__m.htmlPdfTemporada(uno) + '</body>', 'text/html');
   assert.match(d.querySelector('h1').textContent, /^Control de guerra - Terna 2$/);
-  assert.match(d.querySelector('.pdf-t-temp').textContent, /^Temporada 39 \(\d{4} - [a-zñ]+\) · Semanas 1-2$/);
+  assert.match(d.querySelector('.pdf-t-temp').textContent, /^Temporada 39 \(2026 - dic\) · Semanas 1-2$/);
   assert.match(d.querySelector('.pdf-t-nota').textContent, /1 jugador\(es\).*La celda vacía es una semana/);
   // orden de las 4 filas: título, temporada, leyenda, nota
   assert.deepEqual([...d.querySelector('.pdf-t-banner').children].map(e => e.tagName + '.' + (e.className || '').split(' ').pop()), ['H1.', 'P.pdf-t-temp', 'P.pdf-t-leyendas', 'P.pdf-t-nota']);
+});
+
+test('el año y el mes de la temporada salen de lo que manda el backend; sin ellos no se inventan', () => {
+  const w = cargar();
+  const texto = (extra) => {
+    const d = new w.DOMParser().parseFromString('<body>' + w.__m.htmlPdfTemporada(Object.assign(opc(), extra)) + '</body>', 'text/html');
+    return d.querySelector('.pdf-t-temp').textContent;
+  };
+  assert.equal(texto({ anio: 2027, mes: 0 }), 'Temporada 39 (2027 - ene) · Semanas 1-2');
+  assert.equal(texto({ anio: 2026, mes: 4 }), 'Temporada 39 (2026 - may) · Semanas 1-2');
+  assert.equal(texto({ anio: undefined, mes: undefined }), 'Temporada 39 · Semanas 1-2');
+  assert.equal(texto({ anio: 2026, mes: 12 }), 'Temporada 39 · Semanas 1-2'); // mes fuera de 0 a 11
 });
 
 test('botonPdfClanTemporada escapa el nombre del clan y lo deja en data-pdf-clan', () => {
@@ -262,7 +274,7 @@ const jugadoresDiarios = {
 };
 const opcDiario = () => ({
   clanes: Object.keys(jugadoresDiarios).map(nombre => ({ nombre, filas: jugadoresDiarios[nombre] })),
-  semanas: ['J', 'V', 'S', 'D'], temporada: '39', etiqueta: 'Semana 2',
+  semanas: ['J', 'V', 'S', 'D'], temporada: '39', anio: 2026, mes: 11, etiqueta: 'Semana 2',
 });
 
 test('diario: las columnas son J, V, S, D y Total en cada grupo, y las celdas siguen los colores del día', () => {
@@ -279,7 +291,7 @@ test('diario: las columnas son J, V, S, D y Total en cada grupo, y las celdas si
   assert.equal(ana.children[15].textContent, '1,500'); // Medallas (tercer grupo): sin color y con separador de miles
   assert.match(w.__tituloAlImprimir, /^Guerra - Terna - Activos - Temporada 39 - Valores diarios - Semana 2 - \d{4}-\d{2}-\d{2}$/);
   assert.match(raiz.querySelector('h1').textContent, /^Control de guerra - Terna$/);
-  assert.match(raiz.querySelector('.pdf-t-temp').textContent, /^Temporada 39 \(\d{4} - [a-zñ]+\) · Valores diarios · Semana 2 · Activos$/);
+  assert.match(raiz.querySelector('.pdf-t-temp').textContent, /^Temporada 39 \(2026 - dic\) · Valores diarios · Semana 2 · Activos$/);
   assert.match(raiz.querySelector('.pdf-t-nota').textContent, /^Días de guerra: J, V, S, D · /);
   w.dispatchEvent(new w.Event('afterprint'));
 });

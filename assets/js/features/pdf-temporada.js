@@ -14,7 +14,7 @@ let _pdfTemporadaDatos = null;
 let _pdfDiariosDatos = null; // 3-dic-2026 (§PF599 punto 10): lo mismo para «Valores diarios» (modo 'diario': columnas J, V, S, D y Total)
 let _pdfTemporadaLimpiar = null;
 
-/** Los datos que usan los botones; guerra.html los registra cada vez que pinta «Valores semanales». `opc`: { clanes:[{ nombre, filas }], semanas:[etiquetas], temporada, umbral }. */
+/** Los datos que usan los botones; guerra.html los registra cada vez que pinta «Valores semanales». `opc`: { clanes:[{ nombre, filas }], semanas:[etiquetas], temporada, anio, mes, umbral } (`anio` y `mes` 0 a 11 son los de la temporada, de los selectores del backend). */
 function registrarPdfTemporada(opc, modo){
   const datos = opc && Array.isArray(opc.clanes) && Array.isArray(opc.semanas) && opc.semanas.length ? opc : null;
   if (modo === 'diario') _pdfDiariosDatos = datos ? Object.assign({}, datos, { modo:'diario' }) : null; // en modo diario `semanas` son las columnas de los días ['J','V','S','D'] y `etiqueta` la semana elegida
@@ -80,12 +80,11 @@ function _pdfCeldaResumen(m){
   const claseCol = m && PDF_COLOR_SEMANA[m.colTotal];
   return `<td class="pdf-t-res${claseCol ? ' ' + claseCol : ''}">${x === null ? '' : esc(fmtNum(x))}</td>`;
 }
-/** «2026 - dic» (año y mes de hoy en Lima) para la segunda fila del encabezado; vacío si el navegador no sabe dar la hora de Lima. */
-function _pdfMesAnio(){
-  try{
-    const f = (op) => new Date().toLocaleDateString('es-PE', Object.assign({ timeZone:'America/Lima' }, op));
-    return f({ year:'numeric' }) + ' - ' + f({ month:'short' }).replace(/\./g, '').toLowerCase();
-  }catch(e){ return ''; }
+/** «2026 - dic» a partir del año y el mes (0 a 11) de la temporada que manda el backend (`opc.anio`, `opc.mes`: el mes de su primer lunes, el mismo con que Supercell nombra la temporada, §PF722); vacío si no vienen. */
+const PDF_MESES_ABREV = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+function _pdfMesAnio(anio, mes){
+  const a = Number(anio), m = Number(mes);
+  return Number.isInteger(a) && a > 2000 && Number.isInteger(m) && m >= 0 && m <= 11 ? a + ' - ' + PDF_MESES_ABREV[m] : '';
 }
 /** «Semanas 1-5» (o «Semana 3», «Semanas 1, 2, 4») a partir de las etiquetas «Sem 1»…; si alguna no tiene ese formato, las deja tal cual. */
 function _pdfRangoSemanas(semanas){
@@ -147,7 +146,7 @@ function htmlPdfTemporada(opc){
         + grupoLey('Barcos', [pto('pdf-t-azul', 'azul', 'en el límite'), pto('pdf-t-cero', 'rojo', 'excedido')])
       : grupoLey('Ataques', [pto('pdf-t-full', 'verde', 'semana completa'), pto('pdf-t-parc', 'amarillo', 'ataques parciales'), pto('pdf-t-cero', 'rojo', 'no atacó'), pto('pdf-t-opc', 'gris', 'el clan ya había cruzado la meta y atacar era opcional')])) + '</p>';
   // 9-dic-2026 (§PF722, pedido de la usuaria): el encabezado se ordena en 4 filas, de lo general a lo detallado: 1) «Control de guerra - <clan>», 2) temporada con año y mes y las semanas (o «Valores diarios» y la semana elegida) y el estado, 3) la leyenda de colores, 4) la nota de la celda vacía con el total de jugadores y la fecha.
-  const mesAnio = _pdfMesAnio();
+  const mesAnio = _pdfMesAnio(opc.anio, opc.mes);
   const temporadaTxt = opc.temporada ? 'Temporada ' + esc(opc.temporada) + (mesAnio ? ' (' + esc(mesAnio) + ')' : '') : esc(mesAnio);
   const periodoTxt = diario ? 'Valores diarios' + (opc.etiqueta ? ' · ' + esc(opc.etiqueta) : '') : esc(_pdfRangoSemanas(semanas));
   const filaTemporada = [temporadaTxt, periodoTxt].filter(Boolean).join(' · ') + (PDF_ESTADOS[opc.estado] ? ' · ' + PDF_ESTADOS[opc.estado] : '');
