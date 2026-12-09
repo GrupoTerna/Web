@@ -318,3 +318,23 @@ test('diario: el clic en el botón de Valores diarios imprime el diario', () => 
   assert.match(w.document.querySelector('#pdfTemporadaImpresion h1').textContent, /Valores diarios/);
   w.dispatchEvent(new w.Event('afterprint'));
 });
+
+// 8-dic-2026 (§PF716, pedido de la usuaria): el color del rango rellena de N.º a Clan; la columna Clan va centrada; la tabla se ajusta al contenido y el resplandor fijo del sitio no se imprime.
+test('el color del rango cubre las cinco primeras celdas de cada fila', () => {
+  const w = cargar();
+  w.__m.registrarPdfTemporada(opc());
+  w.__m.imprimirPdfTemporada('Terna', 'activos');
+  const fila = w.document.querySelector('#pdfTemporadaImpresion tbody tr');
+  const celdas = [...fila.children].slice(0, 5);
+  assert.equal(celdas.length, 5);
+  celdas.forEach(c => assert.ok(c.classList.contains('pdf-t-lider'), c.className));
+  assert.equal(fila.children[5].classList.contains('pdf-t-lider'), false);
+  w.dispatchEvent(new w.Event('afterprint'));
+});
+
+test('el CSS de impresión: Clan centrado, ancho al contenido y sin el resplandor fijo del sitio', () => {
+  const css = fs.readFileSync(path.join(raiz, 'assets/styles.css'), 'utf8');
+  assert.match(css, /#pdfTemporadaImpresion \.pdf-t td\.pdf-t-clan\{text-align:center;\}/);
+  assert.match(css, /#pdfTemporadaImpresion \.pdf-t\{border-collapse:collapse;width:auto;/);
+  assert.match(css, /body\.imprimiendo-pdf-temporada::before,body\.imprimiendo-pdf-temporada::after\{display:none !important;/);
+});

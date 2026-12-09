@@ -115,7 +115,8 @@ function htmlPdfTemporada(opc){
       n++;
       const nombre = esc(f.nombre || f.tag || '—') + (f.activo === false ? ' <span class="pdf-t-inact">(inactivo)</span>' : '');
       const celdas = grupos.map(g => semanas.map((s, i) => diario ? _pdfCeldaDia(f[g.clave], String(s).toLowerCase(), g.color) : _pdfCeldaSemana(f[g.clave], i, g.color, umbral)).join('') + _pdfCeldaResumen(f[g.clave])).join('');
-      filas.push(`<tr><td class="pdf-t-n">${n}</td><td class="pdf-t-tag">${esc(f.tag || '')}</td><td class="pdf-t-nom">${nombre}</td><td class="${PDF_CLASE_RANGO[f.rango] || ''}">${esc(f.rango || '—')}</td><td class="pdf-t-clan">${esc(c.nombre)}</td>${celdas}</tr>`);
+      const cr = PDF_CLASE_RANGO[f.rango] || ''; // 8-dic-2026: el color del rango rellena de N.º a Clan, no solo la celda Rango
+      filas.push(`<tr><td class="pdf-t-n ${cr}">${n}</td><td class="pdf-t-tag ${cr}">${esc(f.tag || '')}</td><td class="pdf-t-nom ${cr}">${nombre}</td><td class="${cr}">${esc(f.rango || '—')}</td><td class="pdf-t-clan ${cr}">${esc(c.nombre)}</td>${celdas}</tr>`);
     });
   });
   const nombreUnico = opc.clanes.length === 1 && opc.clanes[0].nombre ? ' · ' + esc(opc.clanes[0].nombre) : '';
