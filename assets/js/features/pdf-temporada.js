@@ -45,6 +45,8 @@ function _pdfDiasOpc(m, i){
   return Math.max(0, Math.min(4, c));
 }
 const PDF_COLOR_SEMANA = { a:'pdf-t-azul', m:'pdf-t-parc', r:'pdf-t-cero' };
+// §PF727: las columnas de temporada (Total y Prom) llevan el mismo color del backend, pero en la letra y no en la celda, para distinguirlas de las semanales.
+const PDF_LETRA_TEMPORADA = { a:'pdf-t-letra-azul', m:'pdf-t-letra-parc', r:'pdf-t-letra-cero' };
 const PDF_CLASE_RANGO = { 'Líder':'pdf-t-lider', 'Colíder':'pdf-t-colider', 'Veterano':'pdf-t-veterano', 'Miembro':'pdf-t-miembro' };
 /** Celda de una semana. Ataques (conColor) usa los mismos criterios que la pantalla: verde desde el umbral (que baja 4 por cada día opcional), amarillo parcial,
  * rojo el 0 y gris el 0 de una semana con los 4 días opcionales (el clan ya había cruzado la meta: no hacía falta atacar). `null` = no estuvo: vacía. */
@@ -77,7 +79,7 @@ function _pdfCeldaDia(m, clave, conColor){
 }
 function _pdfCeldaResumen(m){
   const x = _pdfNumONull(m && (m.resumen ?? m.total ?? m.prom));
-  const claseCol = m && PDF_COLOR_SEMANA[m.colTotal];
+  const claseCol = m && PDF_LETRA_TEMPORADA[m.colTotal];
   return `<td class="pdf-t-res${claseCol ? ' ' + claseCol : ''}">${x === null ? '' : esc(fmtNum(x))}</td>`;
 }
 /** «2026 - dic» a partir del año y el mes (0 a 11) de la temporada que manda el backend (`opc.anio`, `opc.mes`: el mes de su primer lunes, el mismo con que Supercell nombra la temporada, §PF722); vacío si no vienen. */
@@ -184,7 +186,9 @@ function htmlPdfTemporada(opc){
   const periodoTxt = diario ? 'Valores diarios' + (opc.etiqueta ? ' · ' + esc(opc.etiqueta) : '') : esc(_pdfRangoSemanas(semanas));
   const filaTemporada = [temporadaTxt, periodoTxt].filter(Boolean).join(' · ') + (PDF_ESTADOS[opc.estado] ? ' · ' + PDF_ESTADOS[opc.estado] : '');
   const notaVacia = diario ? 'La celda vacía es un día en que el jugador no estuvo en el clan o que aún no se juega.' : 'La celda vacía es una semana en que el jugador no estuvo en el clan o que aún no se juega.';
-  const notaResumen = filasVisibles.length ? (diario ? 'La fila «Resumen» suma cada columna.' : 'La fila «Resumen» suma cada columna de Ataques' + (barcosTodoCero ? '' : ' y Barcos') + ' y promedia las Medallas por jugador.') : '';
+  const hayLetraTemporada = filasVisibles.some(f => grupos.some(g => f[g.clave] && PDF_LETRA_TEMPORADA[f[g.clave].colTotal]));
+  const notaLetra = hayLetraTemporada ? 'En Total y Prom el color va en la letra, no en la celda.' : '';
+  const notaResumen = notaLetra + (notaLetra && filasVisibles.length ? ' ' : '') + (filasVisibles.length ? (diario ? 'La fila «Resumen» suma cada columna.' : 'La fila «Resumen» suma cada columna de Ataques' + (barcosTodoCero ? '' : ' y Barcos') + ' y promedia las Medallas por jugador.') : '');
   const cabecera = `<h1>Control de guerra${nombreUnico ? ' - ' + nombreUnico : ''}</h1>`
     + `<p class="pdf-t-sub pdf-t-temp">${filaTemporada}</p>`
     + leyenda

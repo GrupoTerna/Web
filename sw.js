@@ -425,7 +425,8 @@
 // v408 (9-dic-2026): assets/js/features/pdf-temporada.js y assets/styles.css cambiaron (CORE_ASSETS) -- PDF de guerra: se ocultan las columnas de Barcos si todo es cero y la de Clan si hay un solo clan, y se agrega la fila de resumen (§PF724).
 // v409 (9-dic-2026): assets/js/features/pdf-temporada.js cambió (CORE_ASSETS) -- PDF de guerra: la hoja va vertical cuando no se muestra Barcos y horizontal cuando sí (§PF725).
 // v410 (9-dic-2026): assets/js/features/pdf-temporada.js y assets/styles.css cambiaron (CORE_ASSETS) -- PDF de guerra: si todo cabe en una hoja, el bloque queda centrado también en vertical (§PF726).
-const CACHE_NAME = 'terna-static-v410';
+// v411 (9-dic-2026): assets/js/features/pdf-temporada.js y assets/styles.css cambiaron (CORE_ASSETS) -- PDF de guerra: el color de Total y Prom (temporada) va en la letra y no en la celda (§PF727).
+const CACHE_NAME = 'terna-static-v411';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

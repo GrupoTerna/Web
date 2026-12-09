@@ -509,3 +509,22 @@ test('el contenedor lleva la orientación y el CSS centra el bloque en vertical 
   assert.match(css, /#pdfTemporadaImpresion\[data-orientacion="portrait"\]\{min-height:280mm;\}/);
   assert.match(css, /#pdfTemporadaImpresion\[data-orientacion="landscape"\]\{min-height:193mm;\}/);
 });
+
+test('Total y Prom llevan el color del backend en la letra y las semanas en la celda (§PF727)', () => {
+  const w = cargar();
+  const o = opc();
+  o.clanes = [{ nombre: 'Terna', filas: [{ tag: '#AAA111', nombre: 'Ana', rango: 'Líder', activo: true,
+    ataques: { semanas: [16, 12], col: ['a', 'm'], total: 28, colTotal: 'a' },
+    barcos: m([2, 1], 3, { colTotal: 'r' }),
+    puntaje: { semanas: [1500, 1200], col: ['a', 'r'], prom: 1350, colTotal: 'm' } }] }];
+  const d = html(w, o);
+  const f = d.querySelector('tbody tr');
+  const c = [...f.children].slice(4); // sin la columna Clan
+  assert.deepEqual(c.slice(0, 3).map(td => td.className), ['pdf-t-azul', 'pdf-t-parc', 'pdf-t-res pdf-t-letra-azul']);
+  assert.equal(c[5].className, 'pdf-t-res pdf-t-letra-cero');
+  assert.deepEqual(c.slice(6, 9).map(td => td.className), ['pdf-t-azul', 'pdf-t-cero', 'pdf-t-res pdf-t-letra-parc']);
+  assert.ok(![...f.querySelectorAll('td.pdf-t-res')].some(td => /pdf-t-(azul|parc|cero)(\s|$)/.test(td.className)), 'el fondo de las celdas de temporada no se colorea');
+  assert.match(d.querySelector('.pdf-t-nota').textContent, /En Total y Prom el color va en la letra/);
+  // sin colores del backend no hay clase ni aviso
+  assert.doesNotMatch(html(w, opc()).querySelector('.pdf-t-nota').textContent, /va en la letra/);
+});
