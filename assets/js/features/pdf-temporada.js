@@ -113,13 +113,22 @@ function htmlPdfTemporada(opc){
   const diario = opc.modo === 'diario';
   const umbral = Number.isFinite(opc.umbral) ? opc.umbral : PDF_TEMPORADA_UMBRAL;
   const nCols = semanas.length + 1;
+  // 9-dic-2026 (§PF724, pedido de la usuaria): se ocultan las columnas de Barcos si en todos los jugadores visibles son cero (o vacías), y la columna Clan si todos los visibles son de un mismo clan (su nombre ya está en el título).
+  const filasVisibles = opc.clanes.reduce((a, c) => a.concat(c.filas || []), []);
+  const valorCelda = (m, i) => diario ? _pdfNumONull(m && m[String(semanas[i]).toLowerCase()]) : _pdfNumONull(m && Array.isArray(m.semanas) ? m.semanas[i] : null);
+  const valorResumen = m => _pdfNumONull(m && (m.resumen ?? m.total ?? m.prom));
+  const barcosTodoCero = filasVisibles.length > 0 && filasVisibles.every(f => !semanas.some((s, i) => valorCelda(f.barcos, i)) && !valorResumen(f.barcos));
+  const nombreUnico = opc.clanes.length === 1 && opc.clanes[0].nombre ? esc(opc.clanes[0].nombre) : '';
+  const ocultarClan = !!nombreUnico && opc.clanes.filter(c => (c.filas || []).length).length === 1;
+  const nId = ocultarClan ? 4 : 5; // columnas de identificación: N.º, Tag, Nombre, Rango y (si se muestra) Clan
+  // `agg`: cómo se junta cada grupo en la fila de resumen; es el mismo criterio de su última columna (Total: suma; Prom: promedio por jugador).
   const grupos = [
-    { clave:'ataques', nombre:'Ataques', color:true, clase:'pdf-g-atq' },
-    { clave:'barcos', nombre:'Barcos', color:false, clase:'pdf-g-brc' },
-    { clave:'puntaje', nombre:'Medallas', color:false, clase:'pdf-g-pje' },
-  ];
+    { clave:'ataques', nombre:'Ataques', color:true, clase:'pdf-g-atq', agg:'sum' },
+    { clave:'barcos', nombre:'Barcos', color:false, clase:'pdf-g-brc', agg:'sum' },
+    { clave:'puntaje', nombre:'Medallas', color:false, clase:'pdf-g-pje', agg: diario ? 'sum' : 'prom' },
+  ].filter(g => !(g.clave === 'barcos' && barcosTodoCero));
   const resumenDe = { ataques:'Total', barcos:'Total', puntaje: diario ? 'Total' : 'Prom' };
-  const encabezado1 = `<tr><th rowspan="2">N.º</th><th rowspan="2">Tag</th><th rowspan="2">Nombre</th><th rowspan="2">Rango</th><th rowspan="2">Clan</th>`
+  const encabezado1 = `<tr><th rowspan="2">N.º</th><th rowspan="2">Tag</th><th rowspan="2">Nombre</th><th rowspan="2">Rango</th>${ocultarClan ? '' : '<th rowspan="2">Clan</th>'}`
     + grupos.map(g => `<th class="${g.clase}" colspan="${nCols}">${g.nombre}</th>`).join('') + '</tr>';
   const encabezado2 = '<tr>' + grupos.map(g => semanas.map(s => `<th class="${g.clase}">${esc(s)}</th>`).join('') + `<th class="${g.clase}">${resumenDe[g.clave]}</th>`).join('') + '</tr>';
   let n = 0;
@@ -130,10 +139,20 @@ function htmlPdfTemporada(opc){
       const nombre = esc(f.nombre || f.tag || '—') + (f.activo === false ? ' <span class="pdf-t-inact">(inactivo)</span>' : '');
       const celdas = grupos.map(g => semanas.map((s, i) => diario ? _pdfCeldaDia(f[g.clave], String(s).toLowerCase(), g.color) : _pdfCeldaSemana(f[g.clave], i, g.color, umbral)).join('') + _pdfCeldaResumen(f[g.clave])).join('');
       const cr = PDF_CLASE_RANGO[f.rango] || ''; // 8-dic-2026: el color del rango rellena de N.º a Clan, no solo la celda Rango
-      filas.push(`<tr><td class="pdf-t-n ${cr}">${n}</td><td class="pdf-t-tag ${cr}">${esc(f.tag || '')}</td><td class="pdf-t-nom ${cr}">${nombre}</td><td class="${cr}">${esc(f.rango || '—')}</td><td class="pdf-t-clan ${cr}">${esc(c.nombre)}</td>${celdas}</tr>`);
+      filas.push(`<tr><td class="pdf-t-n ${cr}">${n}</td><td class="pdf-t-tag ${cr}">${esc(f.tag || '')}</td><td class="pdf-t-nom ${cr}">${nombre}</td><td class="${cr}">${esc(f.rango || '—')}</td>${ocultarClan ? '' : `<td class="pdf-t-clan ${cr}">${esc(c.nombre)}</td>`}${celdas}</tr>`);
     });
   });
-  const nombreUnico = opc.clanes.length === 1 && opc.clanes[0].nombre ? esc(opc.clanes[0].nombre) : '';
+  // Fila de resumen (§PF724): al final de la tabla, una columna por columna: suma en Ataques y Barcos (y en Medallas del diario) y promedio por jugador en las Medallas semanales. Va en el `tbody` y no en un `tfoot` porque el navegador repetiría el `tfoot` en cada página impresa.
+  const juntar = (vals, agg) => {
+    const v = vals.filter(x => x !== null);
+    if (!v.length) return '';
+    const suma = v.reduce((a, b) => a + b, 0);
+    return esc(fmtNum(agg === 'prom' ? Math.round(suma / v.length) : suma));
+  };
+  if (filasVisibles.length) {
+    filas.push(`<tr class="pdf-t-fila-resumen"><td class="pdf-t-resumen-et" colspan="${nId}">Resumen</td>`
+      + grupos.map(g => semanas.map((s, i) => `<td>${juntar(filasVisibles.map(f => valorCelda(f[g.clave], i)), g.agg)}</td>`).join('') + `<td>${juntar(filasVisibles.map(f => valorResumen(f[g.clave])), g.agg)}</td>`).join('') + '</tr>');
+  }
     // 9-dic-2026 (§PF718, corregido): cada pastilla con el nombre del color pasa a ser un punto de ese color; las descripciones («Cumplió», «ataques parciales»…) se conservan visibles. La palabra del color va dentro del punto, a 1 pt y del mismo color, para los lectores de pantalla.
   const pto = (cls, color, txt) => `<span class="pdf-t-item"><span class="pdf-t-leyenda ${cls}">${color}</span>${txt}</span>`;
   const grupoLey = (nom, items) => `<span class="pdf-t-lgrupo"><b>${nom}:</b>${items.join('')}</span>`;
@@ -143,7 +162,7 @@ function htmlPdfTemporada(opc){
     : leyendaSemanal
       ? grupoLey('Ataques', [pto('pdf-t-azul', 'azul', 'completos'), pto('pdf-t-parc', 'amarillo', 'parciales'), pto('pdf-t-cero', 'rojo', 'no atacó'), pto('pdf-t-opc', 'gris', 'opcionales')])
         + grupoLey('Medallas', [pto('pdf-t-azul', 'azul', 'ascenso'), pto('pdf-t-parc', 'amarillo', 'mantiene'), pto('pdf-t-cero', 'rojo', 'bajo el mínimo')])
-        + grupoLey('Barcos', [pto('pdf-t-azul', 'azul', 'en el límite'), pto('pdf-t-cero', 'rojo', 'excedido')])
+        + (barcosTodoCero ? '' : grupoLey('Barcos', [pto('pdf-t-azul', 'azul', 'en el límite'), pto('pdf-t-cero', 'rojo', 'excedido')]))
       : grupoLey('Ataques', [pto('pdf-t-full', 'verde', 'semana completa'), pto('pdf-t-parc', 'amarillo', 'ataques parciales'), pto('pdf-t-cero', 'rojo', 'no atacó'), pto('pdf-t-opc', 'gris', 'el clan ya había cruzado la meta y atacar era opcional')])) + '</p>';
   // 9-dic-2026 (§PF722, pedido de la usuaria): el encabezado se ordena en 4 filas, de lo general a lo detallado: 1) «Control de guerra - <clan>», 2) temporada con año y mes y las semanas (o «Valores diarios» y la semana elegida) y el estado, 3) la leyenda de colores, 4) la nota de la celda vacía con el total de jugadores y la fecha.
   const mesAnio = _pdfMesAnio(opc.anio, opc.mes);
@@ -151,10 +170,11 @@ function htmlPdfTemporada(opc){
   const periodoTxt = diario ? 'Valores diarios' + (opc.etiqueta ? ' · ' + esc(opc.etiqueta) : '') : esc(_pdfRangoSemanas(semanas));
   const filaTemporada = [temporadaTxt, periodoTxt].filter(Boolean).join(' · ') + (PDF_ESTADOS[opc.estado] ? ' · ' + PDF_ESTADOS[opc.estado] : '');
   const notaVacia = diario ? 'La celda vacía es un día en que el jugador no estuvo en el clan o que aún no se juega.' : 'La celda vacía es una semana en que el jugador no estuvo en el clan o que aún no se juega.';
+  const notaResumen = filasVisibles.length ? (diario ? 'La fila «Resumen» suma cada columna.' : 'La fila «Resumen» suma cada columna de Ataques' + (barcosTodoCero ? '' : ' y Barcos') + ' y promedia las Medallas por jugador.') : '';
   const cabecera = `<h1>Control de guerra${nombreUnico ? ' - ' + nombreUnico : ''}</h1>`
     + `<p class="pdf-t-sub pdf-t-temp">${filaTemporada}</p>`
     + leyenda
-    + `<p class="pdf-t-sub pdf-t-nota">${diario ? 'Días de guerra: ' + esc(semanas.join(', ')) + ' · ' : ''}${n} jugador(es) · generado el ${esc(_pdfFecha(false))} (hora de Lima). ${notaVacia}</p>`;
+    + `<p class="pdf-t-sub pdf-t-nota">${diario ? 'Días de guerra: ' + esc(semanas.join(', ')) + ' · ' : ''}${n} jugador(es) · generado el ${esc(_pdfFecha(false))} (hora de Lima). ${notaVacia} ${notaResumen}</p>`;
   const cabeceraFinal = cabecera;
   // 9-dic-2026: banner oscuro con el título en dorado y todo el bloque centrado en la hoja (§PF717); `.pdf-t-wrap` toma el ancho de la tabla y el banner se ajusta a él.
   return `<div class="pdf-t-wrap"><div class="pdf-t-banner">${cabeceraFinal}</div><table class="pdf-t"><thead>${encabezado1}${encabezado2}</thead><tbody>${filas.join('')}</tbody></table></div>`;

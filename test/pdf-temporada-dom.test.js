@@ -61,7 +61,7 @@ test('las columnas fijas son N.º, Tag, Nombre, Rango y Clan, y siguen Ataques, 
 
 test('la numeración es automática y continua entre clanes, y cada fila trae su tag, rango y clan', () => {
   const d = tabla(cargar());
-  const filas = [...d.querySelectorAll('tbody tr')];
+  const filas = [...d.querySelectorAll('tbody tr:not(.pdf-t-fila-resumen)')]; // §PF724: la última fila de la tabla es el resumen
   assert.equal(filas.length, 3);
   assert.deepEqual(filas.map(f => f.querySelector('.pdf-t-n').textContent), ['1', '2', '3']);
   assert.deepEqual(filas.map(f => f.querySelector('.pdf-t-tag').textContent), ['#AAA111', '#BBB222', '#CCC333']);
@@ -169,13 +169,14 @@ test('el clic en el botón de un clan dispara la impresión solo de ese clan', (
 test('un PDF por clan: cada impresión lleva solo las filas de su clan, con la numeración desde 1', () => {
   const w = cargar();
   w.__m.registrarPdfTemporada(opc());
-  const filasImpresas = () => [...w.document.querySelectorAll('#pdfTemporadaImpresion tbody tr')]
-    .map(f => [f.querySelector('.pdf-t-n').textContent, f.querySelector('.pdf-t-tag').textContent, f.querySelector('.pdf-t-clan').textContent]);
+  // §PF724: con un solo clan la columna Clan no sale (su nombre ya está en el título)
+  const filasImpresas = () => [...w.document.querySelectorAll('#pdfTemporadaImpresion tbody tr:not(.pdf-t-fila-resumen)')]
+    .map(f => [f.querySelector('.pdf-t-n').textContent, f.querySelector('.pdf-t-tag').textContent]);
   w.__m.imprimirPdfTemporada('Terna');
-  assert.deepEqual(filasImpresas(), [['1', '#AAA111', 'Terna'], ['2', '#BBB222', 'Terna']]);
+  assert.deepEqual(filasImpresas(), [['1', '#AAA111'], ['2', '#BBB222']]);
   w.dispatchEvent(new w.Event('afterprint'));
   w.__m.imprimirPdfTemporada('Terna 2');
-  assert.deepEqual(filasImpresas(), [['1', '#CCC333', 'Terna 2']]);
+  assert.deepEqual(filasImpresas(), [['1', '#CCC333']]);
   w.dispatchEvent(new w.Event('afterprint'));
 });
 
@@ -285,10 +286,10 @@ test('diario: las columnas son J, V, S, D y Total en cada grupo, y las celdas si
   const fila2 = [...raiz.querySelectorAll('thead tr:nth-child(2) th')].map(t => t.textContent.trim());
   assert.deepEqual(fila2, ['J', 'V', 'S', 'D', 'Total', 'J', 'V', 'S', 'D', 'Total', 'J', 'V', 'S', 'D', 'Total']);
   const ana = raiz.querySelectorAll('tbody tr')[0];
-  assert.deepEqual([...ana.children].slice(5, 10).map(td => td.className), ['pdf-t-full', 'pdf-t-parc', 'pdf-t-cero', '', 'pdf-t-res']); // 4, 3, 0, vacío (no estuvo), total
+  assert.deepEqual([...ana.children].slice(4, 9).map(td => td.className), ['pdf-t-full', 'pdf-t-parc', 'pdf-t-cero', '', 'pdf-t-res']); // 4, 3, 0, vacío (no estuvo), total
   const dani = raiz.querySelectorAll('tbody tr')[1];
-  assert.equal(dani.children[8].className, 'pdf-t-opc'); // 0 en domingo opcional: gris
-  assert.equal(ana.children[15].textContent, '1,500'); // Medallas (tercer grupo): sin color y con separador de miles
+  assert.equal(dani.children[7].className, 'pdf-t-opc'); // 0 en domingo opcional: gris (sin la columna Clan, que no sale con un solo clan: §PF724)
+  assert.equal(ana.children[14].textContent, '1,500'); // Medallas (tercer grupo): sin color y con separador de miles
   assert.match(w.__tituloAlImprimir, /^Guerra - Terna - Activos - Temporada 39 - Valores diarios - Semana 2 - \d{4}-\d{2}-\d{2}$/);
   assert.match(raiz.querySelector('h1').textContent, /^Control de guerra - Terna$/);
   assert.match(raiz.querySelector('.pdf-t-temp').textContent, /^Temporada 39 \(2026 - dic\) · Valores diarios · Semana 2 · Activos$/);
@@ -338,15 +339,19 @@ test('diario: el clic en el botón de Valores diarios imprime el diario', () => 
 });
 
 // 8-dic-2026 (§PF716, pedido de la usuaria): el color del rango rellena de N.º a Clan; la columna Clan va centrada; la tabla se ajusta al contenido y el resplandor fijo del sitio no se imprime.
-test('el color del rango cubre las cinco primeras celdas de cada fila', () => {
+test('el color del rango cubre las cinco primeras celdas de cada fila (cuatro si la columna Clan está oculta)', () => {
   const w = cargar();
+  const fila5 = tabla(w).querySelector('tbody tr'); // varios clanes: sale la columna Clan
+  const celdas5 = [...fila5.children].slice(0, 5);
+  assert.equal(celdas5.length, 5);
+  celdas5.forEach(c => assert.ok(c.classList.contains('pdf-t-lider'), c.className));
+  assert.equal(fila5.children[5].classList.contains('pdf-t-lider'), false);
   w.__m.registrarPdfTemporada(opc());
-  w.__m.imprimirPdfTemporada('Terna', 'activos');
-  const fila = w.document.querySelector('#pdfTemporadaImpresion tbody tr');
-  const celdas = [...fila.children].slice(0, 5);
-  assert.equal(celdas.length, 5);
-  celdas.forEach(c => assert.ok(c.classList.contains('pdf-t-lider'), c.className));
-  assert.equal(fila.children[5].classList.contains('pdf-t-lider'), false);
+  w.__m.imprimirPdfTemporada('Terna', 'activos'); // un clan: sin la columna Clan
+  const fila4 = w.document.querySelector('#pdfTemporadaImpresion tbody tr');
+  const celdas4 = [...fila4.children].slice(0, 4);
+  celdas4.forEach(c => assert.ok(c.classList.contains('pdf-t-lider'), c.className));
+  assert.equal(fila4.children[4].classList.contains('pdf-t-lider'), false);
   w.dispatchEvent(new w.Event('afterprint'));
 });
 
@@ -390,4 +395,86 @@ test('la leyenda lleva un punto por color con su descripción visible, y el sema
   assert.equal(ley.querySelectorAll('.pdf-t-leyenda').length, 9);
   assert.match(ley.textContent, /completos.*parciales.*no atacó.*opcionales.*ascenso.*mantiene.*bajo el mínimo.*en el límite.*excedido/);
   w.dispatchEvent(new w.Event('afterprint'));
+});
+
+// §PF724 (9-dic-2026, pedido de la usuaria): columnas de Barcos y de Clan que se ocultan, y fila de resumen.
+const sinBarcos = () => {
+  const o = opc();
+  o.clanes = o.clanes.map(c => ({ nombre: c.nombre, filas: c.filas.map(f => Object.assign({}, f, { barcos: m([0, 0], 0) })) }));
+  return o;
+};
+function html(w, o) { return new w.DOMParser().parseFromString('<body>' + w.__m.htmlPdfTemporada(o) + '</body>', 'text/html'); }
+
+test('Barcos se oculta si en todos los jugadores visibles es cero (o vacío), con su grupo de la leyenda', () => {
+  const w = cargar();
+  const d = html(w, sinBarcos());
+  const fila1 = [...d.querySelectorAll('thead tr:first-child th')].map(t => t.textContent.trim());
+  assert.deepEqual(fila1, ['N.º', 'Tag', 'Nombre', 'Rango', 'Clan', 'Ataques', 'Medallas']);
+  assert.equal(d.querySelector('tbody tr').children.length, 5 + 3 + 3);
+  assert.ok(!d.querySelector('.pdf-t-leyendas').textContent.includes('Barcos'));
+  assert.ok(!d.querySelector('.pdf-t-nota').textContent.includes('Barcos'));
+});
+
+test('Barcos se muestra apenas un jugador visible tiene algo distinto de cero', () => {
+  const w = cargar();
+  const o = sinBarcos();
+  o.clanes[0].filas[0] = Object.assign({}, o.clanes[0].filas[0], { barcos: m([0, 1], 1) });
+  const fila1 = [...html(w, o).querySelectorAll('thead tr:first-child th')].map(t => t.textContent.trim());
+  assert.ok(fila1.includes('Barcos'));
+  // lo que decide es lo visible: con solo el jugador sin barcos, se oculta
+  o.clanes = [{ nombre: 'Terna', filas: [o.clanes[0].filas[1]] }];
+  assert.ok(![...html(w, o).querySelectorAll('thead tr:first-child th')].some(t => t.textContent.trim() === 'Barcos'));
+});
+
+test('la columna Clan se oculta si todos los visibles son de un mismo clan y se muestra con varios', () => {
+  const w = cargar();
+  const uno = opc();
+  uno.clanes = [uno.clanes[0]];
+  const d = html(w, uno);
+  assert.ok(![...d.querySelectorAll('thead tr:first-child th')].some(t => t.textContent.trim() === 'Clan'));
+  assert.equal(d.querySelector('.pdf-t-clan'), null);
+  assert.equal(d.querySelector('tbody tr').children.length, 4 + 9);
+  assert.match(d.querySelector('h1').textContent, /Terna$/); // el nombre sigue en el título
+  const varios = html(w, opc());
+  assert.ok([...varios.querySelectorAll('thead tr:first-child th')].some(t => t.textContent.trim() === 'Clan'));
+  assert.equal(varios.querySelectorAll('.pdf-t-clan').length, 3);
+});
+
+test('la fila de resumen suma Ataques y Barcos y promedia las Medallas por jugador (lo vacío no cuenta)', () => {
+  const w = cargar();
+  const d = html(w, opc());
+  const filas = d.querySelectorAll('tbody tr');
+  const r = filas[filas.length - 1];
+  assert.ok(r.classList.contains('pdf-t-fila-resumen'));
+  assert.equal(d.querySelector('tfoot'), null); // un tfoot se repetiría en cada página impresa
+  const et = r.children[0];
+  assert.equal(et.textContent, 'Resumen');
+  assert.equal(et.getAttribute('colspan'), '5');
+  assert.deepEqual([...r.children].slice(1).map(td => td.textContent),
+    ['28', '12', '40', '2', '1', '3', '750', '600', '450']);
+  assert.match(d.querySelector('.pdf-t-nota').textContent, /Resumen/);
+});
+
+test('la fila de resumen abarca solo las columnas visibles y no sale sin jugadores', () => {
+  const w = cargar();
+  const uno = sinBarcos();
+  uno.clanes = [uno.clanes[0]];
+  const r = [...html(w, uno).querySelectorAll('tr.pdf-t-fila-resumen')];
+  assert.equal(r.length, 1);
+  assert.equal(r[0].children[0].getAttribute('colspan'), '4'); // sin Clan
+  assert.equal(r[0].children.length, 1 + 3 + 3); // sin Barcos
+  const vacio = opc();
+  vacio.clanes = [{ nombre: 'Terna', filas: [] }];
+  assert.equal(html(w, vacio).querySelector('tr.pdf-t-fila-resumen'), null);
+});
+
+test('diario: el resumen suma cada día, también en Medallas', () => {
+  const w = cargar();
+  const od = Object.assign(opcDiario(), { modo: 'diario' }); // lo que registrarPdfTemporada(…, 'diario') agrega
+  const r = [...html(w, od).querySelectorAll('tr.pdf-t-fila-resumen')][0];
+  const v = [...r.children].slice(1).map(td => td.textContent);
+  assert.equal(v[0], '10'); // Ataques, J: 4 + 0 + 2 + 4
+  assert.equal(v[4], '33'); // Ataques, Total: 7 + 0 + 10 + 16
+  assert.equal(v.length, 15);
+  assert.match(w.__m.htmlPdfTemporada(od), /suma cada columna/);
 });
