@@ -370,6 +370,6 @@ test('la leyenda lleva un punto por color con su descripción visible, y el sema
   ley = w.document.querySelector('#pdfTemporadaImpresion .pdf-t-leyendas');
   assert.deepEqual([...ley.querySelectorAll('.pdf-t-lgrupo b')].map(x => x.textContent), ['Ataques:', 'Medallas:', 'Barcos:']);
   assert.equal(ley.querySelectorAll('.pdf-t-leyenda').length, 9);
-  assert.match(ley.textContent, /cumplió.*alcanza para ascenso.*mantiene el rango.*dentro del máximo.*lo pasó/);
+  assert.match(ley.textContent, /completos.*parciales.*no atacó.*opcionales.*ascenso.*mantiene.*bajo el mínimo.*en el límite.*excedido/);
   w.dispatchEvent(new w.Event('afterprint'));
 });

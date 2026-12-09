@@ -128,9 +128,9 @@ function htmlPdfTemporada(opc){
   const leyenda = `<p class="pdf-t-sub pdf-t-leyendas">` + (diario
     ? grupoLey('Ataques', [pto('pdf-t-full', 'verde', 'día completo (4 ataques)'), pto('pdf-t-parc', 'amarillo', 'ataques parciales'), pto('pdf-t-cero', 'rojo', 'no atacó'), pto('pdf-t-opc', 'gris', 'el clan ya había cruzado la meta y atacar era opcional')])
     : leyendaSemanal
-      ? grupoLey('Ataques', [pto('pdf-t-azul', 'azul', 'cumplió'), pto('pdf-t-parc', 'amarillo', 'parciales'), pto('pdf-t-cero', 'rojo', 'no atacó'), pto('pdf-t-opc', 'gris', 'atacar era opcional (meta cruzada o día justificado)')])
-        + grupoLey('Medallas', [pto('pdf-t-azul', 'azul', 'alcanza para ascenso'), pto('pdf-t-parc', 'amarillo', 'mantiene el rango'), pto('pdf-t-cero', 'rojo', 'bajo el mínimo')])
-        + grupoLey('Barcos', [pto('pdf-t-azul', 'azul', 'dentro del máximo'), pto('pdf-t-cero', 'rojo', 'lo pasó')])
+      ? grupoLey('Ataques', [pto('pdf-t-azul', 'azul', 'completos'), pto('pdf-t-parc', 'amarillo', 'parciales'), pto('pdf-t-cero', 'rojo', 'no atacó'), pto('pdf-t-opc', 'gris', 'opcionales')])
+        + grupoLey('Medallas', [pto('pdf-t-azul', 'azul', 'ascenso'), pto('pdf-t-parc', 'amarillo', 'mantiene'), pto('pdf-t-cero', 'rojo', 'bajo el mínimo')])
+        + grupoLey('Barcos', [pto('pdf-t-azul', 'azul', 'en el límite'), pto('pdf-t-cero', 'rojo', 'excedido')])
       : grupoLey('Ataques', [pto('pdf-t-full', 'verde', 'semana completa'), pto('pdf-t-parc', 'amarillo', 'ataques parciales'), pto('pdf-t-cero', 'rojo', 'no atacó'), pto('pdf-t-opc', 'gris', 'el clan ya había cruzado la meta y atacar era opcional')])) + '</p>';
   const cabecera = `<h1>Guerra${nombreUnico}${estadoTxt} · ${diario ? 'Valores diarios' : 'Valores semanales'}${opc.temporada ? ' · Temporada ' + esc(opc.temporada) : ''}${diario && opc.etiqueta ? ' · ' + esc(opc.etiqueta) : ''}</h1>`
     + (diario
