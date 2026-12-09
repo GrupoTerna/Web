@@ -414,7 +414,8 @@
 // v397 (8-dic-2026): guerra.html, clan.html y estilos cambiaron (CORE_ASSETS) -- colores de Valores semanales y su PDF (§PF714).
 // v398 (8-dic-2026): admin.html cambió (CORE_ASSETS) -- «Jugadores vigilados» y «Editar autor de ascenso» solo se ven con la función que el backend exige («Vetar» y «Corregir autor») (§PF715).
 // v399 (8-dic-2026): assets/js/features/pdf-temporada.js y assets/styles.css cambiaron (CORE_ASSETS) -- PDF de guerra: color del rango de N.º a Clan, columnas al ancho del contenido, Clan centrado y sin el rectángulo negro del final (§PF716).
-const CACHE_NAME = 'terna-static-v399';
+// v400 (9-dic-2026): assets/js/features/pdf-temporada.js y assets/styles.css cambiaron (CORE_ASSETS) -- PDF de guerra: encabezado con banner, bloque centrado en la hoja y celdas centradas en vertical (§PF717).
+const CACHE_NAME = 'terna-static-v400';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

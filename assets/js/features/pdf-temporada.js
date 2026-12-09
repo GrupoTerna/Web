@@ -132,7 +132,8 @@ function htmlPdfTemporada(opc){
       + '<p class="pdf-t-sub">Ataques: <span class="pdf-t-leyenda pdf-t-azul">azul</span> cumplió · <span class="pdf-t-leyenda pdf-t-parc">amarillo</span> parciales · <span class="pdf-t-leyenda pdf-t-cero">rojo</span> no atacó · <span class="pdf-t-leyenda pdf-t-opc">gris</span> atacar era opcional (meta cruzada o día justificado).</p>'
       + '<p class="pdf-t-sub">Medallas: <span class="pdf-t-leyenda pdf-t-azul">azul</span> alcanza para ascenso · <span class="pdf-t-leyenda pdf-t-parc">amarillo</span> mantiene el rango · <span class="pdf-t-leyenda pdf-t-cero">rojo</span> bajo el mínimo. Barcos: <span class="pdf-t-leyenda pdf-t-azul">azul</span> dentro del máximo · <span class="pdf-t-leyenda pdf-t-cero">rojo</span> lo pasó.</p>'
     : cabecera;
-  return `${cabeceraFinal}<table class="pdf-t"><thead>${encabezado1}${encabezado2}</thead><tbody>${filas.join('')}</tbody></table>`;
+  // 9-dic-2026: banner oscuro con el título en dorado y todo el bloque centrado en la hoja (§PF717); `.pdf-t-wrap` toma el ancho de la tabla y el banner se ajusta a él.
+  return `<div class="pdf-t-wrap"><div class="pdf-t-banner">${cabeceraFinal}</div><table class="pdf-t"><thead>${encabezado1}${encabezado2}</thead><tbody>${filas.join('')}</tbody></table></div>`;
 }
 
 /** Abre la impresión del navegador con solo la tabla del PDF de UN clan visible; al terminar deja la página como estaba.

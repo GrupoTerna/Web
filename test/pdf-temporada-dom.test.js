@@ -338,3 +338,17 @@ test('el CSS de impresión: Clan centrado, ancho al contenido y sin el resplando
   assert.match(css, /#pdfTemporadaImpresion \.pdf-t\{border-collapse:collapse;width:auto;/);
   assert.match(css, /body\.imprimiendo-pdf-temporada::before,body\.imprimiendo-pdf-temporada::after\{display:none !important;/);
 });
+
+// 9-dic-2026 (§PF717, pedido de la usuaria): encabezado con banner, bloque centrado en la hoja y celdas centradas en vertical.
+test('el encabezado va en un banner dentro de un bloque centrado y las celdas se centran en vertical', () => {
+  const w = cargar();
+  w.__m.registrarPdfTemporada(opc());
+  w.__m.imprimirPdfTemporada('Terna', 'activos');
+  const raiz = w.document.querySelector('#pdfTemporadaImpresion');
+  assert.ok(raiz.querySelector('.pdf-t-wrap > .pdf-t-banner > h1'));
+  assert.ok(raiz.querySelector('.pdf-t-wrap > table.pdf-t'));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'assets/styles.css'), 'utf8');
+  assert.match(css, /#pdfTemporadaImpresion \.pdf-t-wrap\{display:table;margin:0 auto;\}/);
+  assert.match(css, /text-align:center;vertical-align:middle;white-space:nowrap;/);
+  w.dispatchEvent(new w.Event('afterprint'));
+});
