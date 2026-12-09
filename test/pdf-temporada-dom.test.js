@@ -353,13 +353,14 @@ test('el encabezado va en un banner dentro de un bloque centrado y las celdas se
   w.dispatchEvent(new w.Event('afterprint'));
 });
 
-// 9-dic-2026 (§PF718, pedido de la usuaria): la leyenda son puntos de color y su texto (breve) queda en el documento para los lectores de pantalla.
-test('la leyenda lleva un punto por significado, con su texto breve, y el semanal agrupa Ataques, Barcos y Medallas', () => {
+// 9-dic-2026 (§PF718, corregido): la pastilla con el nombre del color pasa a ser un punto; las descripciones se conservan visibles y el nombre del color queda dentro del punto para los lectores de pantalla.
+test('la leyenda lleva un punto por color con su descripción visible, y el semanal agrupa Ataques, Medallas y Barcos', () => {
   const w = cargar();
   w.__m.registrarPdfTemporada(opcDiario(), 'diario');
   w.__m.imprimirPdfTemporada('Terna', 'activos', 'diario');
   let ley = w.document.querySelector('#pdfTemporadaImpresion .pdf-t-leyendas');
-  assert.deepEqual([...ley.querySelectorAll('.pdf-t-leyenda')].map(x => x.textContent), ['Día completo', 'Parciales', 'No atacó', 'Opcional']);
+  assert.deepEqual([...ley.querySelectorAll('.pdf-t-leyenda')].map(x => x.textContent), ['verde', 'amarillo', 'rojo', 'gris']);
+  assert.match(ley.textContent, /día completo \(4 ataques\).*ataques parciales.*no atacó.*el clan ya había cruzado la meta y atacar era opcional/);
   assert.deepEqual([...ley.querySelectorAll('.pdf-t-lgrupo b')].map(x => x.textContent), ['Ataques:']);
   w.dispatchEvent(new w.Event('afterprint'));
   const o = opc();
@@ -367,7 +368,8 @@ test('la leyenda lleva un punto por significado, con su texto breve, y el semana
   w.__m.registrarPdfTemporada(o);
   w.__m.imprimirPdfTemporada('Terna', 'activos');
   ley = w.document.querySelector('#pdfTemporadaImpresion .pdf-t-leyendas');
-  assert.deepEqual([...ley.querySelectorAll('.pdf-t-lgrupo b')].map(x => x.textContent), ['Ataques:', 'Barcos:', 'Medallas:']);
+  assert.deepEqual([...ley.querySelectorAll('.pdf-t-lgrupo b')].map(x => x.textContent), ['Ataques:', 'Medallas:', 'Barcos:']);
   assert.equal(ley.querySelectorAll('.pdf-t-leyenda').length, 9);
+  assert.match(ley.textContent, /cumplió.*alcanza para ascenso.*mantiene el rango.*dentro del máximo.*lo pasó/);
   w.dispatchEvent(new w.Event('afterprint'));
 });

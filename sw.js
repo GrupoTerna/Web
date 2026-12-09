@@ -416,7 +416,8 @@
 // v399 (8-dic-2026): assets/js/features/pdf-temporada.js y assets/styles.css cambiaron (CORE_ASSETS) -- PDF de guerra: color del rango de N.º a Clan, columnas al ancho del contenido, Clan centrado y sin el rectángulo negro del final (§PF716).
 // v400 (9-dic-2026): assets/js/features/pdf-temporada.js y assets/styles.css cambiaron (CORE_ASSETS) -- PDF de guerra: encabezado con banner, bloque centrado en la hoja y celdas centradas en vertical (§PF717).
 // v401 (9-dic-2026): assets/js/features/pdf-temporada.js y assets/styles.css cambiaron (CORE_ASSETS) -- PDF de guerra: la leyenda pasa a puntos de color con el texto breve del mismo color (§PF718).
-const CACHE_NAME = 'terna-static-v401';
+// v402 (9-dic-2026): assets/js/features/pdf-temporada.js y assets/styles.css cambiaron (CORE_ASSETS) -- PDF de guerra: la leyenda conserva sus descripciones y solo cambia la pastilla del color por un punto (§PF718).
+const CACHE_NAME = 'terna-static-v402';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

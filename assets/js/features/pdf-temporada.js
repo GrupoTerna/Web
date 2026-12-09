@@ -121,17 +121,17 @@ function htmlPdfTemporada(opc){
   });
   const nombreUnico = opc.clanes.length === 1 && opc.clanes[0].nombre ? ' · ' + esc(opc.clanes[0].nombre) : '';
   const estadoTxt = PDF_ESTADOS[opc.estado] ? ' · ' + PDF_ESTADOS[opc.estado] : '';
-  // 9-dic-2026 (§PF718): la leyenda son puntos de color (como la de la web) y su texto (una o dos palabras) va minúsculo, del mismo color del punto y cabe dentro de él: no se nota, pero un lector de pantalla lo lee.
-  const pto = (cls, txt) => `<span class="pdf-t-leyenda ${cls}">${txt}</span>`;
+  // 9-dic-2026 (§PF718, corregido): cada pastilla con el nombre del color pasa a ser un punto de ese color; las descripciones («Cumplió», «ataques parciales»…) se conservan visibles. La palabra del color va dentro del punto, a 1 pt y del mismo color, para los lectores de pantalla.
+  const pto = (cls, color, txt) => `<span class="pdf-t-item"><span class="pdf-t-leyenda ${cls}">${color}</span>${txt}</span>`;
   const grupoLey = (nom, items) => `<span class="pdf-t-lgrupo"><b>${nom}:</b>${items.join('')}</span>`;
   const leyendaSemanal = !diario && opc.clanes.some(c => (c.filas || []).some(f => f.ataques && Array.isArray(f.ataques.col)));
   const leyenda = `<p class="pdf-t-sub pdf-t-leyendas">` + (diario
-    ? grupoLey('Ataques', [pto('pdf-t-full', 'Día completo'), pto('pdf-t-parc', 'Parciales'), pto('pdf-t-cero', 'No atacó'), pto('pdf-t-opc', 'Opcional')])
+    ? grupoLey('Ataques', [pto('pdf-t-full', 'verde', 'día completo (4 ataques)'), pto('pdf-t-parc', 'amarillo', 'ataques parciales'), pto('pdf-t-cero', 'rojo', 'no atacó'), pto('pdf-t-opc', 'gris', 'el clan ya había cruzado la meta y atacar era opcional')])
     : leyendaSemanal
-      ? grupoLey('Ataques', [pto('pdf-t-azul', 'Cumplió'), pto('pdf-t-parc', 'Parciales'), pto('pdf-t-cero', 'No atacó'), pto('pdf-t-opc', 'Opcional')])
-        + grupoLey('Barcos', [pto('pdf-t-azul', 'En el máximo'), pto('pdf-t-cero', 'Lo pasó')])
-        + grupoLey('Medallas', [pto('pdf-t-azul', 'Ascenso'), pto('pdf-t-parc', 'Mantiene rango'), pto('pdf-t-cero', 'Bajo mínimo')])
-      : grupoLey('Ataques', [pto('pdf-t-full', 'Completa'), pto('pdf-t-parc', 'Parciales'), pto('pdf-t-cero', 'No atacó'), pto('pdf-t-opc', 'Opcional')])) + '</p>';
+      ? grupoLey('Ataques', [pto('pdf-t-azul', 'azul', 'cumplió'), pto('pdf-t-parc', 'amarillo', 'parciales'), pto('pdf-t-cero', 'rojo', 'no atacó'), pto('pdf-t-opc', 'gris', 'atacar era opcional (meta cruzada o día justificado)')])
+        + grupoLey('Medallas', [pto('pdf-t-azul', 'azul', 'alcanza para ascenso'), pto('pdf-t-parc', 'amarillo', 'mantiene el rango'), pto('pdf-t-cero', 'rojo', 'bajo el mínimo')])
+        + grupoLey('Barcos', [pto('pdf-t-azul', 'azul', 'dentro del máximo'), pto('pdf-t-cero', 'rojo', 'lo pasó')])
+      : grupoLey('Ataques', [pto('pdf-t-full', 'verde', 'semana completa'), pto('pdf-t-parc', 'amarillo', 'ataques parciales'), pto('pdf-t-cero', 'rojo', 'no atacó'), pto('pdf-t-opc', 'gris', 'el clan ya había cruzado la meta y atacar era opcional')])) + '</p>';
   const cabecera = `<h1>Guerra${nombreUnico}${estadoTxt} · ${diario ? 'Valores diarios' : 'Valores semanales'}${opc.temporada ? ' · Temporada ' + esc(opc.temporada) : ''}${diario && opc.etiqueta ? ' · ' + esc(opc.etiqueta) : ''}</h1>`
     + (diario
       ? `<p class="pdf-t-sub">Días de guerra: ${esc(semanas.join(', '))} · ${n} jugador(es) · generado el ${esc(_pdfFecha(false))} (hora de Lima). La celda vacía es un día en que el jugador no estuvo en el clan o que aún no se juega.</p>`
