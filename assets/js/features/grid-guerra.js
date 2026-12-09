@@ -85,6 +85,8 @@ function estadoAtaquesFilaSemanal(f, colHoy, enCurso){
   });
   return incompletas ? 'incompleto' : (juzgadas ? 'completo' : '');
 }
+/* §PF714 (8-dic-2026): colores de Valores semanales que manda el backend en `megacat.col` ('a' azul, 'm' ámbar, 'r' rojo), con los mismos criterios de Control y Control_2. Sin el dato se pinta como antes. */
+const CLASE_COLOR_SEMANA = { a: 'ai-cell ai-cell-azul', m: 'ai-cell ai-cell-part', r: 'ai-cell ai-cell-rojo' };
 function claseCeldaCA(n){ return n >= 4 ? 'ai-cell ai-cell-full' : (n > 0 ? 'ai-cell ai-cell-part' : 'ai-cell ai-cell-zero'); }
 /* celdasMegacategoria(m, gpClase, conColor, keyPrefix) Historial en CHANGELOG.md. */
 function celdasMegacategoria(m, gpClase, conColor, keyPrefix, opc, colHoy, enCurso, just){
@@ -138,8 +140,16 @@ function celdasSemanas(megacat, gpClase, conColor, keyPrefix, idxHoy){
   const umbralTotal = semanas.reduce((a, v, i) => a + (numONull(v) === null ? 0 : umbralSem(i)), 0);
   // NUEVO (23-oct-2026, tanda 6): `idxHoy` = posición de la columna de la semana en curso (ver colHoySemanal()); solo vale en las cuadrículas con keyPrefix. [→ Contexto_Base_Web.md §PF176]
   const hoy = (i) => keyPrefix && idxHoy !== undefined && idxHoy !== null && idxHoy === i ? ' ai-hoy' : '';
-  const claseSemana = (n, i) => `${gpClase} ${conColor ? claseCeldaSemana(n, umbralSem(i)) : 'ai-num'}${hoy(i)}`;
+  const cols = Array.isArray(megacat?.col) ? megacat.col : null;
+  // En Ataques (`conColor`) el backend solo marca el azul: lo incompleto sigue en ámbar y el 0 apagado, y sin azul no hay verde.
+  const claseBase = (n, i) => {
+    if (cols && CLASE_COLOR_SEMANA[cols[i]]) return CLASE_COLOR_SEMANA[cols[i]];
+    if (!conColor) return 'ai-num';
+    return claseCeldaSemana(n, cols ? Infinity : umbralSem(i));
+  };
+  const claseSemana = (n, i) => `${gpClase} ${claseBase(n, i)}${hoy(i)}`;
   const claseResumen = `${gpClase} ai-resumen ai-total ${conColor && resumen !== null && umbralTotal > 0 && resumen >= umbralTotal ? 'ai-total-full' : ''}`;
+  const claseTotalColor = megacat?.colTotal && CLASE_COLOR_SEMANA[megacat.colTotal] ? ' ' + CLASE_COLOR_SEMANA[megacat.colTotal] : '';
   const dc = (k, val) => keyPrefix ? ` data-col="${keyPrefix}-${k}" data-raw="${val === null ? '' : esc(String(val))}"` : '';
   const celdasSem = semanas.map((v, i) => {
     const n = numONull(v);
@@ -147,10 +157,10 @@ function celdasSemanas(megacat, gpClase, conColor, keyPrefix, idxHoy){
       ? `<td class="${gpClase} ai-num${hoy(i)}"${dc('sem' + i, n)}></td>`
       : (conColor && n === 0 && diasOpcSem(i) === 4)
         ? `<td class="${gpClase} ai-cell ai-cell-opc${hoy(i)}"${dc('sem' + i, n)} data-opc="1" title="Meta ya cruzada los 4 días: atacar era opcional">0</td>`
-        : `<td class="${claseSemana(n, i)}"${dc('sem' + i, n)}${conColor && diasOpcSem(i) ? ` title="${diasOpcSem(i)} día(s) opcional(es): verde desde ${umbralSem(i)} ataques"` : ''}>${conColor ? n : fmtNum(n)}</td>`;
+        : `<td class="${claseSemana(n, i)}"${dc('sem' + i, n)}${conColor && diasOpcSem(i) ? ` title="${diasOpcSem(i)} día(s) opcional(es): cumple desde ${umbralSem(i)} ataques"` : ''}>${conColor ? n : fmtNum(n)}</td>`;
   }).join('');
   return `${celdasSem}
-                <td class="${claseResumen}"${dc('resumen', resumen)}>${resumen === null ? '' : fmtNum(resumen)}</td>
+                <td class="${claseResumen}${claseTotalColor}"${dc('resumen', resumen)}>${resumen === null ? '' : fmtNum(resumen)}</td>
                 <td class="${claseResumen}"${dc('pct', pct)}>${pct === null ? '' : pct + '%'}</td>`;
 }
 

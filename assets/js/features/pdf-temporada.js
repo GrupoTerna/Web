@@ -44,17 +44,22 @@ function _pdfDiasOpc(m, i){
   const c = Array.isArray(o) ? o.length : (Number(o) || 0);
   return Math.max(0, Math.min(4, c));
 }
+const PDF_COLOR_SEMANA = { a:'pdf-t-azul', m:'pdf-t-parc', r:'pdf-t-cero' };
+const PDF_CLASE_RANGO = { 'Líder':'pdf-t-lider', 'Colíder':'pdf-t-colider', 'Veterano':'pdf-t-veterano', 'Miembro':'pdf-t-miembro' };
 /** Celda de una semana. Ataques (conColor) usa los mismos criterios que la pantalla: verde desde el umbral (que baja 4 por cada día opcional), amarillo parcial,
  * rojo el 0 y gris el 0 de una semana con los 4 días opcionales (el clan ya había cruzado la meta: no hacía falta atacar). `null` = no estuvo: vacía. */
 function _pdfCeldaSemana(m, i, conColor, umbral){
   const sem = m && Array.isArray(m.semanas) ? m.semanas : [];
   const n = _pdfNumONull(sem[i]);
   if (n === null) return '<td></td>';
-  if (!conColor) return `<td>${esc(fmtNum(n))}</td>`;
+  const cols = Array.isArray(m && m.col) ? m.col : null; // §PF714: colores del backend
+  const claseCol = cols ? PDF_COLOR_SEMANA[cols[i]] : undefined;
+  if (!conColor) return `<td${claseCol ? ` class="${claseCol}"` : ''}>${esc(fmtNum(n))}</td>`;
   const opc = _pdfDiasOpc(m, i);
   let clase = 'pdf-t-parc';
   if (n === 0 && opc === 4) clase = 'pdf-t-opc';
-  else if (n >= umbral - 4 * opc) clase = 'pdf-t-full';
+  else if (claseCol) clase = claseCol;
+  else if (!cols && n >= umbral - 4 * opc) clase = 'pdf-t-full';
   else if (n === 0) clase = 'pdf-t-cero';
   return `<td class="${clase}">${n}</td>`;
 }
@@ -72,7 +77,8 @@ function _pdfCeldaDia(m, clave, conColor){
 }
 function _pdfCeldaResumen(m){
   const x = _pdfNumONull(m && (m.resumen ?? m.total ?? m.prom));
-  return `<td class="pdf-t-res">${x === null ? '' : esc(fmtNum(x))}</td>`;
+  const claseCol = m && PDF_COLOR_SEMANA[m.colTotal];
+  return `<td class="pdf-t-res${claseCol ? ' ' + claseCol : ''}">${x === null ? '' : esc(fmtNum(x))}</td>`;
 }
 function _pdfFecha(sep){
   try{ return new Date().toLocaleDateString(sep ? 'sv-SE' : 'es-PE', { timeZone:'America/Lima', ...(sep ? {} : { day:'2-digit', month:'2-digit', year:'numeric' }) }); }
@@ -109,7 +115,7 @@ function htmlPdfTemporada(opc){
       n++;
       const nombre = esc(f.nombre || f.tag || '—') + (f.activo === false ? ' <span class="pdf-t-inact">(inactivo)</span>' : '');
       const celdas = grupos.map(g => semanas.map((s, i) => diario ? _pdfCeldaDia(f[g.clave], String(s).toLowerCase(), g.color) : _pdfCeldaSemana(f[g.clave], i, g.color, umbral)).join('') + _pdfCeldaResumen(f[g.clave])).join('');
-      filas.push(`<tr><td class="pdf-t-n">${n}</td><td class="pdf-t-tag">${esc(f.tag || '')}</td><td class="pdf-t-nom">${nombre}</td><td>${esc(f.rango || '—')}</td><td class="pdf-t-clan">${esc(c.nombre)}</td>${celdas}</tr>`);
+      filas.push(`<tr><td class="pdf-t-n">${n}</td><td class="pdf-t-tag">${esc(f.tag || '')}</td><td class="pdf-t-nom">${nombre}</td><td class="${PDF_CLASE_RANGO[f.rango] || ''}">${esc(f.rango || '—')}</td><td class="pdf-t-clan">${esc(c.nombre)}</td>${celdas}</tr>`);
     });
   });
   const nombreUnico = opc.clanes.length === 1 && opc.clanes[0].nombre ? ' · ' + esc(opc.clanes[0].nombre) : '';
@@ -119,7 +125,13 @@ function htmlPdfTemporada(opc){
       ? `<p class="pdf-t-sub">Días de guerra: ${esc(semanas.join(', '))} · ${n} jugador(es) · generado el ${esc(_pdfFecha(false))} (hora de Lima). La celda vacía es un día en que el jugador no estuvo en el clan o que aún no se juega.</p>`
       : `<p class="pdf-t-sub">Semanas jugadas: ${esc(semanas.join(', '))} · ${n} jugador(es) · generado el ${esc(_pdfFecha(false))} (hora de Lima). La celda vacía es una semana en que el jugador no estuvo en el clan o que aún no se juega.</p>`)
     + `<p class="pdf-t-sub"><span class="pdf-t-leyenda pdf-t-full">verde</span> ${diario ? 'día completo (4 ataques)' : 'semana completa'} · <span class="pdf-t-leyenda pdf-t-parc">amarillo</span> ataques parciales · <span class="pdf-t-leyenda pdf-t-cero">rojo</span> no atacó · <span class="pdf-t-leyenda pdf-t-opc">gris</span> el clan ya había cruzado la meta y atacar era opcional.</p>`;
-  return `${cabecera}<table class="pdf-t"><thead>${encabezado1}${encabezado2}</thead><tbody>${filas.join('')}</tbody></table>`;
+  const leyendaSemanal = !diario && opc.clanes.some(c => (c.filas || []).some(f => f.ataques && Array.isArray(f.ataques.col)));
+  const cabeceraFinal = leyendaSemanal
+    ? cabecera.slice(0, cabecera.lastIndexOf('<p class="pdf-t-sub">'))
+      + '<p class="pdf-t-sub">Ataques: <span class="pdf-t-leyenda pdf-t-azul">azul</span> cumplió · <span class="pdf-t-leyenda pdf-t-parc">amarillo</span> parciales · <span class="pdf-t-leyenda pdf-t-cero">rojo</span> no atacó · <span class="pdf-t-leyenda pdf-t-opc">gris</span> atacar era opcional (meta cruzada o día justificado).</p>'
+      + '<p class="pdf-t-sub">Medallas: <span class="pdf-t-leyenda pdf-t-azul">azul</span> alcanza para ascenso · <span class="pdf-t-leyenda pdf-t-parc">amarillo</span> mantiene el rango · <span class="pdf-t-leyenda pdf-t-cero">rojo</span> bajo el mínimo. Barcos: <span class="pdf-t-leyenda pdf-t-azul">azul</span> dentro del máximo · <span class="pdf-t-leyenda pdf-t-cero">rojo</span> lo pasó.</p>'
+    : cabecera;
+  return `${cabeceraFinal}<table class="pdf-t"><thead>${encabezado1}${encabezado2}</thead><tbody>${filas.join('')}</tbody></table>`;
 }
 
 /** Abre la impresión del navegador con solo la tabla del PDF de UN clan visible; al terminar deja la página como estaba.
