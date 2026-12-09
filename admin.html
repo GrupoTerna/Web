@@ -405,6 +405,29 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
   .ju-acciones .btn{padding:8px 12px; font-size:13px;}
   .ju-cel-fila{display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; border-top:1px solid var(--line); padding:8px 0; font-size:14px;}
   .ju-sub{font-size:15px; color:var(--gold); margin:22px 0 6px;}
+  /* PF721 (9-dic-2026, pedido de la usuaria): «Jugadores vigilados» con los estilos del resto de la web. Los campos, el selector y las casillas salían con el aspecto nativo del navegador (blancos); ahora usan los mismos del panel (copiados de .ju-controles, PF706, y .ce-check). */
+  .vig-form{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:10px;}
+  .vig-form input[type="text"]{flex:1 1 180px; min-width:0;}
+  .vig-form input[type="text"], .vig-form select, .vig-opciones select{background:var(--bg-2); border:1px solid var(--line); color:var(--text); padding:11px 16px; border-radius:var(--radius-sm); font-family:var(--f-body); font-size:15px; transition:all .18s ease;}
+  .vig-form select, .vig-opciones select{cursor:pointer; min-width:0; max-width:100%;}
+  .vig-form select option, .vig-opciones select option{background:var(--bg-2); color:var(--text);}
+  .vig-form input[type="text"]:focus, .vig-form select:focus, .vig-opciones select:focus{border-color:var(--purple); box-shadow:0 0 0 3px rgba(162,57,255,.2); outline:none;}
+  .vig-form input::placeholder{color:var(--text-faint); opacity:1;}
+  .vig-form .btn, .vig-opciones .btn{padding:10px 18px; font-size:13px;}
+  .vig-check{display:inline-flex; align-items:center; gap:8px; font-size:14px; color:#d5dbe8; cursor:pointer;}
+  .vig-check input[type="checkbox"]{flex-shrink:0; width:16px; height:16px; margin:0; cursor:pointer; accent-color:var(--purple-light);}
+  .vig-card{border:1px solid var(--line-strong); border-radius:var(--radius); background:rgba(27,32,54,.94); margin-top:10px; padding:14px 16px;}
+  .vig-card-cab{display:flex; flex-wrap:wrap; gap:6px 10px; align-items:baseline; font-size:15px; color:var(--text);}
+  .vig-card-cab a{font-weight:700; overflow-wrap:anywhere;}
+  .vig-tag{font-family:var(--f-mono); font-size:12px; color:var(--text-faint);}
+  .vig-estado{font-family:var(--f-mono); font-size:12px; letter-spacing:.06em; text-transform:uppercase; padding:2px 10px; border-radius:999px; border:1px solid var(--line-strong); color:var(--text-dim);}
+  .vig-estado.es-vigilando{color:var(--gold); border-color:rgba(243,169,34,.35); background:rgba(243,169,34,.08);}
+  .vig-estado.es-vetado{color:var(--danger); border-color:var(--danger);}
+  .vig-clan{font-size:15px; color:#d5dbe8; margin-top:4px; overflow-wrap:anywhere;}
+  .vig-meta{font-size:12px; color:var(--text-dim); margin-top:4px; overflow-wrap:anywhere;}
+  .vig-opciones{display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin-top:12px; padding-top:12px; border-top:1px solid var(--line);}
+  .vig-ev{display:flex; flex-wrap:wrap; gap:4px 8px; font-size:13px; color:var(--text-dim); padding:8px 0; border-top:1px solid var(--line); overflow-wrap:anywhere;}
+  .vig-ev b{color:var(--text);}
 </style>
 </head>
 <body data-page="admin">
@@ -764,13 +787,13 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       <div id="vigMsg" aria-live="polite"></div>
       <div id="vigAgregarBox" style="display:none; margin-top:16px;">
         <div class="eyebrow" style="font-size:12px;">Vigilar a otro jugador</div>
-        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+        <div class="vig-form">
           <input type="text" id="vigTag" aria-label="Tag del jugador a vigilar" placeholder="Tag (#ABC123)" autocomplete="off" style="flex:1 1 140px;">
           <input type="text" id="vigMotivo" aria-label="Motivo de la vigilancia" placeholder="Motivo" maxlength="200" autocomplete="off" style="flex:2 1 220px;">
         </div>
-        <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-top:8px;">
-          <label><input type="checkbox" id="vigAvisar" checked> Avisar si entra</label>
-          <label><input type="checkbox" id="vigVetar"> Vetar al entrar</label>
+        <div class="vig-form">
+          <label class="vig-check"><input type="checkbox" id="vigAvisar" checked> Avisar si entra</label>
+          <label class="vig-check"><input type="checkbox" id="vigVetar"> Vetar al entrar</label>
           <select id="vigRazon" aria-label="Razón del veto">
             <option value="Conducta inapropiada">Conducta inapropiada</option>
             <option value="NARANJA x">NARANJA x</option>
@@ -3421,26 +3444,26 @@ function _vigFilaHtml(v){
   const tagUrl = _ceTagUrl(v.tag);
   const enlace = `<a href="https://royaleapi.com/player/${tagUrl}" target="_blank" rel="noopener noreferrer">${esc(v.nombre || v.tag)}</a>`;
   const clan = v.clan ? `${esc(v.clan)} (${esc(v.rol || 'sin rol')})` : 'Sin clan';
-  const estado = v.estado === 'Vetado' ? '<strong>Vetado</strong>' : (v.estado === 'Retirado' ? 'Retirado' : 'Vigilando');
+  const estado = v.estado === 'Vetado' ? '<span class="vig-estado es-vetado">Vetado</span>' : (v.estado === 'Retirado' ? '<span class="vig-estado">Retirado</span>' : '<span class="vig-estado es-vigilando">Vigilando</span>');
   const aviso = v.aviso ? `<div class="msg msg-error" style="margin:6px 0;">⚠️ Entró a un clan Terna (${esc(v.aviso)}). <button type="button" class="btn btn-ghost" data-vig-accion="visto" data-vig-tag="${esc(v.tag)}">Marcar como visto</button></div>` : '';
-  const nota = v.nota ? `<div class="text-dim" style="font-size:12px;">${esc(v.nota)}</div>` : '';
+  const nota = v.nota ? `<div class="vig-meta">${esc(v.nota)}</div>` : '';
   let ctrl = '';
   if(puede && v.estado === 'Vigilando'){
     const opciones = VIG_RAZONES.map(r => `<option value="${esc(r)}"${r === v.razon ? ' selected' : ''}>${esc(r)}</option>`).join('');
-    ctrl = `<div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:6px;">
-      <label><input type="checkbox" data-vig-campo="avisar" data-vig-tag="${esc(v.tag)}"${v.avisar ? ' checked' : ''}> Avisar si entra</label>
-      <label><input type="checkbox" data-vig-campo="vetar" data-vig-tag="${esc(v.tag)}"${v.vetar ? ' checked' : ''}> Vetar al entrar</label>
+    ctrl = `<div class="vig-opciones">
+      <label class="vig-check"><input type="checkbox" data-vig-campo="avisar" data-vig-tag="${esc(v.tag)}"${v.avisar ? ' checked' : ''}> Avisar si entra</label>
+      <label class="vig-check"><input type="checkbox" data-vig-campo="vetar" data-vig-tag="${esc(v.tag)}"${v.vetar ? ' checked' : ''}> Vetar al entrar</label>
       <select data-vig-campo="razon" data-vig-tag="${esc(v.tag)}" aria-label="Razón del veto">${opciones}</select>
       <button type="button" class="btn btn-ghost" data-vig-accion="opciones" data-vig-tag="${esc(v.tag)}">Guardar opciones</button>
       <button type="button" class="btn btn-ghost" data-vig-accion="retirar" data-vig-tag="${esc(v.tag)}">Dejar de vigilar</button>
     </div>`;
   } else {
-    ctrl = `<div class="text-dim" style="font-size:12px;">Avisar si entra: ${v.avisar ? 'sí' : 'no'} · Vetar al entrar: ${v.vetar ? 'sí (' + esc(v.razon) + ')' : 'no'}</div>`;
+    ctrl = `<div class="vig-meta">Avisar si entra: ${v.avisar ? 'sí' : 'no'} · Vetar al entrar: ${v.vetar ? 'sí (' + esc(v.razon) + ')' : 'no'}</div>`;
   }
-  return `<div class="card" style="margin:8px 0; padding:12px;">
-    <div><strong>${enlace}</strong> <span class="text-dim">${esc(v.tag)}</span> · ${estado}</div>
-    <div>${clan}</div>
-    <div class="text-dim" style="font-size:12px;">${esc(v.motivo)} · desde ${esc(v.alta)}${v.autor ? ' por ' + esc(v.autor) : ''} · última revisión ${esc(v.revision)}</div>
+  return `<div class="vig-card">
+    <div class="vig-card-cab">${enlace} <span class="vig-tag">${esc(v.tag)}</span> ${estado}</div>
+    <div class="vig-clan">${clan}</div>
+    <div class="vig-meta">${esc(v.motivo)} · desde ${esc(v.alta)}${v.autor ? ' por ' + esc(v.autor) : ''} · última revisión ${esc(v.revision)}</div>
     ${aviso}${nota}${ctrl}
   </div>`;
 }
@@ -3452,7 +3475,7 @@ function pintarVigilados(){
   lista.innerHTML = vig.length ? vig.map(_vigFilaHtml).join('') : '<div class="empty">Todavía no hay jugadores vigilados.</div>';
   const ev = (d && d.eventos) || [];
   document.getElementById('vigEventos').innerHTML = ev.length
-    ? '<div class="eyebrow" style="font-size:12px;">Últimos movimientos</div>' + ev.map(e => `<div class="text-dim" style="font-size:13px; margin-top:4px;">${esc(e.fecha)} · ${esc(e.nombre || e.tag)} · <strong>${esc(e.evento)}</strong>${e.detalle ? ': ' + esc(e.detalle) : ''}</div>`).join('')
+    ? '<div class="eyebrow" style="font-size:12px; margin-bottom:6px;">Últimos movimientos</div>' + ev.map(e => `<div class="vig-ev"><span>${esc(e.fecha)}</span><span>· ${esc(e.nombre || e.tag)} ·</span><span><b>${esc(e.evento)}</b>${e.detalle ? ': ' + esc(e.detalle) : ''}</span></div>`).join('')
     : '';
 }
 async function cargarVigilados(){
@@ -3498,7 +3521,7 @@ async function agregarVigilado(){
 async function accionVigilado(btn){
   const tag = btn.getAttribute('data-vig-tag');
   const accion = btn.getAttribute('data-vig-accion');
-  const caja = btn.closest('.card');
+  const caja = btn.closest('.vig-card');
   if(accion === 'retirar' && !window.confirm('¿Dejar de vigilar a este jugador?')) return;
   const datos = { tag: tag, accion: accion };
   if(accion === 'opciones' && caja){
