@@ -49,7 +49,7 @@ function crear(congelada, conModulo = true){
     const primeraLetraFiltro = () => 'A';
     const ingresoIncluido = () => true;
     const esCuentaAdminIngreso = () => false;
-    const ingBadgeRivalHtml = () => '';
+    const ingBadgeRivalHtml = () => '', ingBadgeReingresoHtml = () => '';
     ${conModulo ? modulo : ''}
     ${extraerFuncion(grande, 'ingresoStatHtml')}
     ${extraerFuncion(grande, 'fechaIngresoTexto')}

@@ -46,7 +46,7 @@ function crear(congelada){
     const primeraLetraFiltro = () => 'A';
     const ingresoIncluido = () => true;
     const esCuentaAdminIngreso = () => false;
-    const ingBadgeRivalHtml = () => '';
+    const ingBadgeRivalHtml = () => '', ingBadgeReingresoHtml = () => '';
     const ingresoStatHtml = (v, label) => '<div class="nc-stat">' + esc(v) + ' ' + esc(label) + '</div>';
     ${extraerFuncion(grande, 'fechaIngresoTexto')}
     ${extraerFuncion(grande, 'desgloseDiasHtml')}

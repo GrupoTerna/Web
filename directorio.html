@@ -580,6 +580,10 @@
   .nuevo-card .ing-rival{margin:8px 0 0;}
   .nuevo-card .ing-rival .badge{font-size:13px;}
   .nuevo-card .ing-rival-detalle{font-size:13px; margin-top:4px; color:var(--text-dim);}
+  /* 9-dic-2026 (pedido de la usuaria): aviso de reingreso (ingBadgeReingresoHtml); dorado para distinguirlo del aviso rojo de clan rival o vetado. */
+  .nuevo-card .ing-reingreso{margin:8px 0 0;}
+  .nuevo-card .ing-reingreso .badge{font-size:13px; color:var(--gold-light); border-color:rgba(243,169,34,.45); background:rgba(243,169,34,.12);}
+  .nuevo-card .ing-reingreso-detalle{font-size:13px; margin-top:4px; color:var(--text-dim);}
   /* Barra bajo el encabezado: pastillas de clan a la izquierda y contador de jugadores a la derecha (envuelve en pantallas angostas). */
   .ing-toolbar{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 16px; margin-top:14px;}
   .ing-toolbar .ing-pill-row{margin-top:0;}
@@ -2907,6 +2911,29 @@ function ingBadgeRivalHtml(esRivalTemporada, clanRivalDetectado, clanesRivalesDe
   </div>`;
 }
 
+/** 9-dic-2026 (pedido de la usuaria: «las tarjetas deben avisar si ese jugador ha reingresado […] nos sirve de precedente, como en los casos de Kildrak y SegBer»). Aviso «🔁 Reingreso» si el backend manda `reingreso` (webIngresosRecientes, 37_Web_API.gs): `guerra` = días con fila en Guerra ANTERIORES a su fecha de ingreso actual (_reingresoDeFilasGuerra_()); `historial` = salidas o reingresos anotados en Historial_I/S (_adjuntarSalidasHistorialISAIngresos_()). Sin ninguno de los dos no muestra nada. */
+function ingBadgeReingresoHtml(r){
+  if (!r) return '';
+  const g = r.guerra, h = r.historial;
+  const lineas = [];
+  if (g && g.dias > 0) {
+    const rango = g.desde && g.hasta ? (g.desde === g.hasta ? ` el ${esc(g.desde)}` : ` del ${esc(g.desde)} al ${esc(g.hasta)}`) : '';
+    const clanes = Array.isArray(g.clanes) && g.clanes.length ? ` (${g.clanes.map(esc).join(', ')})` : '';
+    lineas.push(`Ya estuvo en guerra antes de este ingreso: ${g.dias} ${g.dias === 1 ? 'día' : 'días'}${rango}${clanes}.`);
+  }
+  if (h && (h.salidas > 0 || h.reingresos > 0)) {
+    const partes = [];
+    if (h.salidas > 0) partes.push(`${h.salidas} ${h.salidas === 1 ? 'salida' : 'salidas'}${h.ultimaSalida ? `, la última el ${esc(h.ultimaSalida)}` : ''}`);
+    if (h.reingresos > 0) partes.push(`${h.reingresos} ${h.reingresos === 1 ? 'reingreso' : 'reingresos'}`);
+    lineas.push(`Historial de ingresos y salidas: ${partes.join(' y ')}.`);
+  }
+  if (!lineas.length) return '';
+  return `<div class="ing-reingreso">
+    <span class="badge" title="Ya estuvo antes en la Familia: sirve de precedente">🔁 Reingreso</span>
+    ${lineas.map(l => `<div class="ing-reingreso-detalle">${l}</div>`).join('')}
+  </div>`;
+}
+
 /** Texto del contador. FIX (20-sep-2026, pedido usuario — "jugador es solo cuando se muestre 1, para 0 y cualquier otro número es jugadores"): la palabra se decide por el número de jugadores incluidos (el primero). Si están todos, se muestra solo el total. */
 function textoContadorIngresos(incluidos, total){
   if (!total) return '';
@@ -2956,6 +2983,7 @@ function nuevoCardHtml(n){
           <button type="button" class="js-ing-vetar-btn inactivo-btn-vetar" data-tag="${esc(n.tag)}" aria-label="Vetar a ${esc(n.nombre)}">🚫 Vetar</button>
           <div class="js-ing-vetar-wrap" style="display:none;"></div>
         </div>` : ''}
+        ${ingBadgeReingresoHtml(n.reingreso)}
         ${ingBadgeRivalHtml(n.esRivalTemporada, n.clanRivalDetectado, n.clanesRivalesDetectados)}
         <div class="nc-stats-grid">
           ${ingresoStatHtml(n.copas, '🏆 Copas')}

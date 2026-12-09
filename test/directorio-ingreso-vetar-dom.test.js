@@ -37,7 +37,7 @@ const construir = new Function(`
   const esc = s => String(s == null ? '' : s);
   const urlValida = u => /^https:\\/\\//.test(String(u || ''));
   const ingresoIncluido = () => true, claveIngreso = n => n.tag, primeraLetraFiltro = () => 'A';
-  const fechaIngresoTexto = () => '', enlaceJugador = n => n, ingBadgeRivalHtml = () => '';
+  const fechaIngresoTexto = () => '', enlaceJugador = n => n, ingBadgeRivalHtml = () => '', ingBadgeReingresoHtml = () => '';
   const ingresoStatHtml = () => '', desgloseDiasHtml = () => '', fmtFechaVigenciaCorta = () => '';
   let ingresosOcultarAdmins = false, ingresosOcultarConWsp = false, ingresosOcultarSinPendientes = false, ingresosFiltros = { barcos: false, sinBarcos: false, inactivo: false, alerta: false }, ingresosGuerraCongelada = false;
   const ingresosClanesOcultos = new Set(), claveClanMiembro = () => 'clan'; // 18-nov-2026 (§PF512): la tarjeta lleva .oculto-clan si su clan está desmarcado
