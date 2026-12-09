@@ -352,3 +352,22 @@ test('el encabezado va en un banner dentro de un bloque centrado y las celdas se
   assert.match(css, /text-align:center;vertical-align:middle;white-space:nowrap;/);
   w.dispatchEvent(new w.Event('afterprint'));
 });
+
+// 9-dic-2026 (§PF718, pedido de la usuaria): la leyenda son puntos de color y su texto (breve) queda en el documento para los lectores de pantalla.
+test('la leyenda lleva un punto por significado, con su texto breve, y el semanal agrupa Ataques, Barcos y Medallas', () => {
+  const w = cargar();
+  w.__m.registrarPdfTemporada(opcDiario(), 'diario');
+  w.__m.imprimirPdfTemporada('Terna', 'activos', 'diario');
+  let ley = w.document.querySelector('#pdfTemporadaImpresion .pdf-t-leyendas');
+  assert.deepEqual([...ley.querySelectorAll('.pdf-t-leyenda')].map(x => x.textContent), ['Día completo', 'Parciales', 'No atacó', 'Opcional']);
+  assert.deepEqual([...ley.querySelectorAll('.pdf-t-lgrupo b')].map(x => x.textContent), ['Ataques:']);
+  w.dispatchEvent(new w.Event('afterprint'));
+  const o = opc();
+  o.clanes.forEach(c => c.filas.forEach(f => { f.ataques.col = f.ataques.semanas.map(() => 'a'); }));
+  w.__m.registrarPdfTemporada(o);
+  w.__m.imprimirPdfTemporada('Terna', 'activos');
+  ley = w.document.querySelector('#pdfTemporadaImpresion .pdf-t-leyendas');
+  assert.deepEqual([...ley.querySelectorAll('.pdf-t-lgrupo b')].map(x => x.textContent), ['Ataques:', 'Barcos:', 'Medallas:']);
+  assert.equal(ley.querySelectorAll('.pdf-t-leyenda').length, 9);
+  w.dispatchEvent(new w.Event('afterprint'));
+});

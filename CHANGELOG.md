@@ -15,6 +15,7 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 ## 09-dic-2026
 
 - **`assets/js/features/pdf-temporada.js` (`htmlPdfTemporada()`), `assets/styles.css` (bloque `@media print` de `#pdfTemporadaImpresion`: `.pdf-t-wrap`, `.pdf-t-banner`, `.pdf-t th/td`) y `sw.js` v400:** PDF de guerra: encabezado en un banner violeta oscuro con filete dorado, título en dorado y leyenda en píldoras; el bloque (banner y tabla) va centrado en la hoja y las celdas centradas en vertical y horizontal (el nombre sigue a la izquierda); medido en Chromium. Pedido de la usuaria. [→ Contexto_Base_Web.md §PF717]
+- **`assets/js/features/pdf-temporada.js` (`htmlPdfTemporada()`: leyenda), `assets/styles.css` (bloque `@media print` de `#pdfTemporadaImpresion`: `.pdf-t-leyendas`, `.pdf-t-lgrupo`, `.pdf-t-leyenda`) y `sw.js` v401:** PDF de guerra: la leyenda del encabezado pasa de texto con fondo a puntos de color, como la de la web, con los colores de las celdas de la tabla; el semanal agrupa Ataques, Barcos y Medallas en una sola fila. El texto de cada punto (una o dos palabras) va a 1 pt, del mismo color del punto y dentro de él: no se ve, pero queda en el PDF para los lectores de pantalla. Pedido de la usuaria. [→ Contexto_Base_Web.md §PF718]
 
 ## 08-dic-2026
 

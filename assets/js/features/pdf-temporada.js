@@ -121,17 +121,23 @@ function htmlPdfTemporada(opc){
   });
   const nombreUnico = opc.clanes.length === 1 && opc.clanes[0].nombre ? ' · ' + esc(opc.clanes[0].nombre) : '';
   const estadoTxt = PDF_ESTADOS[opc.estado] ? ' · ' + PDF_ESTADOS[opc.estado] : '';
+  // 9-dic-2026 (§PF718): la leyenda son puntos de color (como la de la web) y su texto (una o dos palabras) va minúsculo, del mismo color del punto y cabe dentro de él: no se nota, pero un lector de pantalla lo lee.
+  const pto = (cls, txt) => `<span class="pdf-t-leyenda ${cls}">${txt}</span>`;
+  const grupoLey = (nom, items) => `<span class="pdf-t-lgrupo"><b>${nom}:</b>${items.join('')}</span>`;
+  const leyendaSemanal = !diario && opc.clanes.some(c => (c.filas || []).some(f => f.ataques && Array.isArray(f.ataques.col)));
+  const leyenda = `<p class="pdf-t-sub pdf-t-leyendas">` + (diario
+    ? grupoLey('Ataques', [pto('pdf-t-full', 'Día completo'), pto('pdf-t-parc', 'Parciales'), pto('pdf-t-cero', 'No atacó'), pto('pdf-t-opc', 'Opcional')])
+    : leyendaSemanal
+      ? grupoLey('Ataques', [pto('pdf-t-azul', 'Cumplió'), pto('pdf-t-parc', 'Parciales'), pto('pdf-t-cero', 'No atacó'), pto('pdf-t-opc', 'Opcional')])
+        + grupoLey('Barcos', [pto('pdf-t-azul', 'En el máximo'), pto('pdf-t-cero', 'Lo pasó')])
+        + grupoLey('Medallas', [pto('pdf-t-azul', 'Ascenso'), pto('pdf-t-parc', 'Mantiene rango'), pto('pdf-t-cero', 'Bajo mínimo')])
+      : grupoLey('Ataques', [pto('pdf-t-full', 'Completa'), pto('pdf-t-parc', 'Parciales'), pto('pdf-t-cero', 'No atacó'), pto('pdf-t-opc', 'Opcional')])) + '</p>';
   const cabecera = `<h1>Guerra${nombreUnico}${estadoTxt} · ${diario ? 'Valores diarios' : 'Valores semanales'}${opc.temporada ? ' · Temporada ' + esc(opc.temporada) : ''}${diario && opc.etiqueta ? ' · ' + esc(opc.etiqueta) : ''}</h1>`
     + (diario
       ? `<p class="pdf-t-sub">Días de guerra: ${esc(semanas.join(', '))} · ${n} jugador(es) · generado el ${esc(_pdfFecha(false))} (hora de Lima). La celda vacía es un día en que el jugador no estuvo en el clan o que aún no se juega.</p>`
       : `<p class="pdf-t-sub">Semanas jugadas: ${esc(semanas.join(', '))} · ${n} jugador(es) · generado el ${esc(_pdfFecha(false))} (hora de Lima). La celda vacía es una semana en que el jugador no estuvo en el clan o que aún no se juega.</p>`)
-    + `<p class="pdf-t-sub"><span class="pdf-t-leyenda pdf-t-full">verde</span> ${diario ? 'día completo (4 ataques)' : 'semana completa'} · <span class="pdf-t-leyenda pdf-t-parc">amarillo</span> ataques parciales · <span class="pdf-t-leyenda pdf-t-cero">rojo</span> no atacó · <span class="pdf-t-leyenda pdf-t-opc">gris</span> el clan ya había cruzado la meta y atacar era opcional.</p>`;
-  const leyendaSemanal = !diario && opc.clanes.some(c => (c.filas || []).some(f => f.ataques && Array.isArray(f.ataques.col)));
-  const cabeceraFinal = leyendaSemanal
-    ? cabecera.slice(0, cabecera.lastIndexOf('<p class="pdf-t-sub">'))
-      + '<p class="pdf-t-sub">Ataques: <span class="pdf-t-leyenda pdf-t-azul">azul</span> cumplió · <span class="pdf-t-leyenda pdf-t-parc">amarillo</span> parciales · <span class="pdf-t-leyenda pdf-t-cero">rojo</span> no atacó · <span class="pdf-t-leyenda pdf-t-opc">gris</span> atacar era opcional (meta cruzada o día justificado).</p>'
-      + '<p class="pdf-t-sub">Medallas: <span class="pdf-t-leyenda pdf-t-azul">azul</span> alcanza para ascenso · <span class="pdf-t-leyenda pdf-t-parc">amarillo</span> mantiene el rango · <span class="pdf-t-leyenda pdf-t-cero">rojo</span> bajo el mínimo. Barcos: <span class="pdf-t-leyenda pdf-t-azul">azul</span> dentro del máximo · <span class="pdf-t-leyenda pdf-t-cero">rojo</span> lo pasó.</p>'
-    : cabecera;
+    + leyenda;
+  const cabeceraFinal = cabecera;
   // 9-dic-2026: banner oscuro con el título en dorado y todo el bloque centrado en la hoja (§PF717); `.pdf-t-wrap` toma el ancho de la tabla y el banner se ajusta a él.
   return `<div class="pdf-t-wrap"><div class="pdf-t-banner">${cabeceraFinal}</div><table class="pdf-t"><thead>${encabezado1}${encabezado2}</thead><tbody>${filas.join('')}</tbody></table></div>`;
 }
