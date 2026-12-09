@@ -423,7 +423,8 @@
 // v406 (9-dic-2026): guerra.html y assets/js/features/pdf-temporada.js cambiaron (CORE_ASSETS) -- PDF de guerra: el año y el mes de «Temporada 39 (2026 - dic)» salen de la temporada elegida (selectores del backend), no de la fecha en que se genera (§PF722).
 // v407 (9-dic-2026): assets/styles.css cambió (CORE_ASSETS) -- PDF de guerra: encabezados de la tabla con relleno negro y letras blancas (§PF723).
 // v408 (9-dic-2026): assets/js/features/pdf-temporada.js y assets/styles.css cambiaron (CORE_ASSETS) -- PDF de guerra: se ocultan las columnas de Barcos si todo es cero y la de Clan si hay un solo clan, y se agrega la fila de resumen (§PF724).
-const CACHE_NAME = 'terna-static-v408';
+// v409 (9-dic-2026): assets/js/features/pdf-temporada.js cambió (CORE_ASSETS) -- PDF de guerra: la hoja va vertical cuando no se muestra Barcos y horizontal cuando sí (§PF725).
+const CACHE_NAME = 'terna-static-v409';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

@@ -107,6 +107,20 @@ function tituloPdfTemporada(opc){
   return `Guerra - ${clan}${est}${opc.temporada ? 'Temporada ' + opc.temporada + ' - ' : ''}${rango} - ${_pdfFecha(true)}`.replace(/[\\/:*?"<>|]/g, '-');
 }
 
+/** Valor de una celda de semana (o de día, en el diario) o de la última columna de un grupo; `null` si el jugador no estuvo. */
+function _pdfValorCelda(m, i, semanas, diario){
+  return diario ? _pdfNumONull(m && m[String(semanas[i]).toLowerCase()]) : _pdfNumONull(m && Array.isArray(m.semanas) ? m.semanas[i] : null);
+}
+function _pdfValorResumen(m){ return _pdfNumONull(m && (m.resumen ?? m.total ?? m.prom)); }
+/** §PF724: Barcos no se muestra si en todos los jugadores visibles es cero (o vacío). Debe haber al menos un jugador visible. */
+function _pdfBarcosTodoCero(opc){
+  const diario = opc.modo === 'diario';
+  const filas = opc.clanes.reduce((a, c) => a.concat(c.filas || []), []);
+  return filas.length > 0 && filas.every(f => !opc.semanas.some((s, i) => _pdfValorCelda(f.barcos, i, opc.semanas, diario)) && !_pdfValorResumen(f.barcos));
+}
+/** §PF725: sin las columnas de Barcos la tabla es angosta y la hoja va vertical; con Barcos, horizontal. */
+function _pdfOrientacion(opc){ return _pdfBarcosTodoCero(opc) ? 'portrait' : 'landscape'; }
+
 /** Arma el HTML del PDF (la tabla de los clanes que trae `opc.clanes`; el botón de cada tarjeta le pasa uno solo). Es pura: no toca el documento. */
 function htmlPdfTemporada(opc){
   const semanas = opc.semanas;
@@ -115,9 +129,9 @@ function htmlPdfTemporada(opc){
   const nCols = semanas.length + 1;
   // 9-dic-2026 (§PF724, pedido de la usuaria): se ocultan las columnas de Barcos si en todos los jugadores visibles son cero (o vacías), y la columna Clan si todos los visibles son de un mismo clan (su nombre ya está en el título).
   const filasVisibles = opc.clanes.reduce((a, c) => a.concat(c.filas || []), []);
-  const valorCelda = (m, i) => diario ? _pdfNumONull(m && m[String(semanas[i]).toLowerCase()]) : _pdfNumONull(m && Array.isArray(m.semanas) ? m.semanas[i] : null);
-  const valorResumen = m => _pdfNumONull(m && (m.resumen ?? m.total ?? m.prom));
-  const barcosTodoCero = filasVisibles.length > 0 && filasVisibles.every(f => !semanas.some((s, i) => valorCelda(f.barcos, i)) && !valorResumen(f.barcos));
+  const valorCelda = (m, i) => _pdfValorCelda(m, i, semanas, diario);
+  const valorResumen = _pdfValorResumen;
+  const barcosTodoCero = _pdfBarcosTodoCero(opc);
   const nombreUnico = opc.clanes.length === 1 && opc.clanes[0].nombre ? esc(opc.clanes[0].nombre) : '';
   const ocultarClan = !!nombreUnico && opc.clanes.filter(c => (c.filas || []).length).length === 1;
   const nId = ocultarClan ? 4 : 5; // columnas de identificación: N.º, Tag, Nombre, Rango y (si se muestra) Clan
@@ -198,7 +212,7 @@ function imprimirPdfTemporada(clanNombre, estado, modo){
   cont.innerHTML = htmlPdfTemporada(opc);
   const pagina = document.createElement('style');
   pagina.id = PDF_TEMPORADA_PAGINA_ID;
-  pagina.textContent = '@page{size:A4 landscape;margin:8mm}';
+  pagina.textContent = '@page{size:A4 ' + _pdfOrientacion(opc) + ';margin:8mm}'; // §PF725: vertical si no se muestra Barcos
   const tituloOriginal = document.title;
   document.body.appendChild(cont);
   document.head.appendChild(pagina);

@@ -478,3 +478,18 @@ test('diario: el resumen suma cada día, también en Medallas', () => {
   assert.equal(v.length, 15);
   assert.match(w.__m.htmlPdfTemporada(od), /suma cada columna/);
 });
+
+test('la hoja va vertical si no se muestra Barcos y horizontal si se muestra (§PF725)', () => {
+  const w = cargar();
+  w.__m.registrarPdfTemporada(opc());
+  w.__m.imprimirPdfTemporada('Terna', 'activos'); // Ana tiene barcos: horizontal
+  assert.match(w.document.getElementById('pdfTemporadaPagina').textContent, /A4 landscape/);
+  w.dispatchEvent(new w.Event('afterprint'));
+  w.__m.registrarPdfTemporada(sinBarcos());
+  w.__m.imprimirPdfTemporada('Terna', 'activos'); // sin barcos: vertical
+  assert.match(w.document.getElementById('pdfTemporadaPagina').textContent, /A4 portrait/);
+  w.dispatchEvent(new w.Event('afterprint'));
+  w.__m.imprimirPdfTemporada('Terna', 'inactivos'); // Beto: todo cero, también vertical
+  assert.match(w.document.getElementById('pdfTemporadaPagina').textContent, /A4 portrait/);
+  w.dispatchEvent(new w.Event('afterprint'));
+});
