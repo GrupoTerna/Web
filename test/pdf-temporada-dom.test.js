@@ -188,6 +188,12 @@ test('con un solo clan el título del archivo y el encabezado llevan el nombre d
   assert.match(d.querySelector('h1').textContent, /^Control de guerra - Terna 2$/);
   assert.match(d.querySelector('.pdf-t-temp').textContent, /^Temporada 39 \(2026 - dic\) · Semanas 1-2$/);
   assert.match(d.querySelector('.pdf-t-nota').textContent, /1 jugador\(es\).*La celda vacía es una semana/);
+  assert.doesNotMatch(d.querySelector('.pdf-t-banner').textContent, /generado el/i);
+  const nota = d.querySelector('.pdf-t-nota');
+  assert.ok(nota.querySelector('br') && /^La fila «Resumen»/.test(nota.querySelector('br').nextSibling.textContent), 'la nota de la fila Resumen va en su propia línea');
+  const pie = d.querySelector('.pdf-t-wrap > table.pdf-t + p.pdf-t-pie');
+  assert.ok(pie, 'el pie va después de la tabla');
+  assert.match(pie.textContent, /^Generado el \d{2}\/\d{2}\/\d{4} \(hora de Lima\)\.$/);
   // orden de las 4 filas: título, temporada, leyenda, nota
   assert.deepEqual([...d.querySelector('.pdf-t-banner').children].map(e => e.tagName + '.' + (e.className || '').split(' ').pop()), ['H1.', 'P.pdf-t-temp', 'P.pdf-t-leyendas', 'P.pdf-t-nota']);
 });
@@ -220,7 +226,7 @@ test('un PDF de activos y otro de inactivos por clan: cada uno lleva solo su gru
   assert.deepEqual(tags(), ['#AAA111']);
   assert.match(w.__tituloAlImprimir, /^Guerra - Terna - Activos - Temporada 39/);
   assert.match(w.document.querySelector('#pdfTemporadaImpresion h1').textContent, /^Control de guerra - Terna$/);
-  assert.match(w.document.querySelector('#pdfTemporadaImpresion .pdf-t-temp').textContent, /Temporada 39 .*Semanas 1-2 · Activos$/);
+  assert.match(w.document.querySelector('#pdfTemporadaImpresion .pdf-t-temp').textContent, /Temporada 39 .*Semanas 1-2 · Miembros activos \(1\)$/);
   w.dispatchEvent(new w.Event('afterprint'));
   assert.equal(w.__m.imprimirPdfTemporada('Terna', 'inactivos'), true);
   assert.deepEqual(tags(), ['#BBB222']);
@@ -292,7 +298,7 @@ test('diario: las columnas son J, V, S, D y Total en cada grupo, y las celdas si
   assert.equal(ana.children[14].textContent, '1,500'); // Medallas (tercer grupo): sin color y con separador de miles
   assert.match(w.__tituloAlImprimir, /^Guerra - Terna - Activos - Temporada 39 - Valores diarios - Semana 2 - \d{4}-\d{2}-\d{2}$/);
   assert.match(raiz.querySelector('h1').textContent, /^Control de guerra - Terna$/);
-  assert.match(raiz.querySelector('.pdf-t-temp').textContent, /^Temporada 39 \(2026 - dic\) · Valores diarios · Semana 2 · Activos$/);
+  assert.match(raiz.querySelector('.pdf-t-temp').textContent, /^Temporada 39 \(2026 - dic\) · Valores diarios · Semana 2 · Miembros activos \(2\)$/);
   assert.match(raiz.querySelector('.pdf-t-nota').textContent, /^Días de guerra: J, V, S, D · /);
   w.dispatchEvent(new w.Event('afterprint'));
 });

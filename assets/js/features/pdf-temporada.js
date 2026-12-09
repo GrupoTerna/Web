@@ -184,7 +184,9 @@ function htmlPdfTemporada(opc){
   const mesAnio = _pdfMesAnio(opc.anio, opc.mes);
   const temporadaTxt = opc.temporada ? 'Temporada ' + esc(opc.temporada) + (mesAnio ? ' (' + esc(mesAnio) + ')' : '') : esc(mesAnio);
   const periodoTxt = diario ? 'Valores diarios' + (opc.etiqueta ? ' · ' + esc(opc.etiqueta) : '') : esc(_pdfRangoSemanas(semanas));
-  const filaTemporada = [temporadaTxt, periodoTxt].filter(Boolean).join(' · ') + (PDF_ESTADOS[opc.estado] ? ' · ' + PDF_ESTADOS[opc.estado] : '');
+  // 9-dic-2026 (pedido de la usuaria): el estado dice «Miembros activos (45)» o «Miembros inactivos (3)», con el número de jugadores de la tabla.
+  const estadoTxt = PDF_ESTADOS[opc.estado] ? 'Miembros ' + PDF_ESTADOS[opc.estado].toLowerCase() + ' (' + n + ')' : '';
+  const filaTemporada = [temporadaTxt, periodoTxt, estadoTxt].filter(Boolean).join(' · ');
   const notaVacia = diario ? 'La celda vacía es un día en que el jugador no estuvo en el clan o que aún no se juega.' : 'La celda vacía es una semana en que el jugador no estuvo en el clan o que aún no se juega.';
   const hayLetraTemporada = filasVisibles.some(f => grupos.some(g => f[g.clave] && PDF_LETRA_TEMPORADA[f[g.clave].colTotal]));
   const notaLetra = hayLetraTemporada ? 'En Total y Prom el color va en la letra, no en la celda.' : '';
@@ -192,10 +194,14 @@ function htmlPdfTemporada(opc){
   const cabecera = `<h1>Control de guerra${nombreUnico ? ' - ' + nombreUnico : ''}</h1>`
     + `<p class="pdf-t-sub pdf-t-temp">${filaTemporada}</p>`
     + leyenda
-    + `<p class="pdf-t-sub pdf-t-nota">${diario ? 'Días de guerra: ' + esc(semanas.join(', ')) + ' · ' : ''}${n} jugador(es) · generado el ${esc(_pdfFecha(false))} (hora de Lima). ${notaVacia} ${notaResumen}</p>`;
+    // 9-dic-2026 (pedido de la usuaria): la nota de la fila «Resumen» va en su propia línea, y la fecha de generación sale del encabezado y pasa al pie, después de la tabla (ver abajo).
+    // El total de jugadores solo se repite aquí si el estado no lo dice ya («Miembros activos (n)»).
+    + `<p class="pdf-t-sub pdf-t-nota">${diario ? 'Días de guerra: ' + esc(semanas.join(', ')) + ' · ' : ''}${estadoTxt ? '' : n + ' jugador(es) · '}${notaVacia}${notaResumen ? '<br>' + notaResumen : ''}</p>`;
   const cabeceraFinal = cabecera;
+  // Pie: va después de la tabla, dentro del mismo bloque, así que solo aparece al final del documento (en la última hoja, o en la única).
+  const pie = `<p class="pdf-t-pie">Generado el ${esc(_pdfFecha(false))} (hora de Lima).</p>`;
   // 9-dic-2026: banner oscuro con el título en dorado y todo el bloque centrado en la hoja (§PF717); `.pdf-t-wrap` toma el ancho de la tabla y el banner se ajusta a él.
-  return `<div class="pdf-t-wrap"><div class="pdf-t-banner">${cabeceraFinal}</div><table class="pdf-t"><thead>${encabezado1}${encabezado2}</thead><tbody>${filas.join('')}</tbody></table></div>`;
+  return `<div class="pdf-t-wrap"><div class="pdf-t-banner">${cabeceraFinal}</div><table class="pdf-t"><thead>${encabezado1}${encabezado2}</thead><tbody>${filas.join('')}</tbody></table>${pie}</div>`;
 }
 
 /** Abre la impresión del navegador con solo la tabla del PDF de UN clan visible; al terminar deja la página como estaba.
