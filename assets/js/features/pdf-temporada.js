@@ -80,6 +80,21 @@ function _pdfCeldaResumen(m){
   const claseCol = m && PDF_COLOR_SEMANA[m.colTotal];
   return `<td class="pdf-t-res${claseCol ? ' ' + claseCol : ''}">${x === null ? '' : esc(fmtNum(x))}</td>`;
 }
+/** «2026 - dic» (año y mes de hoy en Lima) para la segunda fila del encabezado; vacío si el navegador no sabe dar la hora de Lima. */
+function _pdfMesAnio(){
+  try{
+    const f = (op) => new Date().toLocaleDateString('es-PE', Object.assign({ timeZone:'America/Lima' }, op));
+    return f({ year:'numeric' }) + ' - ' + f({ month:'short' }).replace(/\./g, '').toLowerCase();
+  }catch(e){ return ''; }
+}
+/** «Semanas 1-5» (o «Semana 3», «Semanas 1, 2, 4») a partir de las etiquetas «Sem 1»…; si alguna no tiene ese formato, las deja tal cual. */
+function _pdfRangoSemanas(semanas){
+  const nums = semanas.map(s => { const m = /^Sem\s*(\d+)$/i.exec(String(s).trim()); return m ? Number(m[1]) : null; });
+  if (!nums.length || nums.some(x => x === null)) return 'Semanas jugadas: ' + semanas.join(', ');
+  if (nums.length === 1) return 'Semana ' + nums[0];
+  const seguidas = nums.every((x, i) => i === 0 || x === nums[i - 1] + 1);
+  return 'Semanas ' + (seguidas ? nums[0] + '-' + nums[nums.length - 1] : nums.join(', '));
+}
 function _pdfFecha(sep){
   try{ return new Date().toLocaleDateString(sep ? 'sv-SE' : 'es-PE', { timeZone:'America/Lima', ...(sep ? {} : { day:'2-digit', month:'2-digit', year:'numeric' }) }); }
   catch(e){ return ''; }
@@ -119,9 +134,8 @@ function htmlPdfTemporada(opc){
       filas.push(`<tr><td class="pdf-t-n ${cr}">${n}</td><td class="pdf-t-tag ${cr}">${esc(f.tag || '')}</td><td class="pdf-t-nom ${cr}">${nombre}</td><td class="${cr}">${esc(f.rango || '—')}</td><td class="pdf-t-clan ${cr}">${esc(c.nombre)}</td>${celdas}</tr>`);
     });
   });
-  const nombreUnico = opc.clanes.length === 1 && opc.clanes[0].nombre ? ' · ' + esc(opc.clanes[0].nombre) : '';
-  const estadoTxt = PDF_ESTADOS[opc.estado] ? ' · ' + PDF_ESTADOS[opc.estado] : '';
-  // 9-dic-2026 (§PF718, corregido): cada pastilla con el nombre del color pasa a ser un punto de ese color; las descripciones («Cumplió», «ataques parciales»…) se conservan visibles. La palabra del color va dentro del punto, a 1 pt y del mismo color, para los lectores de pantalla.
+  const nombreUnico = opc.clanes.length === 1 && opc.clanes[0].nombre ? esc(opc.clanes[0].nombre) : '';
+    // 9-dic-2026 (§PF718, corregido): cada pastilla con el nombre del color pasa a ser un punto de ese color; las descripciones («Cumplió», «ataques parciales»…) se conservan visibles. La palabra del color va dentro del punto, a 1 pt y del mismo color, para los lectores de pantalla.
   const pto = (cls, color, txt) => `<span class="pdf-t-item"><span class="pdf-t-leyenda ${cls}">${color}</span>${txt}</span>`;
   const grupoLey = (nom, items) => `<span class="pdf-t-lgrupo"><b>${nom}:</b>${items.join('')}</span>`;
   const leyendaSemanal = !diario && opc.clanes.some(c => (c.filas || []).some(f => f.ataques && Array.isArray(f.ataques.col)));
@@ -132,11 +146,16 @@ function htmlPdfTemporada(opc){
         + grupoLey('Medallas', [pto('pdf-t-azul', 'azul', 'ascenso'), pto('pdf-t-parc', 'amarillo', 'mantiene'), pto('pdf-t-cero', 'rojo', 'bajo el mínimo')])
         + grupoLey('Barcos', [pto('pdf-t-azul', 'azul', 'en el límite'), pto('pdf-t-cero', 'rojo', 'excedido')])
       : grupoLey('Ataques', [pto('pdf-t-full', 'verde', 'semana completa'), pto('pdf-t-parc', 'amarillo', 'ataques parciales'), pto('pdf-t-cero', 'rojo', 'no atacó'), pto('pdf-t-opc', 'gris', 'el clan ya había cruzado la meta y atacar era opcional')])) + '</p>';
-  const cabecera = `<h1>Guerra${nombreUnico}${estadoTxt} · ${diario ? 'Valores diarios' : 'Valores semanales'}${opc.temporada ? ' · Temporada ' + esc(opc.temporada) : ''}${diario && opc.etiqueta ? ' · ' + esc(opc.etiqueta) : ''}</h1>`
-    + (diario
-      ? `<p class="pdf-t-sub">Días de guerra: ${esc(semanas.join(', '))} · ${n} jugador(es) · generado el ${esc(_pdfFecha(false))} (hora de Lima). La celda vacía es un día en que el jugador no estuvo en el clan o que aún no se juega.</p>`
-      : `<p class="pdf-t-sub">Semanas jugadas: ${esc(semanas.join(', '))} · ${n} jugador(es) · generado el ${esc(_pdfFecha(false))} (hora de Lima). La celda vacía es una semana en que el jugador no estuvo en el clan o que aún no se juega.</p>`)
-    + leyenda;
+  // 9-dic-2026 (§PF722, pedido de la usuaria): el encabezado se ordena en 4 filas, de lo general a lo detallado: 1) «Control de guerra - <clan>», 2) temporada con año y mes y las semanas (o «Valores diarios» y la semana elegida) y el estado, 3) la leyenda de colores, 4) la nota de la celda vacía con el total de jugadores y la fecha.
+  const mesAnio = _pdfMesAnio();
+  const temporadaTxt = opc.temporada ? 'Temporada ' + esc(opc.temporada) + (mesAnio ? ' (' + esc(mesAnio) + ')' : '') : esc(mesAnio);
+  const periodoTxt = diario ? 'Valores diarios' + (opc.etiqueta ? ' · ' + esc(opc.etiqueta) : '') : esc(_pdfRangoSemanas(semanas));
+  const filaTemporada = [temporadaTxt, periodoTxt].filter(Boolean).join(' · ') + (PDF_ESTADOS[opc.estado] ? ' · ' + PDF_ESTADOS[opc.estado] : '');
+  const notaVacia = diario ? 'La celda vacía es un día en que el jugador no estuvo en el clan o que aún no se juega.' : 'La celda vacía es una semana en que el jugador no estuvo en el clan o que aún no se juega.';
+  const cabecera = `<h1>Control de guerra${nombreUnico ? ' - ' + nombreUnico : ''}</h1>`
+    + `<p class="pdf-t-sub pdf-t-temp">${filaTemporada}</p>`
+    + leyenda
+    + `<p class="pdf-t-sub pdf-t-nota">${diario ? 'Días de guerra: ' + esc(semanas.join(', ')) + ' · ' : ''}${n} jugador(es) · generado el ${esc(_pdfFecha(false))} (hora de Lima). ${notaVacia}</p>`;
   const cabeceraFinal = cabecera;
   // 9-dic-2026: banner oscuro con el título en dorado y todo el bloque centrado en la hoja (§PF717); `.pdf-t-wrap` toma el ancho de la tabla y el banner se ajusta a él.
   return `<div class="pdf-t-wrap"><div class="pdf-t-banner">${cabeceraFinal}</div><table class="pdf-t"><thead>${encabezado1}${encabezado2}</thead><tbody>${filas.join('')}</tbody></table></div>`;

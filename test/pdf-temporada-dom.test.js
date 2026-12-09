@@ -184,8 +184,11 @@ test('con un solo clan el título del archivo y el encabezado llevan el nombre d
   const uno = Object.assign(opc(), { clanes: [opc().clanes[1]] });
   assert.match(w.__m.tituloPdfTemporada(uno), /^Guerra - Terna 2 - Temporada 39 - Sem 1 a Sem 2 - \d{4}-\d{2}-\d{2}$/);
   const d = new w.DOMParser().parseFromString('<body>' + w.__m.htmlPdfTemporada(uno) + '</body>', 'text/html');
-  assert.match(d.querySelector('h1').textContent, /^Guerra · Terna 2 · Valores semanales · Temporada 39$/);
-  assert.match(d.querySelector('.pdf-t-sub').textContent, /1 jugador\(es\)/);
+  assert.match(d.querySelector('h1').textContent, /^Control de guerra - Terna 2$/);
+  assert.match(d.querySelector('.pdf-t-temp').textContent, /^Temporada 39 \(\d{4} - [a-zñ]+\) · Semanas 1-2$/);
+  assert.match(d.querySelector('.pdf-t-nota').textContent, /1 jugador\(es\).*La celda vacía es una semana/);
+  // orden de las 4 filas: título, temporada, leyenda, nota
+  assert.deepEqual([...d.querySelector('.pdf-t-banner').children].map(e => e.tagName + '.' + (e.className || '').split(' ').pop()), ['H1.', 'P.pdf-t-temp', 'P.pdf-t-leyendas', 'P.pdf-t-nota']);
 });
 
 test('botonPdfClanTemporada escapa el nombre del clan y lo deja en data-pdf-clan', () => {
@@ -203,7 +206,8 @@ test('un PDF de activos y otro de inactivos por clan: cada uno lleva solo su gru
   assert.equal(w.__m.imprimirPdfTemporada('Terna', 'activos'), true);
   assert.deepEqual(tags(), ['#AAA111']);
   assert.match(w.__tituloAlImprimir, /^Guerra - Terna - Activos - Temporada 39/);
-  assert.match(w.document.querySelector('#pdfTemporadaImpresion h1').textContent, /^Guerra · Terna · Activos · Valores semanales/);
+  assert.match(w.document.querySelector('#pdfTemporadaImpresion h1').textContent, /^Control de guerra - Terna$/);
+  assert.match(w.document.querySelector('#pdfTemporadaImpresion .pdf-t-temp').textContent, /Temporada 39 .*Semanas 1-2 · Activos$/);
   w.dispatchEvent(new w.Event('afterprint'));
   assert.equal(w.__m.imprimirPdfTemporada('Terna', 'inactivos'), true);
   assert.deepEqual(tags(), ['#BBB222']);
@@ -274,7 +278,9 @@ test('diario: las columnas son J, V, S, D y Total en cada grupo, y las celdas si
   assert.equal(dani.children[8].className, 'pdf-t-opc'); // 0 en domingo opcional: gris
   assert.equal(ana.children[15].textContent, '1,500'); // Medallas (tercer grupo): sin color y con separador de miles
   assert.match(w.__tituloAlImprimir, /^Guerra - Terna - Activos - Temporada 39 - Valores diarios - Semana 2 - \d{4}-\d{2}-\d{2}$/);
-  assert.match(raiz.querySelector('h1').textContent, /^Guerra · Terna · Activos · Valores diarios · Temporada 39 · Semana 2$/);
+  assert.match(raiz.querySelector('h1').textContent, /^Control de guerra - Terna$/);
+  assert.match(raiz.querySelector('.pdf-t-temp').textContent, /^Temporada 39 \(\d{4} - [a-zñ]+\) · Valores diarios · Semana 2 · Activos$/);
+  assert.match(raiz.querySelector('.pdf-t-nota').textContent, /^Días de guerra: J, V, S, D · /);
   w.dispatchEvent(new w.Event('afterprint'));
 });
 
@@ -291,7 +297,7 @@ test('diario: un PDF de activos y otro de inactivos por clan, y los datos del di
   w.dispatchEvent(new w.Event('afterprint'));
   w.__m.imprimirPdfTemporada('Terna', 'activos'); // sin modo: el semanal
   assert.deepEqual(tags(), ['#AAA111']);
-  assert.match(w.document.querySelector('#pdfTemporadaImpresion h1').textContent, /Valores semanales/);
+  assert.match(w.document.querySelector('#pdfTemporadaImpresion .pdf-t-temp').textContent, /Semanas 1-2/);
   w.dispatchEvent(new w.Event('afterprint'));
 });
 
@@ -315,7 +321,7 @@ test('diario: el clic en el botón de Valores diarios imprime el diario', () => 
   b.dataset.pdfClan = 'Terna 2'; b.dataset.pdfEstado = 'activos'; b.dataset.pdfModo = 'diario';
   w.document.body.appendChild(b);
   b.click();
-  assert.match(w.document.querySelector('#pdfTemporadaImpresion h1').textContent, /Valores diarios/);
+  assert.match(w.document.querySelector('#pdfTemporadaImpresion .pdf-t-temp').textContent, /Valores diarios/);
   w.dispatchEvent(new w.Event('afterprint'));
 });
 

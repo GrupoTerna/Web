@@ -419,7 +419,8 @@
 // v402 (9-dic-2026): assets/js/features/pdf-temporada.js y assets/styles.css cambiaron (CORE_ASSETS) -- PDF de guerra: la leyenda conserva sus descripciones y solo cambia la pastilla del color por un punto (§PF718).
 // v403 (9-dic-2026): assets/js/features/pdf-temporada.js y assets/styles.css cambiaron (CORE_ASSETS) -- PDF de guerra semanal: textos de la leyenda más cortos y los tres grupos (Ataques, Medallas, Barcos) en una sola línea.
 // v404 (9-dic-2026): admin.html cambió (CORE_ASSETS) -- «Jugadores vigilados» con los estilos de la web: campos, selector y casillas oscuros, tarjeta de cada jugador y últimos movimientos (§PF721).
-const CACHE_NAME = 'terna-static-v404';
+// v405 (9-dic-2026): assets/js/features/pdf-temporada.js y assets/styles.css cambiaron (CORE_ASSETS) -- PDF de guerra: encabezado en 4 filas (Control de guerra - clan; temporada con año y mes y semanas; leyenda; nota de la celda vacía) (§PF722).
+const CACHE_NAME = 'terna-static-v405';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y
