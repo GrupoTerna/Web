@@ -756,8 +756,8 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       <div id="ceLista"></div>
     </div>
 
-    <!-- PF711 (8-dic-2026, pedido de la usuaria): «Jugadores vigilados». Lista de jugadores externos que entran y salen de nuestros clanes: se guarda su clan y su rol, se registra cada cambio, se avisa cuando entran a un clan Terna y, si se pidió, se vetan solos apenas aparecen en el Directorio. Pide webAdminVigilados (cualquier admin la ve); agregar y cambiar opciones exigen la función «Vetar» y el backend lo vuelve a validar. Lo que viene del backend se pinta con esc(). -->
-    <div class="card pf-cinta" id="cardVigilados" style="--cinta:url(Im%C3%A1genes/Banners/Fankit/cinta-admin-buscar.webp); margin-top:24px;">
+    <!-- PF711 (8-dic-2026, pedido de la usuaria): «Jugadores vigilados». Lista de jugadores externos que entran y salen de nuestros clanes: se guarda su clan y su rol, se registra cada cambio, se avisa cuando entran a un clan Terna y, si se pidió, se vetan solos apenas aparecen en el Directorio. Solo la ve quien tiene la función «Vetar» (aplicarVisibilidadPorFunciones(), §PF715); el backend lo vuelve a validar en webAdminVigilados, webAdminVigiladoAgregar y webAdminVigiladoActualizar. Lo que viene del backend se pinta con esc(). -->
+    <div class="card pf-cinta" id="cardVigilados" style="display:none; --cinta:url(Im%C3%A1genes/Banners/Fankit/cinta-admin-buscar.webp); margin-top:24px;">
       <div class="eyebrow">Jugadores vigilados</div>
       <p class="text-dim" style="font-size:13px; margin:10px 0 14px;">Jugadores que entran y salen de nuestros clanes. Se revisa su clan y su rol cada hora, se anota cada cambio y se avisa aquí cuando entran a un clan Terna. Si se activa «Vetar al entrar», el veto se aplica solo apenas aparezcan en el Directorio.</p>
       <button type="button" class="btn btn-primary" id="btnCargarVigilados">Cargar lista</button>
@@ -1869,9 +1869,9 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
 
       </div>
 
-  <!-- Panel para editar el Autor de un registro de ascenso/descenso ya guardado, sin depender de una Función de admin dedicada. -->
-  <div class="admin-rotulo">Extras</div>
-  <details class="admin-subseccion">
+  <!-- Panel para editar el Autor de un registro de ascenso/descenso ya guardado. Solo lo ve quien tiene la función «Corregir autor» (aplicarVisibilidadPorFunciones(), §PF715); el backend lo vuelve a validar. -->
+  <div class="admin-rotulo" id="ascEditRotulo" style="display:none;">Extras</div>
+  <details class="admin-subseccion" id="ascEditDetalle" style="display:none;">
     <summary><span class="cat-titulo">Editar autor de ascenso</span></summary>
     <div class="admin-subseccion-body">
       <p class="text-dim" style="font-size:13px; margin:0 0 14px;">Corrige quién figura como autor de un cambio de rango. El cambio queda registrado en el Comentario de ese mismo registro (autor anterior, autor nuevo y quién lo editó).</p>
@@ -2281,6 +2281,15 @@ function aplicarVisibilidadPorFunciones(){
   // PF700: «Faltas y permisos» solo con la función «Permisos y justificaciones»; el backend lo vuelve a validar en _webAdminFaltas().
   const cardFaltas = document.getElementById('cardFaltas');
   if(cardFaltas) cardFaltas.style.display = funciones.indexOf('Permisos y justificaciones') !== -1 ? '' : 'none';
+  // PF715: «Jugadores vigilados» solo con la función «Vetar» (antes la veía cualquier admin y «Cargar lista» daba «No autorizado»); el backend lo vuelve a validar.
+  const cardVigilados = document.getElementById('cardVigilados');
+  if(cardVigilados) cardVigilados.style.display = puedeVetar ? '' : 'none';
+  // PF715: «Editar autor de ascenso» solo con la función «Corregir autor» (el backend ya la exigía al guardar y ahora también al listar).
+  const puedeCorregirAutor = funciones.indexOf('Corregir autor') !== -1;
+  const ascRotulo = document.getElementById('ascEditRotulo');
+  if(ascRotulo) ascRotulo.style.display = puedeCorregirAutor ? '' : 'none';
+  const ascDetalle = document.getElementById('ascEditDetalle');
+  if(ascDetalle) ascDetalle.style.display = puedeCorregirAutor ? '' : 'none';
 }
 
 /**
@@ -5980,10 +5989,9 @@ refrescarCuentaOrgPropia();
  * corregir el Autor de uno puntual (webAdminEditarAutorAscenso) — ver
  * docblock de esa función (14_Directorio_HistorialAscensos.gs) para la
  * decisión de alcance completa (permiso requerido, dónde queda el
- * registro de auditoría). No depende de ninguna "Función" de admin
- * dedicada todavía, así que no hay nada que ocultar en
- * aplicarVisibilidadPorFunciones() para esta subsección — igual que
- * "Detección de infiltrados" (Fase 6).
+ * registro de auditoría). Desde el 19-sep-2026 exige la Función
+ * «Corregir autor» y, desde el §PF715, aplicarVisibilidadPorFunciones()
+ * oculta esta subsección a quien no la tiene.
  */
 let ascensosEditablesCache = [];
 

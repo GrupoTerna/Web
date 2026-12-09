@@ -412,7 +412,8 @@
 // v395 (8-dic-2026): admin.html cambió (CORE_ASSETS) -- justificar una falta ya no exige motivo (§PF708).
 // v396 (8-dic-2026): admin.html cambió (CORE_ASSETS) -- tarjeta «Jugadores vigilados» (§PF711).
 // v397 (8-dic-2026): guerra.html, clan.html y estilos cambiaron (CORE_ASSETS) -- colores de Valores semanales y su PDF (§PF714).
-const CACHE_NAME = 'terna-static-v397';
+// v398 (8-dic-2026): admin.html cambió (CORE_ASSETS) -- «Jugadores vigilados» y «Editar autor de ascenso» solo se ven con la función que el backend exige («Vetar» y «Corregir autor») (§PF715).
+const CACHE_NAME = 'terna-static-v398';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

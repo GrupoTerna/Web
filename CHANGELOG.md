@@ -14,6 +14,7 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 ## 08-dic-2026
 
+- **`admin.html` (`aplicarVisibilidadPorFunciones()`, tarjeta `#cardVigilados`, `#ascEditRotulo` y `#ascEditDetalle`):** «Jugadores vigilados» solo se ve con la función «Vetar» y «Editar autor de ascenso» solo con «Corregir autor» (antes las veía cualquier admin y «Cargar lista» daba «No autorizado»); las demás tarjetas ya mostraban solo lo autorizado. Prueba nueva: `test/admin-visibilidad-tarjetas-dom.test.js`; `sw.js` v398 (§PF715).
 - **`admin.html` (tarjeta `#cardVigilados`; `cargarVigilados()`, `pintarVigilados()`, `agregarVigilado()`, `accionVigilado()`):** tarjeta «Jugadores vigilados»: lista con clan y rol de cada uno, aviso cuando entra a un clan Terna («Marcar como visto»), últimos movimientos, y, con la función «Vetar», agregar, cambiar opciones («Avisar si entra», «Vetar al entrar», razón) y dejar de vigilar; `sw.js` v396 (§PF711).
 - **`admin.html` (`decidirFaltaWeb()`):** justificar una falta ya no exige escribir el motivo; `sw.js` v395 (§PF708).
 - **`admin.html` (`pintarFaltas()`, `repintarFaltasSinSaltar()`, `decidirFaltaWeb()`):** en «Faltas y permisos», cada clan ordena por decisión (sin revisar, incumplimiento, justificado) y nombre; al marcar no salta ni se cierran los miembros abiertos; `sw.js` v394 (§PF707).
