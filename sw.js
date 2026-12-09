@@ -421,7 +421,8 @@
 // v404 (9-dic-2026): admin.html cambió (CORE_ASSETS) -- «Jugadores vigilados» con los estilos de la web: campos, selector y casillas oscuros, tarjeta de cada jugador y últimos movimientos (§PF721).
 // v405 (9-dic-2026): assets/js/features/pdf-temporada.js y assets/styles.css cambiaron (CORE_ASSETS) -- PDF de guerra: encabezado en 4 filas (Control de guerra - clan; temporada con año y mes y semanas; leyenda; nota de la celda vacía) (§PF722).
 // v406 (9-dic-2026): guerra.html y assets/js/features/pdf-temporada.js cambiaron (CORE_ASSETS) -- PDF de guerra: el año y el mes de «Temporada 39 (2026 - dic)» salen de la temporada elegida (selectores del backend), no de la fecha en que se genera (§PF722).
-const CACHE_NAME = 'terna-static-v406';
+// v407 (9-dic-2026): assets/styles.css cambió (CORE_ASSETS) -- PDF de guerra: encabezados de la tabla con relleno negro y letras blancas (§PF723).
+const CACHE_NAME = 'terna-static-v407';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y
