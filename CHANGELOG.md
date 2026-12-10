@@ -12,6 +12,10 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 **Los pendientes del frontend ya no se llevan aquí: están en `Pendientes.md` del repo `Backend`** (grupo C, «Solo falta probar en navegador o celular», y los de Apps Script que también tocan a `Web`). Al abrir uno nuevo se agrega allí con su `§PF`; al cerrarlo se borra de allí y se anota en su sección del contexto. La lista anterior de esta sección (93 entradas) sigue en git: `git show 3c35049:CHANGELOG.md`. `[→ Contexto_Base_Web.md §PF547]`
 
+## 10-dic-2026
+
+- **`admin.html` (`btnCrGenerarPropuestas`, mensaje de «Registrar en Sheets») y `sw.js` v414:** Cambio de rango: el mensaje final cuenta también los «Ascenso de clan», así que los números ya suman el total de propuestas agregadas (§PF731).
+
 ## 09-dic-2026
 
 - **`admin.html` (`_avisoAdelantoCR()` nueva, `_tablaPropuestasCR()`) y `sw.js` v413:** Cambio de rango, domingo de coliseo: aviso de que solo se evaluó a quienes ya atacaron o están justificados, y lista de quienes aún pueden cambiar su resultado (§PF696).
