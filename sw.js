@@ -427,7 +427,8 @@
 // v410 (9-dic-2026): assets/js/features/pdf-temporada.js y assets/styles.css cambiaron (CORE_ASSETS) -- PDF de guerra: si todo cabe en una hoja, el bloque queda centrado también en vertical (§PF726).
 // v411 (9-dic-2026): assets/js/features/pdf-temporada.js y assets/styles.css cambiaron (CORE_ASSETS) -- PDF de guerra: el color de Total y Prom (temporada) va en la letra y no en la celda (§PF727).
 // v412 (9-dic-2026): assets/js/features/pdf-temporada.js, assets/styles.css y directorio.html cambiaron -- PDF de guerra: «Miembros activos (n)», la nota de la fila Resumen en su propia línea y «Generado el…» como pie al final del documento; «Ingresos recientes»: aviso «🔁 Reingreso» en las tarjetas (§PF728).
-const CACHE_NAME = 'terna-static-v412';
+// v413 (9-dic-2026): admin.html cambió -- aviso en las propuestas de Cambio de rango cuando el domingo de coliseo se evalúa antes del cierre (§PF696).
+const CACHE_NAME = 'terna-static-v413';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

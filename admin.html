@@ -8373,21 +8373,33 @@ function _listaCambiosCorridaCR(cambios){
 }
 
 // Si el backend informa un `diagnostico` concreto, se muestra en vez del mensaje genérico de "sin propuestas". Historial en CHANGELOG.md.
-function _tablaPropuestasCR(propuestas, diagnostico, cambiosEnCorrida){
+// §PF696: domingo de coliseo evaluado antes del cierre (campos `adelantoColiseo` y `puedenCambiar`).
+function _avisoAdelantoCR(adelanto, puedenCambiar){
+  if(!adelanto) return '';
+  const lista = Array.isArray(puedenCambiar) ? puedenCambiar : [];
+  const detalle = lista.length ? `<div style="margin-top:8px;">Con el domingo justificado, todavía pueden cambiar su resultado si atacan (${lista.length}):</div>
+    <ul style="margin:6px 0 0; padding-left:18px;">${lista.map(c => `<li>${esc(c.nombre)} (${esc(c.tag)}), ${esc(c.clan)}: ahora «${esc(c.ahora)}», podría ser «${(c.puede || []).map(esc).join('» o «')}»; le quedan ${esc(c.ataquesRestantes)} ataque(s) y hasta ${esc(c.medallasRestantes)} medallas.</li>`).join('')}</ul>` : '';
+  return `<div class="aviso-adelanto-cr" style="margin-bottom:12px; font-size:13px; overflow-wrap:anywhere;">
+    <strong>Domingo de coliseo: solo se evaluó a quienes ya hicieron sus 4 ataques o tienen el día justificado.</strong> Vuelve a calcular al cierre para ver al resto.${detalle}
+  </div>`;
+}
+
+function _tablaPropuestasCR(propuestas, diagnostico, cambiosEnCorrida, adelanto, puedenCambiar){
   // El aviso de `diagnostico` se muestra siempre que venga presente, no solo cuando no hay propuestas. Historial en CHANGELOG.md.
   var avisoDiagnostico = diagnostico ? `<div class="empty msg-error" style="text-align:left; margin-bottom:12px;">
     <strong>Posible problema leyendo el histórico de guerra para esta corrida:</strong><br>
     ${esc(diagnostico)}
   </div>` : '';
+  const avisoAdelanto = _avisoAdelantoCR(adelanto, puedenCambiar);
 
   if(!propuestas || !propuestas.length){
-    return (avisoDiagnostico || '<div class="empty">Sin propuestas -- nadie del roster activo cumple ni deja de cumplir los requisitos de arriba.</div>') + _listaCambiosCorridaCR(cambiosEnCorrida);
+    return avisoAdelanto + (avisoDiagnostico || '<div class="empty">Sin propuestas -- nadie del roster activo cumple ni deja de cumplir los requisitos de arriba.</div>') + _listaCambiosCorridaCR(cambiosEnCorrida);
   }
   const propuestasOrdenadas = _ordenarPropuestasCR(propuestas);
   const notaDesglose = propuestasOrdenadas.some(p => Array.isArray(p.desgloseClanes) && p.desgloseClanes.length > 1)
     ? '<div class="text-dim" style="font-size:13px; margin-bottom:8px;">Las filas «↳ en …» muestran, para quien jugó en más de un clan Terna en las semanas evaluadas, su desempeño en cada clan (Ataques y Medallas: promedio por semana jugada en ese clan; Barcos: suma). La fila del jugador suma todos los clanes y es la que se compara con los requisitos.</div>'
     : '';
-  return `${avisoDiagnostico}${_resumenPropuestasCR(propuestasOrdenadas)}${notaDesglose}<div class="tabla-propuestas-cr-wrap" style="overflow-x:auto;"><table>
+  return `${avisoAdelanto}${avisoDiagnostico}${_resumenPropuestasCR(propuestasOrdenadas)}${notaDesglose}<div class="tabla-propuestas-cr-wrap" style="overflow-x:auto;"><table>
     <thead><tr><th scope="col">N°</th><th scope="col">Nombre</th><th scope="col">Tag</th><th scope="col">Clan</th><th scope="col">Rango actual</th><th scope="col">Tipo</th><th scope="col">Ataques</th><th scope="col">Medallas</th><th scope="col" title="Suma de ataques a barcos de las semanas evaluadas / máximo permitido">Barcos</th><th scope="col">Detalle</th></tr></thead>
     <tbody>${propuestasOrdenadas.map((p, i) => _filaPropuestaCR(p, i)).join('')}</tbody>
   </table></div>${_listaCambiosCorridaCR(cambiosEnCorrida)}`;
@@ -8421,7 +8433,7 @@ async function calcularYPintarPropuestasCR(){
     if(manejarRespuestaAuth(data)) return;
     if(!data.ok){ msgEl.innerHTML = `<div class="msg msg-error">${esc(data.error)}</div>`; return; }
     msgEl.innerHTML = `<div class="text-dim" style="font-size:13px;">${data.propuestas.length} propuesta(s) -- todavía no se escribió nada en Historial_A/D.</div>`;
-    tablaEl.innerHTML = _tablaPropuestasCR(data.propuestas, data.diagnostico, data.cambiosEnCorrida);
+    tablaEl.innerHTML = _tablaPropuestasCR(data.propuestas, data.diagnostico, data.cambiosEnCorrida, data.adelantoColiseo, data.puedenCambiar);
     // FIX (18-sep-2026, pedido usuario -- "ninguna de las tablas debe tener
     // la barra nativa"): ver activarBarraScrollTabla() en assets/common.js.
     const wrapPropuestasCR = tablaEl.querySelector('.tabla-propuestas-cr-wrap');
@@ -8471,7 +8483,7 @@ document.getElementById('btnCrGenerarPropuestas').addEventListener('click', () =
     // mostrar arriba, por eso no se llama esa función aquí).
     const dataVer = await apiGetAuth('webCRListaPropuestas', { idAscenso: crIdExistenteActual, idDescenso: crIdDescensoActual });
     if(dataVer && dataVer.ok){
-      tablaEl.innerHTML = _tablaPropuestasCR(dataVer.propuestas, dataVer.diagnostico, dataVer.cambiosEnCorrida);
+      tablaEl.innerHTML = _tablaPropuestasCR(dataVer.propuestas, dataVer.diagnostico, dataVer.cambiosEnCorrida, dataVer.adelantoColiseo, dataVer.puedenCambiar);
       // Mismo paso que calcularYPintarPropuestasCR(): sin esto la tabla repintada salía con la barra nativa y sin tope de alto. Historial en CHANGELOG.md.
       const wrapPropuestasCR = tablaEl.querySelector('.tabla-propuestas-cr-wrap');
       if(wrapPropuestasCR) activarBarraScrollTabla(wrapPropuestasCR);
