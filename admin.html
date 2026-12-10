@@ -8372,6 +8372,15 @@ function _listaCambiosCorridaCR(cambios){
   </div>`;
 }
 
+// §PF731: avisos del cálculo o del registro de Cambio de rango (campo `avisos`: jugadores sin Clan_Tag cuyo clan no calza con la corrida; propuestas que ya estaban «Planificado» de otra corrida).
+function _avisosCR(avisos){
+  if(!Array.isArray(avisos) || !avisos.length) return '';
+  return `<div class="empty msg-error avisos-cr" style="text-align:left; margin-bottom:12px; font-size:13px; overflow-wrap:anywhere;">
+    <strong>Revisa esto:</strong>
+    <ul style="margin:6px 0 0; padding-left:18px;">${avisos.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+  </div>`;
+}
+
 // Si el backend informa un `diagnostico` concreto, se muestra en vez del mensaje genérico de "sin propuestas". Historial en CHANGELOG.md.
 // §PF696: domingo de coliseo evaluado antes del cierre (campos `adelantoColiseo` y `puedenCambiar`).
 function _avisoAdelantoCR(adelanto, puedenCambiar){
@@ -8384,13 +8393,13 @@ function _avisoAdelantoCR(adelanto, puedenCambiar){
   </div>`;
 }
 
-function _tablaPropuestasCR(propuestas, diagnostico, cambiosEnCorrida, adelanto, puedenCambiar){
+function _tablaPropuestasCR(propuestas, diagnostico, cambiosEnCorrida, adelanto, puedenCambiar, avisos){
   // El aviso de `diagnostico` se muestra siempre que venga presente, no solo cuando no hay propuestas. Historial en CHANGELOG.md.
   var avisoDiagnostico = diagnostico ? `<div class="empty msg-error" style="text-align:left; margin-bottom:12px;">
     <strong>Posible problema leyendo el histórico de guerra para esta corrida:</strong><br>
     ${esc(diagnostico)}
   </div>` : '';
-  const avisoAdelanto = _avisoAdelantoCR(adelanto, puedenCambiar);
+  const avisoAdelanto = _avisoAdelantoCR(adelanto, puedenCambiar) + _avisosCR(avisos); // §PF731: los avisos van junto al del adelanto
 
   if(!propuestas || !propuestas.length){
     return avisoAdelanto + (avisoDiagnostico || '<div class="empty">Sin propuestas -- nadie del roster activo cumple ni deja de cumplir los requisitos de arriba.</div>') + _listaCambiosCorridaCR(cambiosEnCorrida);
@@ -8433,7 +8442,7 @@ async function calcularYPintarPropuestasCR(){
     if(manejarRespuestaAuth(data)) return;
     if(!data.ok){ msgEl.innerHTML = `<div class="msg msg-error">${esc(data.error)}</div>`; return; }
     msgEl.innerHTML = `<div class="text-dim" style="font-size:13px;">${data.propuestas.length} propuesta(s) -- todavía no se escribió nada en Historial_A/D.</div>`;
-    tablaEl.innerHTML = _tablaPropuestasCR(data.propuestas, data.diagnostico, data.cambiosEnCorrida, data.adelantoColiseo, data.puedenCambiar);
+    tablaEl.innerHTML = _tablaPropuestasCR(data.propuestas, data.diagnostico, data.cambiosEnCorrida, data.adelantoColiseo, data.puedenCambiar, data.avisos);
     // FIX (18-sep-2026, pedido usuario -- "ninguna de las tablas debe tener
     // la barra nativa"): ver activarBarraScrollTabla() en assets/common.js.
     const wrapPropuestasCR = tablaEl.querySelector('.tabla-propuestas-cr-wrap');
@@ -8476,14 +8485,14 @@ document.getElementById('btnCrGenerarPropuestas').addEventListener('click', () =
       ? ` (${esc(Number(data.agregadasPorTipo.Ascenso) || 0)} Ascenso, ${esc(Number(data.agregadasPorTipo.AscensoClan) || 0)} Ascenso de clan, ${esc(Number(data.agregadasPorTipo.Descenso) || 0)} Descenso, ${esc(Number(data.agregadasPorTipo.Admin) || 0)} Admin)` // §PF731: faltaba «Ascenso de clan» y los números no sumaban el total
       : '';
     msgEl.innerHTML = `<div class="msg msg-ok">${esc(data.agregadas)} propuesta(s) nueva(s) agregada(s) como Planificado${desglose}` +
-      (data.saltadas ? `, ${esc(data.saltadas)} ya estaban pendientes (sin duplicar).` : '.') + '</div>';
+      (data.saltadas ? `, ${esc(data.saltadas)} ya estaban pendientes (sin duplicar)` + (data.saltadasOtraCorrida ? `; ${esc(data.saltadasOtraCorrida)} de ellas de otra corrida` : '') + '.' : '.') + '</div>' + _avisosCR(data.avisos); // §PF731
     // Repinta la tabla con el estado recalculado, para que quede a la vista
     // qué se generó (mismo cálculo que calcularYPintarPropuestasCR() -- ver
     // su docblock -- pero sin pisar el mensaje de éxito que se acaba de
     // mostrar arriba, por eso no se llama esa función aquí).
     const dataVer = await apiGetAuth('webCRListaPropuestas', { idAscenso: crIdExistenteActual, idDescenso: crIdDescensoActual });
     if(dataVer && dataVer.ok){
-      tablaEl.innerHTML = _tablaPropuestasCR(dataVer.propuestas, dataVer.diagnostico, dataVer.cambiosEnCorrida, dataVer.adelantoColiseo, dataVer.puedenCambiar);
+      tablaEl.innerHTML = _tablaPropuestasCR(dataVer.propuestas, dataVer.diagnostico, dataVer.cambiosEnCorrida, dataVer.adelantoColiseo, dataVer.puedenCambiar, dataVer.avisos);
       // Mismo paso que calcularYPintarPropuestasCR(): sin esto la tabla repintada salía con la barra nativa y sin tope de alto. Historial en CHANGELOG.md.
       const wrapPropuestasCR = tablaEl.querySelector('.tabla-propuestas-cr-wrap');
       if(wrapPropuestasCR) activarBarraScrollTabla(wrapPropuestasCR);

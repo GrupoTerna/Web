@@ -15,6 +15,7 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 ## 10-dic-2026
 
 - **`admin.html` (`btnCrGenerarPropuestas`, mensaje de «Registrar en Sheets») y `sw.js` v414:** Cambio de rango: el mensaje final cuenta también los «Ascenso de clan», así que los números ya suman el total de propuestas agregadas (§PF731).
+- **`admin.html` (`_avisosCR()` nueva, `_tablaPropuestasCR()`, mensaje de «Registrar en Sheets») y `sw.js` v415:** Cambio de rango: muestra los avisos del backend (jugadores activos sin Clan_Tag cuyo clan no calza con la corrida) y cuántas propuestas no se agregaron por haber una igual «Planificado» de otra corrida → §PF731.
 
 ## 09-dic-2026
 
