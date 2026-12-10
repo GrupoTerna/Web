@@ -431,7 +431,8 @@
 // v413 (9-dic-2026): admin.html cambió -- aviso en las propuestas de Cambio de rango cuando el domingo de coliseo se evalúa antes del cierre (§PF696).
 // v415 (10-dic-2026): admin.html cambió -- Cambio de rango muestra los avisos del backend (jugadores sin Clan_Tag cuyo clan no calza con la corrida) y cuántas propuestas no se agregaron por haber una igual pendiente de otra corrida (§PF731).
 // v416 (10-dic-2026): sorteo.html cambió -- la ruleta ubica al ganador y al intento de prueba por el propio participante o su id, no por nombre, y los agregados a mano con Tag solo se excluyen por Tag (§PF732).
-const CACHE_NAME = 'terna-static-v416';
+// v417 (10-dic-2026): admin.html cambió -- en «Faltas y permisos», un miembro escrito solo por nombre se acepta únicamente si el nombre es único; con dos iguales se pide elegirlo con su Tag (§PF732).
+const CACHE_NAME = 'terna-static-v417';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

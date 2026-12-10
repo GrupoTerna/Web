@@ -16,6 +16,7 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 - **`admin.html` (`btnCrGenerarPropuestas`, mensaje de «Registrar en Sheets») y `sw.js` v414:** Cambio de rango: el mensaje final cuenta también los «Ascenso de clan», así que los números ya suman el total de propuestas agregadas (§PF731).
 - **`admin.html` (`_avisosCR()` nueva, `_tablaPropuestasCR()`, mensaje de «Registrar en Sheets») y `sw.js` v415:** Cambio de rango: muestra los avisos del backend (jugadores activos sin Clan_Tag cuyo clan no calza con la corrida) y cuántas propuestas no se agregaron por haber una igual «Planificado» de otra corrida → §PF731.
+- **`admin.html` (`btnJuCelAgregar`, tarjeta «Faltas y permisos»), `test/admin-faltas-permisos-dom.test.js` y `sw.js` v417:** el miembro que se escribe solo por nombre se acepta únicamente si el nombre es único; con dos iguales avisa y pide elegirlo de la lista con su Tag, en vez de tomar el primero (§PF732).
 - **`sorteo.html` (`spin()`, `removeWinner()`, `participantesManualesParaGuardar()`), `test/sorteo-jugadores-por-tag.test.js` y `sw.js` v416:** los jugadores se ubican por Tag o id, no por nombre: al descartar al ganador o un intento de prueba la ruleta usa el propio participante (antes buscaba el primero con el mismo nombre), quitar un ganador lo reactiva por `participantId`, y un agregado a mano con Tag solo se excluye si su Tag ya salió ganador (§PF732).
 
 ## 09-dic-2026

@@ -134,6 +134,29 @@ test('no pedir celular: lista, agrega con motivo y quita', async () => {
   assert.doesNotMatch(id(w, 'juCelLista').textContent, /Caro/);
 });
 
+test('PF732: dos miembros con el mismo nombre no se adivinan; con el Tag sí se elige el correcto', async () => {
+  const datos = DATOS();
+  datos.miembros.push({ tag: '#A2', nombre: 'Ana', clanTag: '#T2', sinCelular: false, motivo: '' });
+  const w = montar(datos);
+  await cargar(w);
+  id(w, 'juCelBuscar').value = 'Ana';
+  id(w, 'juCelMotivo').value = 'Viaje';
+  id(w, 'btnJuCelAgregar').click();
+  await esperar();
+  assert.equal(w.__posts.length, 0, 'con dos «Ana» no se envía nada');
+  assert.match(id(w, 'juCelMsg').textContent, /Hay 2 miembros con ese nombre/);
+  id(w, 'juCelBuscar').value = 'Ana (#A2)';
+  id(w, 'btnJuCelAgregar').click();
+  await esperar();
+  assert.deepEqual(JSON.parse(JSON.stringify(w.__posts[0].cuerpo.datos)), { tag: '#A2', sinCelular: true, motivo: 'Viaje' });
+  // con un nombre único, escribirlo solo sigue sirviendo
+  id(w, 'juCelBuscar').value = 'caro';
+  id(w, 'juCelMotivo').value = 'Otro';
+  id(w, 'btnJuCelAgregar').click();
+  await esperar();
+  assert.deepEqual(JSON.parse(JSON.stringify(w.__posts[1].cuerpo.datos)), { tag: '#C3', sinCelular: true, motivo: 'Otro' });
+});
+
 test('PF707: ordena por decisión y nombre, y el miembro no se mueve mientras le quede una sin revisar', async () => {
   const datos = DATOS();
   datos.faltas = [

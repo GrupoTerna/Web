@@ -2241,9 +2241,11 @@ document.getElementById('btnJuCelAgregar').addEventListener('click', () => {
   const texto = document.getElementById('juCelBuscar').value.trim();
   const motivo = document.getElementById('juCelMotivo').value.trim();
   const tagEnTexto = (texto.match(/\((#[0-9A-Z]+)\)\s*$/i) || [])[1] || (/^#?[0-9A-Z]{3,}$/i.test(texto) ? '#' + texto.replace(/^#/, '').toUpperCase() : '');
+  /* §PF732: el miembro se identifica por su Tag. El nombre solo sirve si es único: con dos miembros que se llaman igual no se adivina cuál es. */
+  const porNombre = (_juDatos.miembros || []).filter(x => String(x.nombre).toLowerCase() === texto.toLowerCase());
   const m = (_juDatos.miembros || []).find(x => x.tag.toUpperCase() === String(tagEnTexto).toUpperCase())
-    || (_juDatos.miembros || []).find(x => String(x.nombre).toLowerCase() === texto.toLowerCase());
-  if(!m){ msg.innerHTML = '<div class="msg msg-error">Elige un miembro activo de la lista.</div>'; return; }
+    || (porNombre.length === 1 ? porNombre[0] : null);
+  if(!m){ msg.innerHTML = '<div class="msg msg-error">' + (porNombre.length > 1 ? 'Hay ' + porNombre.length + ' miembros con ese nombre: elige uno de la lista, con su Tag.' : 'Elige un miembro activo de la lista.') + '</div>'; return; }
   if(!motivo){ msg.innerHTML = '<div class="msg msg-error">Escribe el motivo.</div>'; return; }
   conBotonOcupado(document.getElementById('btnJuCelAgregar'), async () => {
     await cambiarCelularFaltas(m.tag, true, motivo);
