@@ -981,7 +981,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       });
   }
 
-  var winners = [];       // { id, order, pickedName, editedName, time, discarded }
+  var winners = [];       // { id, order, pickedName, participantId, editedName, time, discarded }
 // ID (SL.ID) del sorteo al que se le atan las resoluciones que se guarden en S_Asistencia. Historial en CHANGELOG.md.
   var sorteoActualId = null;
 // premios del sorteo (columna Premios, en orden): el premio N se precarga en el ganador N (ver spin() y abrirResolucionGanador()). PF211.
@@ -1375,7 +1375,10 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     var w = winners.find(function(x){ return x.id === id; });
     if (!w) return;
     if (w.discarded){
-      var p = participants.find(function(x){ return x.name === w.pickedName; });
+      /* §PF732: se reactiva por id; solo un ganador sin id (no debería ocurrir) cae al nombre, y únicamente si ese nombre es único. */
+      var p = w.participantId
+        ? participants.find(function(x){ return x.id === w.participantId; })
+        : (function(){ var m = participants.filter(function(x){ return x.name === w.pickedName; }); return m.length === 1 ? m[0] : null; })();
       if (p) p.active = true;
     }
     winners = winners.filter(function(x){ return x.id !== id; });
@@ -1548,7 +1551,10 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     return participants.filter(function(p){
       var nombre = String(p.name || '').trim();
       var tg = String(p.tag || '').trim().toUpperCase();
-      return p.manual && nombre && !excluidosNombre[nombre.toLowerCase()] && !(tg && excluidosTag[tg]);
+      if (!p.manual || !nombre) return false;
+      /* §PF732: con Tag se compara por Tag (dos personas distintas pueden llamarse igual); el nombre solo decide cuando el participante no tiene Tag. */
+      if (tg) return !excluidosTag[tg];
+      return !excluidosNombre[nombre.toLowerCase()];
     }).map(function(p){
       return {
         nombre: String(p.name).trim(),
@@ -1725,6 +1731,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
           id: uid(),
           order: winners.length + 1,
           pickedName: name,
+          participantId: slice.participant.id, // jugadores por Tag/id, no por nombre (§PF732): dos participantes pueden llamarse igual
           editedName: name,
           time: formatearHoraActa(new Date()),
           discarded: discardToggle.checked,
@@ -1742,8 +1749,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
         };
         winners.push(w);
         if (discardToggle.checked){
-          var p = participants.find(function(x){ return x.name === name; });
-          if (p) p.active = false;
+          slice.participant.active = false; // el propio participante de la ruleta, no el primero que se llame igual (§PF732)
         }
         launchConfetti();
         attempt = 1;
@@ -1755,7 +1761,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
         resultSub.textContent = 'Intento ' + attempt + ' de ' + target + ' — sigue girando…';
         var seDescartoIntento = false;
         if (discardTrialsToggle.checked){
-          var trialP = participants.find(function(x){ return x.name === name; });
+          var trialP = slice.participant; // el propio participante de la ruleta, no el primero que se llame igual (§PF732)
           if (trialP && trialP.active){
             trialP.active = false;
             roundTrialDiscards.push(trialP.id);
