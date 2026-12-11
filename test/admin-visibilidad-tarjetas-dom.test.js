@@ -19,7 +19,7 @@ const trozo = (ini, fin, nombre) => {
 };
 const CODIGO = trozo('function adminPuedeRegistrar(){', '/**\n * aplicarVisibilidadPanelPermisos()', 'adminPuedeRegistrar()/aplicarVisibilidadPorFunciones()');
 
-const CONTROLES = ['cardVigilados', 'ascEditRotulo', 'ascEditDetalle', 'cardFaltas'];
+const CONTROLES = ['cardVigilados', 'ascEditRotulo', 'ascEditDetalle', 'cardFaltas', 'cardCelulares'];
 
 function montar(funciones) {
   const dom = new JSDOM(HTML, { runScripts: 'outside-only', url: 'https://terna.example/' });
@@ -37,13 +37,13 @@ test('antes de aplicar los permisos, ninguno de los controles protegidos se ve',
 
 test('aplicarVisibilidadPorFunciones(): cada tarjeta sale solo con su función', () => {
   const casos = [
-    ['', { cardVigilados: false, ascEditRotulo: false, ascEditDetalle: false, cardFaltas: false }],
-    ['(ninguna)', { cardVigilados: false, ascEditRotulo: false, ascEditDetalle: false, cardFaltas: false }],
-    ['Actualizar roster, Registrar miembro nuevo', { cardVigilados: false, ascEditRotulo: false, ascEditDetalle: false, cardFaltas: false }],
-    ['Vetar', { cardVigilados: true, ascEditRotulo: false, ascEditDetalle: false, cardFaltas: false }],
-    ['Corregir autor', { cardVigilados: false, ascEditRotulo: true, ascEditDetalle: true, cardFaltas: false }],
-    ['Permisos y justificaciones', { cardVigilados: false, ascEditRotulo: false, ascEditDetalle: false, cardFaltas: true }],
-    ['Vetar, Corregir autor, Permisos y justificaciones', { cardVigilados: true, ascEditRotulo: true, ascEditDetalle: true, cardFaltas: true }]
+    ['', { cardVigilados: false, ascEditRotulo: false, ascEditDetalle: false, cardFaltas: false, cardCelulares: false }],
+    ['(ninguna)', { cardVigilados: false, ascEditRotulo: false, ascEditDetalle: false, cardFaltas: false, cardCelulares: false }],
+    ['Actualizar roster, Registrar miembro nuevo', { cardVigilados: false, ascEditRotulo: false, ascEditDetalle: false, cardFaltas: false, cardCelulares: false }],
+    ['Vetar', { cardVigilados: true, ascEditRotulo: false, ascEditDetalle: false, cardFaltas: false, cardCelulares: false }],
+    ['Corregir autor', { cardVigilados: false, ascEditRotulo: true, ascEditDetalle: true, cardFaltas: false, cardCelulares: false }],
+    ['Permisos y justificaciones', { cardVigilados: false, ascEditRotulo: false, ascEditDetalle: false, cardFaltas: true, cardCelulares: true }],
+    ['Vetar, Corregir autor, Permisos y justificaciones', { cardVigilados: true, ascEditRotulo: true, ascEditDetalle: true, cardFaltas: true, cardCelulares: true }]
   ];
   for (const [funciones, esperado] of casos) {
     const w = montar(funciones);

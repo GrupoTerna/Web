@@ -812,8 +812,8 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
 
     <!-- PF700 (8-dic-2026, pedido de la usuaria): «Faltas y permisos». Manejo interno, no se muestra a los miembros: solo con la función «Permisos y justificaciones» (aplicarVisibilidadPorFunciones()); el backend lo vuelve a validar en _webAdminFaltas() y _webAdminFaltasDecidir() (62_Justificaciones.gs). Lista por clan los días de guerra sin sus 4 ataques, con temporada, semana y fecha; «Justificado» vuelve opcional solo ese día. También registra a quién no se le pide el celular. -->
     <div class="card pf-cinta" id="cardFaltas" style="display:none; --cinta:url(Im%C3%A1genes/Banners/Fankit/cinta-admin-buscar.webp); margin-top:24px;">
-      <div class="eyebrow">Faltas y permisos</div>
-      <p class="text-dim" style="font-size:13px; margin:10px 0 14px;">Días de guerra en que un miembro no hizo sus 4 ataques, por clan. «Justificado» vuelve opcional solo ese día (no se le exigen sus ataques ni sus medallas, tampoco para Cambio de rango); «Incumplimiento» deja constancia y cuenta igual que antes. Que otra cuenta haya hecho sus ataques no lo justifica. Es información interna: no la compartas con los miembros.</p>
+      <div class="eyebrow">Faltas</div>
+      <p class="text-dim" style="font-size:13px; margin:10px 0 14px;">Días de guerra en que un miembro no hizo sus 4 ataques, por clan. «Justificado» vuelve opcional solo ese día (no se le exigen sus ataques ni sus medallas, tampoco para Cambio de rango); «Incumplimiento» deja constancia y cuenta igual que antes. Que otra cuenta haya hecho sus ataques no lo justifica. Es información interna: no la compartas con los miembros. Los permisos de «No pedir celular» están en su propia tarjeta, más abajo.</p>
       <button type="button" class="btn btn-primary" id="btnCargarFaltas">Cargar faltas</button>
       <div id="juMsg" aria-live="polite"></div>
       <div id="juCuerpo" style="display:none;">
@@ -829,9 +829,18 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
         </div>
         <div class="ju-clanes" id="juClanes" role="group" aria-label="Clan"></div>
         <div id="juLista"></div>
-        <h3 class="ju-sub">No pedir celular</h3>
-        <p class="text-dim" style="font-size:13px; margin:0 0 8px;">A estos miembros el sistema deja de reclamarles el celular.</p>
+      </div>
+    </div>
+
+    <!-- §PF737 (11-dic-2026, pedido de la usuaria): «No pedir celular» sale de «Faltas» y es una tarjeta propia, con su propio botón de carga (antes, para ver los celulares había que cargar todas las faltas). Misma función de acceso («Permisos y justificaciones»); el backend la valida en _webAdminFaltas() con soloPermisos=1. -->
+    <div class="card pf-cinta" id="cardCelulares" style="display:none; --cinta:url(Im%C3%A1genes/Banners/Fankit/cinta-admin-buscar.webp); margin-top:24px;">
+      <div class="eyebrow">Permisos: no pedir celular</div>
+      <p class="text-dim" style="font-size:13px; margin:10px 0 14px;">A los miembros de esta lista el sistema deja de reclamarles el celular. Para agregar a alguien, el desplegable muestra solo a quienes no dejaron celular ni usuario de WhatsApp, por clan y en orden alfabético. Es información interna: no la compartas con los miembros.</p>
+      <button type="button" class="btn btn-primary" id="btnCargarCelulares">Cargar lista</button>
+      <div id="juCelCarga" aria-live="polite"></div>
+      <div id="juCelCuerpo" style="display:none;">
         <div id="juCelLista"></div>
+        <h3 class="ju-sub">Agregar permiso</h3>
         <div class="ju-acciones">
           <select id="juCelBuscar" aria-label="Miembro sin celular ni usuario de WhatsApp"></select>
           <input type="text" id="juCelMotivo" maxlength="200" aria-label="Motivo (opcional)" placeholder="Motivo (opcional)">
@@ -2085,6 +2094,7 @@ function mostrarPanel(){
 /* PF700 (8-dic-2026, pedido de la usuaria): tarjeta «Faltas y permisos». Lee webAdminFaltas (por temporada) y decide con webAdminFaltasDecidir; todo lo del backend se pinta con esc().
    Organiza clan → miembro → días con falta. Tras decidir se actualiza la lista en memoria, sin volver a pedirla. [→ Contexto_Base_Web.md §PF700] */
 let _juDatos = null;
+let _juCel = null; // §PF737: datos de la tarjeta «No pedir celular» (se cargan aparte de las faltas)
 let _juClan = '';
 const JU_CLASE_DECISION = { 'Sin revisar': 'badge-purple', 'Incumplimiento': 'badge-warn', 'Justificado': 'badge-ok' };
 function _juFiltradas(){
@@ -2142,10 +2152,9 @@ function pintarFaltas(){
     });
   });
   document.getElementById('juLista').innerHTML = trozos.length ? trozos.join('') : '<div class="empty">No hay faltas con estos filtros.</div>';
-  pintarCelularesFaltas();
 }
 function pintarCelularesFaltas(){
-  const d = _juDatos;
+  const d = _juCel;
   const nombreClan = t => ((d.clanes || []).find(c => c.tag === t) || {}).nombre || t;
   /* §PF735 (11-dic-2026, pedido de la usuaria): las dos listas van por clan (orden de los clanes) y, dentro de cada uno, por nombre; el desplegable para agregar solo ofrece
      a quien no tiene celular ni usuario de WhatsApp (tieneContacto del backend) y aún no tiene el permiso. */
@@ -2160,9 +2169,29 @@ function pintarCelularesFaltas(){
   document.getElementById('juCelLista').innerHTML = con.length ? con.map(g => `<div class="ju-cel-clan">${esc(nombreClan(g.tag))}</div>` + g.miembros.map(m =>
     `<div class="ju-cel-fila"><span><b>${esc(m.nombre)}</b> <span class="ju-tag">${esc(m.tag)}</span>${m.motivo ? ' · ' + esc(m.motivo) : ''}</span><button type="button" class="btn btn-ghost" data-ju-cel-quitar="${esc(m.tag)}">Quitar</button></div>`).join('')).join('')
     : '<div class="empty" style="padding:12px;">Nadie tiene este permiso.</div>';
-  const sin = porClan((d.miembros || []).filter(m => !m.sinCelular && !m.tieneContacto));
-  document.getElementById('juCelBuscar').innerHTML = `<option value="">${sin.length ? 'Elige un miembro' : 'Todos ya dejaron su celular o usuario'}</option>` +
+  /* §PF737: si el backend aún no manda tieneContacto (Base sin actualizar en Apps Script), no se puede saber quién ya dejó su celular; antes `!undefined` ofrecía a TODOS. Ahora no se ofrece a nadie y se avisa. */
+  const sabe = (d.miembros || []).some(m => typeof m.tieneContacto === 'boolean');
+  const sin = sabe ? porClan((d.miembros || []).filter(m => !m.sinCelular && !m.tieneContacto)) : [];
+  const selBuscar = document.getElementById('juCelBuscar');
+  selBuscar.disabled = !sabe;
+  document.getElementById('btnJuCelAgregar').disabled = !sabe;
+  selBuscar.innerHTML = `<option value="">${!sabe ? 'Falta actualizar el servidor (Base) para saber quién ya dejó su celular' : sin.length ? 'Elige un miembro' : 'Todos ya dejaron su celular o usuario'}</option>` +
     sin.map(g => `<optgroup label="${esc(nombreClan(g.tag))}">` + g.miembros.map(m => `<option value="${esc(m.tag)}">${esc(m.nombre)} (${esc(m.tag)})</option>`).join('') + '</optgroup>').join('');
+}
+async function cargarCelulares(){
+  const msg = document.getElementById('juCelCarga');
+  msg.innerHTML = '<div class="empty">Cargando…</div>';
+  try{
+    const data = await apiGetAuth('webAdminFaltas', { soloPermisos: '1' });
+    if(manejarRespuestaAuth(data)) return;
+    if(!data.ok){ msg.innerHTML = `<div class="msg msg-error">${esc(data.error)}</div>`; return; }
+    msg.innerHTML = '';
+    _juCel = data;
+    document.getElementById('juCelCuerpo').style.display = '';
+    pintarCelularesFaltas();
+  }catch(err){
+    msg.innerHTML = `<div class="msg msg-error">Error de conexión: ${esc(err.message)}</div>`;
+  }
 }
 async function cargarFaltas(temporada){
   const msg = document.getElementById('juMsg');
@@ -2214,7 +2243,7 @@ async function cambiarCelularFaltas(tag, sinCelular, motivo){
     const data = await apiPost('webAdminFaltasDecidir', { sessionToken: localStorage.getItem(SESSION_KEY), datos: { tag: tag, sinCelular: sinCelular, motivo: motivo } });
     if(manejarRespuestaAuth(data)) return;
     if(!data.ok){ msg.innerHTML = `<div class="msg msg-error">${esc(data.error)}</div>`; return; }
-    const m = (_juDatos.miembros || []).find(x => x.tag === tag);
+    const m = (_juCel.miembros || []).find(x => x.tag === tag);
     if(m){ m.sinCelular = sinCelular; m.motivo = sinCelular ? motivo : ''; }
     msg.innerHTML = `<div class="msg msg-ok">${sinCelular ? 'Permiso registrado.' : 'Permiso quitado.'}</div>`;
     pintarCelularesFaltas();
@@ -2223,6 +2252,7 @@ async function cambiarCelularFaltas(tag, sinCelular, motivo){
   }
 }
 document.getElementById('btnCargarFaltas').addEventListener('click', () => conBotonOcupado(document.getElementById('btnCargarFaltas'), () => cargarFaltas(_juDatos ? _juDatos.temporada : 0)));
+document.getElementById('btnCargarCelulares').addEventListener('click', () => conBotonOcupado(document.getElementById('btnCargarCelulares'), () => cargarCelulares()));
 document.getElementById('juTemporada').addEventListener('change', e => cargarFaltas(e.target.value));
 document.getElementById('juEstado').addEventListener('change', () => pintarFaltas());
 document.getElementById('juFiltro').addEventListener('input', () => pintarFaltas());
@@ -2251,7 +2281,7 @@ document.getElementById('btnJuCelAgregar').addEventListener('click', () => {
   const tagElegido = document.getElementById('juCelBuscar').value;
   const motivo = document.getElementById('juCelMotivo').value.trim();
   /* §PF735: el miembro se elige del desplegable por su Tag (reemplaza la búsqueda por nombre de §PF732, que ya no hace falta). */
-  const m = (_juDatos.miembros || []).find(x => x.tag === tagElegido);
+  const m = ((_juCel && _juCel.miembros) || []).find(x => x.tag === tagElegido);
   if(!m){ msg.innerHTML = '<div class="msg msg-error">Elige un miembro de la lista.</div>'; return; }
   /* §PF733: el motivo es opcional también aquí, como al justificar una falta (§PF708); el backend ya lo aceptaba vacío. */
   conBotonOcupado(document.getElementById('btnJuCelAgregar'), async () => {
@@ -2313,6 +2343,8 @@ function aplicarVisibilidadPorFunciones(){
   // PF700: «Faltas y permisos» solo con la función «Permisos y justificaciones»; el backend lo vuelve a validar en _webAdminFaltas().
   const cardFaltas = document.getElementById('cardFaltas');
   if(cardFaltas) cardFaltas.style.display = funciones.indexOf('Permisos y justificaciones') !== -1 ? '' : 'none';
+  const cardCelulares = document.getElementById('cardCelulares'); // §PF737: misma función que «Faltas»
+  if(cardCelulares) cardCelulares.style.display = funciones.indexOf('Permisos y justificaciones') !== -1 ? '' : 'none';
   // PF715: «Jugadores vigilados» solo con la función «Vetar» (antes la veía cualquier admin y «Cargar lista» daba «No autorizado»); el backend lo vuelve a validar.
   const cardVigilados = document.getElementById('cardVigilados');
   if(cardVigilados) cardVigilados.style.display = puedeVetar ? '' : 'none';

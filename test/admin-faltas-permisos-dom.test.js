@@ -53,6 +53,7 @@ function montar(respuesta = DATOS()){
 const id = (w, x) => w.document.getElementById(x);
 const esperar = () => new Promise(r => setTimeout(r, 0));
 const cargar = async w => { id(w, 'btnCargarFaltas').click(); await esperar(); };
+const cargarCel = async w => { id(w, 'btnCargarCelulares').click(); await esperar(); }; // §PF737: «No pedir celular» se carga aparte
 
 test('carga, agrupa por clan y miembro, y escapa lo que viene del backend', async () => {
   const w = montar();
@@ -118,7 +119,7 @@ test('incumplimiento no exige motivo; cambiar de temporada vuelve a pedir', asyn
 
 test('no pedir celular: lista, agrega sin exigir motivo y quita', async () => {
   const w = montar();
-  await cargar(w);
+  await cargarCel(w);
   assert.match(id(w, 'juCelLista').textContent, /Caro.*Sin teléfono propio/);
   id(w, 'btnJuCelAgregar').click();
   await esperar();
@@ -146,7 +147,7 @@ test('PF735: el desplegable solo ofrece a quien no tiene celular ni usuario, por
     { tag: '#F7', nombre: 'Fito', clanTag: '#T2', sinCelular: true, motivo: '' }
   );
   const w = montar(datos);
-  await cargar(w);
+  await cargarCel(w);
   const grupos = Array.from(id(w, 'juCelBuscar').querySelectorAll('optgroup')).map(g => g.label + ': ' + Array.from(g.querySelectorAll('option')).map(o => o.value).join(','));
   assert.deepEqual(grupos, ['Terna Uno: #A1,#B5,#Z9', 'Terna <b>Dos</b>: #A2,#E6'], 'Dora (con contacto) y quienes ya tienen el permiso no salen');
   const lista = Array.from(id(w, 'juCelLista').children).map(x => x.className === 'ju-cel-clan' ? '[' + x.textContent + ']' : x.querySelector('b').textContent);
@@ -182,4 +183,28 @@ test('PF707: ordena por decisión y nombre, y el miembro no se mueve mientras le
   id(w, 'juEstado').dispatchEvent(new w.Event('change'));
   await marcar(4);
   assert.deepEqual(orden(), ['Zoe', 'Bruno', 'Carla', 'Aldo']);
+});
+
+test('PF737: «No pedir celular» carga aparte de las faltas, con soloPermisos, y las faltas no se piden', async () => {
+  const w = montar();
+  assert.equal(id(w, 'juCelCuerpo').style.display, 'none', 'nace oculto hasta cargar');
+  await cargarCel(w);
+  assert.deepEqual(JSON.parse(JSON.stringify(w.__llamadas)), [['webAdminFaltas', { soloPermisos: '1' }]]);
+  assert.notEqual(id(w, 'juCelCuerpo').style.display, 'none');
+  assert.equal(id(w, 'juCuerpo').style.display, 'none', 'las faltas siguen sin cargarse');
+  assert.equal(w.document.querySelectorAll('#juLista .ju-miembro').length, 0);
+  assert.equal(id(w, 'cardFaltas').contains(id(w, 'juCelLista')), false, 'la lista de permisos ya no está dentro de la tarjeta de faltas');
+  assert.equal(id(w, 'cardCelulares').contains(id(w, 'juCelLista')), true);
+});
+
+test('PF737: con un backend que aún no manda tieneContacto no se ofrece a nadie (antes salían todos) y se avisa', async () => {
+  const datos = DATOS();
+  datos.miembros.forEach(m => { delete m.tieneContacto; });
+  const w = montar(datos);
+  await cargarCel(w);
+  assert.equal(id(w, 'juCelBuscar').querySelectorAll('option[value]:not([value=""])').length, 0);
+  assert.match(id(w, 'juCelBuscar').textContent, /Falta actualizar el servidor/);
+  assert.equal(id(w, 'juCelBuscar').disabled, true);
+  assert.equal(id(w, 'btnJuCelAgregar').disabled, true);
+  assert.match(id(w, 'juCelLista').textContent, /Caro/, 'la lista de quienes ya tienen el permiso sí se ve');
 });
