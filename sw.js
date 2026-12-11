@@ -433,7 +433,8 @@
 // v416 (10-dic-2026): sorteo.html cambió -- la ruleta ubica al ganador y al intento de prueba por el propio participante o su id, no por nombre, y los agregados a mano con Tag solo se excluyen por Tag (§PF732).
 // v417 (10-dic-2026): admin.html cambió -- en «Faltas y permisos», un miembro escrito solo por nombre se acepta únicamente si el nombre es único; con dos iguales se pide elegirlo con su Tag (§PF732).
 // v420 (11-dic-2026): admin.html cambió (CORE_ASSETS) -- en «Faltas y permisos», agregar a «No pedir celular» ya no exige motivo (§PF733).
-const CACHE_NAME = 'terna-static-v420';
+// v421 (11-dic-2026): admin.html cambió (CORE_ASSETS) -- «No pedir celular»: desplegable por clan y por nombre, solo con quienes no tienen celular ni usuario de WhatsApp; la lista de permisos también va por clan (§PF735).
+const CACHE_NAME = 'terna-static-v421';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

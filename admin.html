@@ -395,9 +395,10 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
   .ju-falta-cab b{color:var(--text);}
   .ju-motivo-txt{font-size:13px; color:var(--text-dim); margin-top:4px; overflow-wrap:anywhere;}
   .ju-acciones{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;}
-  .ju-acciones input[type="text"]{flex:1 1 180px; min-width:0;}
+  .ju-acciones input[type="text"], .ju-acciones select{flex:1 1 180px; min-width:0;}
+  .ju-cel-clan{font-size:13px; color:var(--text-dim); margin:10px 0 4px; font-weight:600;} /* §PF735: encabezado de clan en «No pedir celular» */
   /* PF706: campos oscuros como los de «Buscar clan» (antes salían con el aspecto blanco del navegador). */
-  .ju-controles select, .ju-controles input[type="text"], .ju-acciones input[type="text"]{background:var(--bg-2); border:1px solid var(--line); color:var(--text); padding:11px 16px; border-radius:var(--radius-sm); font-family:var(--f-body); font-size:15px; transition:all .18s ease;}
+  .ju-controles select, .ju-controles input[type="text"], .ju-acciones input[type="text"], .ju-acciones select{background:var(--bg-2); border:1px solid var(--line); color:var(--text); padding:11px 16px; border-radius:var(--radius-sm); font-family:var(--f-body); font-size:15px; transition:all .18s ease;}
   .ju-controles select{cursor:pointer;}
   .ju-controles select option{background:var(--bg-2); color:var(--text);}
   .ju-controles select:focus, .ju-controles input[type="text"]:focus, .ju-acciones input[type="text"]:focus{border-color:var(--purple); box-shadow:0 0 0 3px rgba(162,57,255,.2); outline:none;}
@@ -832,8 +833,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
         <p class="text-dim" style="font-size:13px; margin:0 0 8px;">A estos miembros el sistema deja de reclamarles el celular.</p>
         <div id="juCelLista"></div>
         <div class="ju-acciones">
-          <input type="text" id="juCelBuscar" list="juCelOpciones" aria-label="Miembro (nombre o Tag)" placeholder="Miembro (nombre o Tag)" autocomplete="off">
-          <datalist id="juCelOpciones"></datalist>
+          <select id="juCelBuscar" aria-label="Miembro sin celular ni usuario de WhatsApp"></select>
           <input type="text" id="juCelMotivo" maxlength="200" aria-label="Motivo (opcional)" placeholder="Motivo (opcional)">
           <button type="button" class="btn btn-primary" id="btnJuCelAgregar">Agregar</button>
         </div>
@@ -2147,12 +2147,22 @@ function pintarFaltas(){
 function pintarCelularesFaltas(){
   const d = _juDatos;
   const nombreClan = t => ((d.clanes || []).find(c => c.tag === t) || {}).nombre || t;
-  const con = (d.miembros || []).filter(m => m.sinCelular).sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es'));
-  document.getElementById('juCelLista').innerHTML = con.length ? con.map(m =>
-    `<div class="ju-cel-fila"><span><b>${esc(m.nombre)}</b> <span class="ju-tag">${esc(m.tag)}</span> · ${esc(nombreClan(m.clanTag))}${m.motivo ? ' · ' + esc(m.motivo) : ''}</span><button type="button" class="btn btn-ghost" data-ju-cel-quitar="${esc(m.tag)}">Quitar</button></div>`).join('')
+  /* §PF735 (11-dic-2026, pedido de la usuaria): las dos listas van por clan (orden de los clanes) y, dentro de cada uno, por nombre; el desplegable para agregar solo ofrece
+     a quien no tiene celular ni usuario de WhatsApp (tieneContacto del backend) y aún no tiene el permiso. */
+  const porClan = lista => {
+    const orden = (d.clanes || []).map(c => c.tag);
+    lista.forEach(m => { if(orden.indexOf(m.clanTag) < 0) orden.push(m.clanTag); });
+    return orden.map(t => ({ tag: t, miembros: lista.filter(m => m.clanTag === t)
+      .sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es', { sensitivity: 'base' }) || String(a.tag).localeCompare(String(b.tag))) }))
+      .filter(g => g.miembros.length);
+  };
+  const con = porClan((d.miembros || []).filter(m => m.sinCelular));
+  document.getElementById('juCelLista').innerHTML = con.length ? con.map(g => `<div class="ju-cel-clan">${esc(nombreClan(g.tag))}</div>` + g.miembros.map(m =>
+    `<div class="ju-cel-fila"><span><b>${esc(m.nombre)}</b> <span class="ju-tag">${esc(m.tag)}</span>${m.motivo ? ' · ' + esc(m.motivo) : ''}</span><button type="button" class="btn btn-ghost" data-ju-cel-quitar="${esc(m.tag)}">Quitar</button></div>`).join('')).join('')
     : '<div class="empty" style="padding:12px;">Nadie tiene este permiso.</div>';
-  document.getElementById('juCelOpciones').innerHTML = (d.miembros || []).filter(m => !m.sinCelular)
-    .map(m => `<option value="${esc(m.nombre)} (${esc(m.tag)})"></option>`).join('');
+  const sin = porClan((d.miembros || []).filter(m => !m.sinCelular && !m.tieneContacto));
+  document.getElementById('juCelBuscar').innerHTML = `<option value="">${sin.length ? 'Elige un miembro' : 'Todos ya dejaron su celular o usuario'}</option>` +
+    sin.map(g => `<optgroup label="${esc(nombreClan(g.tag))}">` + g.miembros.map(m => `<option value="${esc(m.tag)}">${esc(m.nombre)} (${esc(m.tag)})</option>`).join('') + '</optgroup>').join('');
 }
 async function cargarFaltas(temporada){
   const msg = document.getElementById('juMsg');
@@ -2238,18 +2248,15 @@ document.getElementById('juCelLista').addEventListener('click', e => {
 });
 document.getElementById('btnJuCelAgregar').addEventListener('click', () => {
   const msg = document.getElementById('juCelMsg');
-  const texto = document.getElementById('juCelBuscar').value.trim();
+  const tagElegido = document.getElementById('juCelBuscar').value;
   const motivo = document.getElementById('juCelMotivo').value.trim();
-  const tagEnTexto = (texto.match(/\((#[0-9A-Z]+)\)\s*$/i) || [])[1] || (/^#?[0-9A-Z]{3,}$/i.test(texto) ? '#' + texto.replace(/^#/, '').toUpperCase() : '');
-  /* §PF732: el miembro se identifica por su Tag. El nombre solo sirve si es único: con dos miembros que se llaman igual no se adivina cuál es. */
-  const porNombre = (_juDatos.miembros || []).filter(x => String(x.nombre).toLowerCase() === texto.toLowerCase());
-  const m = (_juDatos.miembros || []).find(x => x.tag.toUpperCase() === String(tagEnTexto).toUpperCase())
-    || (porNombre.length === 1 ? porNombre[0] : null);
-  if(!m){ msg.innerHTML = '<div class="msg msg-error">' + (porNombre.length > 1 ? 'Hay ' + porNombre.length + ' miembros con ese nombre: elige uno de la lista, con su Tag.' : 'Elige un miembro activo de la lista.') + '</div>'; return; }
-  /* §PF733 (11-dic-2026, pedido de la usuaria): el motivo es opcional también aquí, como al justificar una falta (§PF708); el backend ya lo aceptaba vacío. */
+  /* §PF735: el miembro se elige del desplegable por su Tag (reemplaza la búsqueda por nombre de §PF732, que ya no hace falta). */
+  const m = (_juDatos.miembros || []).find(x => x.tag === tagElegido);
+  if(!m){ msg.innerHTML = '<div class="msg msg-error">Elige un miembro de la lista.</div>'; return; }
+  /* §PF733: el motivo es opcional también aquí, como al justificar una falta (§PF708); el backend ya lo aceptaba vacío. */
   conBotonOcupado(document.getElementById('btnJuCelAgregar'), async () => {
     await cambiarCelularFaltas(m.tag, true, motivo);
-    if(m.sinCelular){ document.getElementById('juCelBuscar').value = ''; document.getElementById('juCelMotivo').value = ''; }
+    if(m.sinCelular){ document.getElementById('juCelMotivo').value = ''; } // pintarCelularesFaltas() ya rehízo el desplegable sin él
   });
 });
 /* fin PF700: tarjeta «Faltas y permisos» */

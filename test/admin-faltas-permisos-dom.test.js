@@ -29,7 +29,8 @@ const DATOS = () => ({ ok: true, temporada: 40, temporadas: [40, 39],
   ],
   miembros: [
     { tag: '#A1', nombre: 'Ana', clanTag: '#T1', sinCelular: false, motivo: '' },
-    { tag: '#C3', nombre: 'Caro', clanTag: '#T2', sinCelular: true, motivo: 'Sin teléfono propio' }
+    { tag: '#C3', nombre: 'Caro', clanTag: '#T2', sinCelular: true, motivo: 'Sin teléfono propio' },
+    { tag: '#D4', nombre: 'Dora', clanTag: '#T1', sinCelular: false, motivo: '', tieneContacto: true }
   ] });
 
 function montar(respuesta = DATOS()){
@@ -119,7 +120,11 @@ test('no pedir celular: lista, agrega sin exigir motivo y quita', async () => {
   const w = montar();
   await cargar(w);
   assert.match(id(w, 'juCelLista').textContent, /Caro.*Sin teléfono propio/);
-  id(w, 'juCelBuscar').value = 'Ana (#A1)';
+  id(w, 'btnJuCelAgregar').click();
+  await esperar();
+  assert.equal(w.__posts.length, 0, 'sin elegir a nadie no se envía');
+  assert.match(id(w, 'juCelMsg').textContent, /Elige un miembro/);
+  id(w, 'juCelBuscar').value = '#A1';
   id(w, 'btnJuCelAgregar').click();
   await esperar();
   assert.equal(w.__posts.length, 1, 'sin motivo también se envía (§PF733)');
@@ -131,27 +136,21 @@ test('no pedir celular: lista, agrega sin exigir motivo y quita', async () => {
   assert.doesNotMatch(id(w, 'juCelLista').textContent, /Caro/);
 });
 
-test('PF732: dos miembros con el mismo nombre no se adivinan; con el Tag sí se elige el correcto', async () => {
+test('PF735: el desplegable solo ofrece a quien no tiene celular ni usuario, por clan y por nombre', async () => {
   const datos = DATOS();
-  datos.miembros.push({ tag: '#A2', nombre: 'Ana', clanTag: '#T2', sinCelular: false, motivo: '' });
+  datos.miembros.push(
+    { tag: '#Z9', nombre: 'zoe', clanTag: '#T1', sinCelular: false, motivo: '' },
+    { tag: '#B5', nombre: 'Bruno', clanTag: '#T1', sinCelular: false, motivo: '' },
+    { tag: '#E6', nombre: 'Elsa', clanTag: '#T2', sinCelular: false, motivo: '' },
+    { tag: '#A2', nombre: 'Ana', clanTag: '#T2', sinCelular: false, motivo: '' },
+    { tag: '#F7', nombre: 'Fito', clanTag: '#T2', sinCelular: true, motivo: '' }
+  );
   const w = montar(datos);
   await cargar(w);
-  id(w, 'juCelBuscar').value = 'Ana';
-  id(w, 'juCelMotivo').value = 'Viaje';
-  id(w, 'btnJuCelAgregar').click();
-  await esperar();
-  assert.equal(w.__posts.length, 0, 'con dos «Ana» no se envía nada');
-  assert.match(id(w, 'juCelMsg').textContent, /Hay 2 miembros con ese nombre/);
-  id(w, 'juCelBuscar').value = 'Ana (#A2)';
-  id(w, 'btnJuCelAgregar').click();
-  await esperar();
-  assert.deepEqual(JSON.parse(JSON.stringify(w.__posts[0].cuerpo.datos)), { tag: '#A2', sinCelular: true, motivo: 'Viaje' });
-  // con un nombre único, escribirlo solo sigue sirviendo
-  id(w, 'juCelBuscar').value = 'caro';
-  id(w, 'juCelMotivo').value = 'Otro';
-  id(w, 'btnJuCelAgregar').click();
-  await esperar();
-  assert.deepEqual(JSON.parse(JSON.stringify(w.__posts[1].cuerpo.datos)), { tag: '#C3', sinCelular: true, motivo: 'Otro' });
+  const grupos = Array.from(id(w, 'juCelBuscar').querySelectorAll('optgroup')).map(g => g.label + ': ' + Array.from(g.querySelectorAll('option')).map(o => o.value).join(','));
+  assert.deepEqual(grupos, ['Terna Uno: #A1,#B5,#Z9', 'Terna <b>Dos</b>: #A2,#E6'], 'Dora (con contacto) y quienes ya tienen el permiso no salen');
+  const lista = Array.from(id(w, 'juCelLista').children).map(x => x.className === 'ju-cel-clan' ? '[' + x.textContent + ']' : x.querySelector('b').textContent);
+  assert.deepEqual(lista, ['[Terna <b>Dos</b>]', 'Caro', 'Fito'], 'la lista de permisos también va por clan y nombre');
 });
 
 test('PF707: ordena por decisión y nombre, y el miembro no se mueve mientras le quede una sin revisar', async () => {
