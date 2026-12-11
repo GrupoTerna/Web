@@ -834,7 +834,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
         <div class="ju-acciones">
           <input type="text" id="juCelBuscar" list="juCelOpciones" aria-label="Miembro (nombre o Tag)" placeholder="Miembro (nombre o Tag)" autocomplete="off">
           <datalist id="juCelOpciones"></datalist>
-          <input type="text" id="juCelMotivo" maxlength="200" aria-label="Motivo" placeholder="Motivo">
+          <input type="text" id="juCelMotivo" maxlength="200" aria-label="Motivo (opcional)" placeholder="Motivo (opcional)">
           <button type="button" class="btn btn-primary" id="btnJuCelAgregar">Agregar</button>
         </div>
         <div id="juCelMsg" aria-live="polite"></div>
@@ -2246,7 +2246,7 @@ document.getElementById('btnJuCelAgregar').addEventListener('click', () => {
   const m = (_juDatos.miembros || []).find(x => x.tag.toUpperCase() === String(tagEnTexto).toUpperCase())
     || (porNombre.length === 1 ? porNombre[0] : null);
   if(!m){ msg.innerHTML = '<div class="msg msg-error">' + (porNombre.length > 1 ? 'Hay ' + porNombre.length + ' miembros con ese nombre: elige uno de la lista, con su Tag.' : 'Elige un miembro activo de la lista.') + '</div>'; return; }
-  if(!motivo){ msg.innerHTML = '<div class="msg msg-error">Escribe el motivo.</div>'; return; }
+  /* §PF733 (11-dic-2026, pedido de la usuaria): el motivo es opcional también aquí, como al justificar una falta (§PF708); el backend ya lo aceptaba vacío. */
   conBotonOcupado(document.getElementById('btnJuCelAgregar'), async () => {
     await cambiarCelularFaltas(m.tag, true, motivo);
     if(m.sinCelular){ document.getElementById('juCelBuscar').value = ''; document.getElementById('juCelMotivo').value = ''; }

@@ -115,18 +115,15 @@ test('incumplimiento no exige motivo; cambiar de temporada vuelve a pedir', asyn
   assert.deepEqual(JSON.parse(JSON.stringify(w.__llamadas[1])), ['webAdminFaltas', { temporada: '39' }]);
 });
 
-test('no pedir celular: lista, agrega con motivo y quita', async () => {
+test('no pedir celular: lista, agrega sin exigir motivo y quita', async () => {
   const w = montar();
   await cargar(w);
   assert.match(id(w, 'juCelLista').textContent, /Caro.*Sin teléfono propio/);
   id(w, 'juCelBuscar').value = 'Ana (#A1)';
   id(w, 'btnJuCelAgregar').click();
   await esperar();
-  assert.equal(w.__posts.length, 0, 'sin motivo no se envía');
-  id(w, 'juCelMotivo').value = 'Viaje';
-  id(w, 'btnJuCelAgregar').click();
-  await esperar();
-  assert.deepEqual(JSON.parse(JSON.stringify(w.__posts[0].cuerpo.datos)), { tag: '#A1', sinCelular: true, motivo: 'Viaje' });
+  assert.equal(w.__posts.length, 1, 'sin motivo también se envía (§PF733)');
+  assert.deepEqual(JSON.parse(JSON.stringify(w.__posts[0].cuerpo.datos)), { tag: '#A1', sinCelular: true, motivo: '' });
   assert.match(id(w, 'juCelLista').textContent, /Ana/);
   w.document.querySelector('[data-ju-cel-quitar="#C3"]').click();
   await esperar();
