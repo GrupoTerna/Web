@@ -483,7 +483,12 @@ async function cargarTorneos(){
 
     // ---- Ganadores del torneo más reciente ----
     const g = data.ganadores;
-    if (!g || !g.top3 || !g.top3.length){
+    if (g && g.top3Pendiente){
+      // §PF736: el backend no pudo calcular el top 3 calificado (la lectura de la API de Supercell parece adelantada) y no hay uno anterior del mismo torneo que conservar.
+      ganadoresWrap.innerHTML = `<div class="card" style="grid-column:1/-1;">
+        <div class="empty">Los ganadores calificados de este torneo se están actualizando. Vuelve a entrar en unos minutos.</div>
+      </div>`;
+    } else if (!g || !g.top3 || !g.top3.length){
       ganadoresWrap.innerHTML = `<div class="card" style="grid-column:1/-1;">
         <div class="empty">Todavía no hay ganadores calificados para el torneo más reciente.</div>
       </div>`;

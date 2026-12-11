@@ -327,3 +327,18 @@ test('torneos.html — admin con sesión: «Consulta» es ahora aunque exista un
   const { txt } = await cargarPagina({ esAdmin: true, ultimaReal: true, respaldos: { webTorneos: { t: Date.now() - 2 * 24 * HORA, d: r.webTorneos } } });
   assert.match(txt.textContent, /^Consulta: hace \d+ s$/);
 });
+
+test('torneos.html — top 3 pendiente (período de la API sospechoso): avisa que se está actualizando y sigue mostrando la lista completa (§PF736)', async () => {
+  const pendiente = { webTorneos: { ganadores: { idTorneo: 10, fecha: '2026-09-20', top3: [], top3Pendiente: true, participantes: [particip(ACTIVO, 1, 5, false)] }, torneos: [{ idTorneo: 10, fecha: '2026-09-20', clan: 'Terna 1' }] }, webHistorialTorneos: { historial: [] } };
+  const { doc } = await cargarPagina({ esAdmin: false, apiGetImpl: (accion) => pendiente[accion] });
+  const g = doc.getElementById('ganadoresWrap');
+  assert.match(g.textContent, /se están actualizando/);
+  assert.ok(!/Todavía no hay ganadores calificados/.test(g.textContent), 'no dice que no hay ganadores');
+  assert.ok(doc.getElementById('ganadoresResultadosWrap').textContent.includes(ACTIVO.nombre), 'la lista completa se sigue mostrando');
+});
+
+test('torneos.html — sin top 3 y sin marca de pendiente: sigue diciendo que todavía no hay ganadores calificados', async () => {
+  const vacio = { webTorneos: { ganadores: { idTorneo: 10, fecha: '2026-09-20', top3: [], participantes: [] }, torneos: [] }, webHistorialTorneos: { historial: [] } };
+  const { doc } = await cargarPagina({ esAdmin: false, apiGetImpl: (accion) => vacio[accion] });
+  assert.match(doc.getElementById('ganadoresWrap').textContent, /Todavía no hay ganadores calificados/);
+});
