@@ -513,7 +513,7 @@ function filasHtmlRoster(miembros){
 function pintarFilasRoster(wrap, miembros){
   const tbody = wrap.querySelector('.roster-table tbody');
   if (!tbody) return;
-  tbody.innerHTML = filasHtmlRoster(miembros);
+  repintarSinSaltos(tbody, () => { tbody.innerHTML = filasHtmlRoster(miembros); }); // §PF677: sin saltos de scroll al repintar
   tbody.querySelectorAll('.js-miembro').forEach(row => {
     row.addEventListener('click', e => {
       // La columna "Perfil" trae enlaces reales a RoyaleAPI/CWStats (target="_blank"): si el clic cae en cualquier <a>, actúa ese enlace y no se abre también el perfil interno.

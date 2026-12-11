@@ -371,3 +371,69 @@ function guerraAValoresDiarios(regs){
     return Object.assign({}, r, { fame: dif(fameAcum, p.fame), barcos: dif(barcosAcum, p.barcos), diario: true });
   });
 }
+
+
+/**
+ * repintarSinSaltos(el, fn) / protegerRepintado(el) -- 11-dic-2026 (pedido de la usuaria, §PF677): evita que la página salte cuando una tabla o lista se vuelve a dibujar entera.
+ * Causa: al reemplazar el contenido de un contenedor (innerHTML) desaparece el elemento que el navegador usaba como ancla del scroll y, mientras se rellena, el contenedor puede quedar
+ * corto o vacío; quien estaba mirando esa zona ve que la página se va hacia arriba. Qué hace: fija la altura que tenía el contenedor (min-height) mientras `fn` lo repinta, devuelve el scroll
+ * a donde estaba si el repintado lo movió, y suelta la altura dos cuadros después (si lo deja vacío, la mantiene hasta el siguiente repintado con contenido, o 10 s). Si `el` es un <tbody> o una fila, fija la altura del contenedor de la tabla. Nunca lanza: si algo falla, ejecuta
+ * `fn` sin más. `protegerRepintado(el)` hace lo mismo con cada asignación a `el.innerHTML` (para contenedores que la página repinta desde muchos sitios).
+ * LÍMITE: no cambia el resultado visible; solo conserva altura y scroll durante el repintado. Si el contenido nuevo es más alto, la página crece hacia abajo como siempre.
+ */
+function repintarSinSaltos(el, fn){
+  if (typeof fn !== 'function') return;
+  let pin = null, y;
+  try{
+    pin = (el && el.closest && el.closest('table')) ? (el.closest('table').parentElement || el) : el;
+    if (!pin || typeof window === 'undefined' || !pin.getBoundingClientRect) { fn(); return; }
+    y = window.scrollY;
+    if (pin.__minAntesRepintado === undefined) pin.__minAntesRepintado = pin.style.minHeight; // altura propia de la página, que se devuelve al soltar
+    const h = pin.getBoundingClientRect().height;
+    if (h > 0) pin.style.minHeight = Math.ceil(h) + 'px';
+  }catch(_e){ fn(); return; }
+  try{
+    fn();
+  }finally{
+    try{
+      if (Math.abs(window.scrollY - y) > 1) window.scrollTo(window.scrollX, y);
+      const soltar = () => {
+        if (pin.__minAntesRepintado === undefined) return;
+        pin.style.minHeight = pin.__minAntesRepintado;
+        delete pin.__minAntesRepintado;
+        if (pin.__soltarRepintado) { clearTimeout(pin.__soltarRepintado); delete pin.__soltarRepintado; }
+      };
+      // Si el repintado dejó el contenedor vacío (se limpia y se vuelve a llenar cuando llega la respuesta), la altura se mantiene hasta el siguiente repintado con contenido; por seguridad se suelta a los 10 s.
+      const vacio = !pin.querySelector('*') && !String(pin.textContent || '').trim();
+      if (vacio){
+        if (pin.__soltarRepintado) clearTimeout(pin.__soltarRepintado);
+        pin.__soltarRepintado = setTimeout(soltar, 10000);
+      }else if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(soltar));
+      else soltar();
+    }catch(_e){ /* sin ventana (pruebas): se deja como estaba */ }
+  }
+}
+
+function protegerRepintado(el){
+  try{
+    if (!el || el.__repintadoProtegido) return el;
+    const d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+    if (!d || !d.set || !d.get) return el;
+    Object.defineProperty(el, 'innerHTML', {
+      configurable: true,
+      get(){ return d.get.call(this); },
+      set(v){ repintarSinSaltos(this, () => d.set.call(this, v)); }
+    });
+    el.__repintadoProtegido = true;
+  }catch(_e){ /* el elemento queda sin proteger */ }
+  return el;
+}
+
+/* §PF677 (11-dic-2026): contenedores que las páginas repintan enteros al actualizar, cambiar de filtro, semana o clan. Se protegen al cargar la página; los que no existan en ella se ignoran. */
+(function(){
+  if (typeof document === 'undefined') return;
+  const ids = ['clanGrid', 'pendWrap', 'controlActivosWrap', 'controlTemporadaWrap', 'nuevoGrid', 'ingresosChartsWrap', 'rosterWrap', 'torneosWrap', 'ganadoresWrap', 'ganadoresResultadosWrap', 'permisosLista'];
+  const proteger = () => ids.forEach(id => protegerRepintado(document.getElementById(id)));
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', proteger);
+  else proteger();
+})();

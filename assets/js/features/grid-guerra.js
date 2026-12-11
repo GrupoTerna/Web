@@ -309,7 +309,7 @@ function gridRepintar(gridId, tabla, columnas, filasBase, renderFila){
     if (c) filas = [...filasBase].sort(compararPorGridColumna(c, estado.orden.dir));
   }
   const tbody = tabla.querySelector('tbody');
-  if (tbody) tbody.innerHTML = filas.map(renderFila).join('');
+  if (tbody) repintarSinSaltos(tbody, () => { tbody.innerHTML = filas.map(renderFila).join(''); }); // §PF677: sin saltos de scroll al repintar
   gridAplicarFiltros(gridId, tabla);
   gridActualizarIconos(gridId, tabla);
 }
