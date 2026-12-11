@@ -14,6 +14,7 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 ## 11-dic-2026
 
+- **`admin.html` (`btnJuCelAgregar`, `#juCelMotivo`), `test/admin-faltas-permisos-dom.test.js` y `sw.js` v420:** en «Faltas y permisos», agregar a «No pedir celular» ya no exige motivo; el campo queda como «Motivo (opcional)» (§PF733).
 - **`assets/js/util.js` (`repintarSinSaltos()` y `protegerRepintado()` nuevas, lista de contenedores al final), `assets/js/features/roster-tabla.js` (`pintarFilasRoster()`), `assets/js/features/grid-guerra.js` (`gridRepintar()`), `eslint.config.js`, `test/repintar-sin-saltos.test.js` y `sw.js` v419:** al repintar entera una tabla o lista (filtros, orden, semana, clan, actualizar) se fija su altura y se devuelve el scroll, para que la página no salte; protege `clanGrid`, `pendWrap`, `controlActivosWrap`, `controlTemporadaWrap`, `nuevoGrid`, `ingresosChartsWrap`, `rosterWrap`, `torneosWrap`, `ganadoresWrap`, `ganadoresResultadosWrap` y `permisosLista` (§PF677).
 - **`directorio.html` (`#nuevoGrid`, estilo `.ing-cargando`), `test/directorio-ingresos-cargando.test.js` y `sw.js` v418:** «Ingresos recientes» muestra «Cargando ingresos recientes…» con altura reservada (70 % de la pantalla) mientras responde `webIngresosRecientes`, para que la página no crezca de golpe y salte en el celular (§PF677).
 
