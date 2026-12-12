@@ -14,6 +14,7 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 ## 12-dic-2026
 
+- **`assets/js/util.js` (`repintarSinSaltos()`, lista de contenedores) y `sw.js` v425:** sin saltos al volver a comparar jugadores, cambiar de semana en Noticias o verificar Cambio de rango; «Armando el tablero…» cuenta como aviso de carga (§PF677).
 - **`assets/js/util.js` (`repintarSinSaltos()`, lista de contenedores), `admin.html` (`_repintarTablaVerifCR()`), `test/repintar-sin-saltos.test.js` y `sw.js` v424:** la protección contra saltos alcanza Participación de Hoy, dashboard y pronóstico de guerra, accesos, fichas de clan, rankings de torneos y listas del panel; un «Cargando…» ya no suelta la altura antes de que llegue la respuesta (§PF677).
 
 ## 11-dic-2026

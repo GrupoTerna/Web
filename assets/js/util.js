@@ -406,7 +406,7 @@ function repintarSinSaltos(el, fn){
       // Si el repintado dejó el contenedor vacío (se limpia y se vuelve a llenar cuando llega la respuesta), la altura se mantiene hasta el siguiente repintado con contenido; por seguridad se suelta a los 10 s.
       // Un aviso corto de «Cargando…» (sin tabla) cuenta como vacío: si se soltara la altura ahí, la página se acortaría mientras llega la respuesta.
       const texto = String(pin.textContent || '').trim();
-      const vacio = (!pin.querySelector('*') && !texto) || (!pin.querySelector('table') && texto.length < 80 && /^(⏳\s*)?Cargando/i.test(texto));
+      const vacio = (!pin.querySelector('*') && !texto) || (!pin.querySelector('table') && texto.length < 80 && /^(⏳\s*)?(Cargando|Armando)/i.test(texto));
       if (vacio){
         if (pin.__soltarRepintado) clearTimeout(pin.__soltarRepintado);
         pin.__soltarRepintado = setTimeout(soltar, 10000);
@@ -436,7 +436,8 @@ function protegerRepintado(el){
   if (typeof document === 'undefined') return;
   const ids = ['clanGrid', 'pendWrap', 'controlActivosWrap', 'controlTemporadaWrap', 'nuevoGrid', 'ingresosChartsWrap', 'rosterWrap', 'torneosWrap', 'ganadoresWrap', 'ganadoresResultadosWrap', 'permisosLista',
     'participacionHoyWrap', 'dashGuerraWrap', 'pronosticoWrap', 'msjGuerraWrap', 'accesosLista', 'clanInfoWrap', 'clanGuerraWrap', 'clanCopasWrap', 'topSemanaWrap', 'salonWrap', 'rankingVictoriasWrap',
-    'juLista', 'vigLista', 'ceLista', 'nmDirLista', 'ascEditLista', 'ganadoresLista', 'crPropuestasTablaWrap'];
+    'juLista', 'vigLista', 'ceLista', 'nmDirLista', 'ascEditLista', 'ganadoresLista', 'crPropuestasTablaWrap',
+    'compWrap', 'compBarrasWrap', 'compGuerraChartWrap', 'noticiasDash', 'crVerificarResultado'];
   const proteger = () => ids.forEach(id => protegerRepintado(document.getElementById(id)));
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', proteger);
   else proteger();
