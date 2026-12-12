@@ -12,6 +12,10 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 **Los pendientes del frontend ya no se llevan aquí: están en `Pendientes.md` del repo `Backend`** (grupo C, «Solo falta probar en navegador o celular», y los de Apps Script que también tocan a `Web`). Al abrir uno nuevo se agrega allí con su `§PF`; al cerrarlo se borra de allí y se anota en su sección del contexto. La lista anterior de esta sección (93 entradas) sigue en git: `git show 3c35049:CHANGELOG.md`. `[→ Contexto_Base_Web.md §PF547]`
 
+## 12-dic-2026
+
+- **`assets/js/util.js` (`repintarSinSaltos()`, lista de contenedores), `admin.html` (`_repintarTablaVerifCR()`), `test/repintar-sin-saltos.test.js` y `sw.js` v424:** la protección contra saltos alcanza Participación de Hoy, dashboard y pronóstico de guerra, accesos, fichas de clan, rankings de torneos y listas del panel; un «Cargando…» ya no suelta la altura antes de que llegue la respuesta (§PF677).
+
 ## 11-dic-2026
 
 - **`admin.html` (tarjetas `#cardFaltas` y `#cardCelulares` nueva, `cargarCelulares()` nueva, `pintarCelularesFaltas()`, `cambiarCelularFaltas()`, `btnJuCelAgregar`, `aplicarVisibilidadPorFunciones()`), `test/admin-faltas-permisos-dom.test.js`, `test/admin-visibilidad-tarjetas-dom.test.js` y `sw.js` v423:** «Faltas» y «Permisos: no pedir celular» son ahora tarjetas aparte, cada una con su botón de carga (la de celulares pide `webAdminFaltas` con `soloPermisos=1`, sin las faltas); si el backend aún no manda `tieneContacto`, el desplegable no ofrece a nadie y avisa, en vez de listar a todos (§PF737).

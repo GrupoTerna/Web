@@ -82,3 +82,16 @@ test('si el repintado deja el contenedor vacío, la altura se mantiene hasta el 
   await new Promise(r => w.requestAnimationFrame(() => w.requestAnimationFrame(() => setTimeout(r, 0))));
   assert.equal(a.style.minHeight, '');
 });
+
+test('un aviso de «Cargando…» no suelta la altura; una tabla sí', async () => {
+  const w = entorno('<div id="a"><p>viejo</p></div>');
+  const a = w.document.getElementById('a');
+  a.getBoundingClientRect = () => ({ height: 400 });
+  const cuadros = () => new Promise(r => w.requestAnimationFrame(() => w.requestAnimationFrame(() => setTimeout(r, 0))));
+  w.repintarSinSaltos(a, () => { a.innerHTML = '<div class="empty">Cargando administradores…</div>'; });
+  await cuadros();
+  assert.equal(a.style.minHeight, '400px');
+  w.repintarSinSaltos(a, () => { a.innerHTML = '<table><tr><td>Cargando</td></tr></table>'; });
+  await cuadros();
+  assert.equal(a.style.minHeight, '');
+});

@@ -7781,7 +7781,8 @@ function _repintarTablaVerifCR(clave){
   if (!t || !wrap) return;
   const filas = _filasVisiblesVerifCR(t);
   const tbody = wrap.querySelector('tbody');
-  tbody.innerHTML = filas.length ? filas.map(t.filaHtml || _filaHtmlVerifCR).join('') : `<tr><td colspan="${t.cols.length}" class="empty" style="text-align:center;">Sin coincidencias.</td></tr>`;
+  const pintar = () => { tbody.innerHTML = filas.length ? filas.map(t.filaHtml || _filaHtmlVerifCR).join('') : `<tr><td colspan="${t.cols.length}" class="empty" style="text-align:center;">Sin coincidencias.</td></tr>`; };
+  if (typeof repintarSinSaltos === 'function') repintarSinSaltos(tbody, pintar); else pintar(); // §PF677: sin saltos de scroll al filtrar u ordenar
   const cuenta = document.querySelector(`#crvBuscador-${clave} .buscador-cuenta`);
   if (cuenta){
     const hayFiltro = Object.keys(t.estado.filtros).length > 0 || !!normalizarBusqueda(t.busqueda);
