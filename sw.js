@@ -439,7 +439,8 @@
 // v424 (12-dic-2026): util.js y admin.html cambiaron (CORE_ASSETS) -- más tablas y listas protegidas contra saltos al repintar; «Cargando…» ya no suelta la altura (§PF677).
 // v425 (12-dic-2026): util.js cambió (CORE_ASSETS) -- sin saltos al volver a comparar jugadores, cambiar de semana en Noticias o verificar Cambio de rango (§PF677).
 // v426 (13-dic-2026): guerra.html cambió (CORE_ASSETS) -- el subtítulo «Día …» sale de ctx.diaLetra en día de guerra, no del reloj del navegador (§PF748).
-const CACHE_NAME = 'terna-static-v426';
+// v427 (13-dic-2026): permisos.html cambió (CORE_ASSETS) -- la cabecera de cada administrador ya no ensancha la página a 320 px con un nombre largo y la etiqueta «Tú» (§PF749).
+const CACHE_NAME = 'terna-static-v427';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

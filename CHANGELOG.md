@@ -15,6 +15,7 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 ## 13-dic-2026
 
 - **`guerra.html` (`render()`: subtítulo «TEMPORADA … - DÍA …»), `test/guerra-subtitulo-dia-guerra.test.js` (nuevo) y `sw.js` v426:** en día de guerra el nombre del día sale de `ctx.diaLetra` y no del reloj del navegador; antes, entre las 00:00 y las 05:00 de Lima (o en otra zona horaria) decía «domingo» con «HOY» marcado en el sábado. Hallado con el barrido en Chromium móvil emulado. [→ Contexto_Base_Web.md §PF748]
+- **`permisos.html` (CSS de `.admin-permiso-card .cab-info` y `.nombre-adm`), `test/permisos-cabecera-sin-desborde.test.js` (nuevo) y `sw.js` v427:** con un nombre de administrador de 15 letras anchas y la etiqueta «Tú», la página se ensanchaba a 340 px en una pantalla de 320 px y salía scroll horizontal; ahora el nombre parte en dos líneas. Hallado con el barrido en Chromium móvil emulado. [→ Contexto_Base_Web.md §PF749]
 
 ## 12-dic-2026
 
