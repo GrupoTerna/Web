@@ -990,7 +990,8 @@ function render(data){
   const ctx = data.ctx || {};
   const subEl = document.getElementById('sub');
 // Nombre del día EN TEXTO COMPLETO (ej. "SÁBADO"), no la letra abreviada J/V/S/D que usa ctx.diaLetra (esa solo cubre los 4 días de guerra). Se toma del día real de hoy para que también funcione en día de entrenamiento (lunes a miércoles), que no tiene letra…
-  const diaNombre = new Date().toLocaleDateString('es-PE', { weekday: 'long' }).toUpperCase();
+  // 13-dic-2026 (§PF748): en día de guerra el nombre sale de ctx.diaLetra (el mismo dato que marca «HOY» en las pestañas Jue–Dom). Antes salía del reloj del navegador y, entre las 00:00 y las 05:00 de Lima (el día de guerra aún no cambia), o en otra zona horaria, decía «domingo» con «HOY» en el sábado.
+  const diaNombre = ((ctx.esDiaGuerra && { J:'JUEVES', V:'VIERNES', S:'SÁBADO', D:'DOMINGO' }[ctx.diaLetra]) || new Date().toLocaleDateString('es-PE', { weekday: 'long' })).toUpperCase();
   subEl.textContent =
     `TEMPORADA ${ctx.temporada ?? '—'} - SEMANA ${(Number(ctx.sectionIndex)||0) + 1} - DÍA ${diaNombre} ` +
     (ctx.esDiaGuerra ? '(DÍA DE GUERRA)' : '(ENTRENAMIENTO)');

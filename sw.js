@@ -438,7 +438,8 @@
 // v423 (11-dic-2026): admin.html cambió (CORE_ASSETS) -- «No pedir celular» pasa a ser una tarjeta propia con su botón de carga (separada de «Faltas»); con un backend sin tieneContacto ya no ofrece a todos (§PF737).
 // v424 (12-dic-2026): util.js y admin.html cambiaron (CORE_ASSETS) -- más tablas y listas protegidas contra saltos al repintar; «Cargando…» ya no suelta la altura (§PF677).
 // v425 (12-dic-2026): util.js cambió (CORE_ASSETS) -- sin saltos al volver a comparar jugadores, cambiar de semana en Noticias o verificar Cambio de rango (§PF677).
-const CACHE_NAME = 'terna-static-v425';
+// v426 (13-dic-2026): guerra.html cambió (CORE_ASSETS) -- el subtítulo «Día …» sale de ctx.diaLetra en día de guerra, no del reloj del navegador (§PF748).
+const CACHE_NAME = 'terna-static-v426';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

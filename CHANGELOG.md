@@ -12,6 +12,10 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 **Los pendientes del frontend ya no se llevan aquí: están en `Pendientes.md` del repo `Backend`** (grupo C, «Solo falta probar en navegador o celular», y los de Apps Script que también tocan a `Web`). Al abrir uno nuevo se agrega allí con su `§PF`; al cerrarlo se borra de allí y se anota en su sección del contexto. La lista anterior de esta sección (93 entradas) sigue en git: `git show 3c35049:CHANGELOG.md`. `[→ Contexto_Base_Web.md §PF547]`
 
+## 13-dic-2026
+
+- **`guerra.html` (`render()`: subtítulo «TEMPORADA … - DÍA …»), `test/guerra-subtitulo-dia-guerra.test.js` (nuevo) y `sw.js` v426:** en día de guerra el nombre del día sale de `ctx.diaLetra` y no del reloj del navegador; antes, entre las 00:00 y las 05:00 de Lima (o en otra zona horaria) decía «domingo» con «HOY» marcado en el sábado. Hallado con el barrido en Chromium móvil emulado. [→ Contexto_Base_Web.md §PF748]
+
 ## 12-dic-2026
 
 - **`assets/js/util.js` (`repintarSinSaltos()`, lista de contenedores) y `sw.js` v425:** sin saltos al volver a comparar jugadores, cambiar de semana en Noticias o verificar Cambio de rango; «Armando el tablero…» cuenta como aviso de carga (§PF677).
