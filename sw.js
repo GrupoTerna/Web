@@ -444,7 +444,8 @@
 // v429 (13-dic-2026): admin.html y clan.html cambiaron (CORE_ASSETS) -- textos largos en la ficha del miembro, permisos y vigilados, y «Quitar filtros» en pantallas angostas (§PF751).
 // v430 (13-dic-2026): noticias.html cambió (CORE_ASSETS) -- los nombres largos ya no se pasan de la caja del panel y las etiquetas de las barras parten en dos líneas en celular (§PF752).
 // v431 (13-dic-2026): clan.html cambió (CORE_ASSETS) -- una descripción de clan sin espacios ya no ensancha la página en celular (§PF752).
-const CACHE_NAME = 'terna-static-v431';
+// v432 (13-dic-2026): assets/styles.css cambió (CORE_ASSETS) -- el PDF vertical cabe en una hoja con 48 a 50 miembros y la leyenda del PDF diario ya no se sale del banner (§PF752).
+const CACHE_NAME = 'terna-static-v432';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y
