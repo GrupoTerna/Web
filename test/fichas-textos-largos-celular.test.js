@@ -19,3 +19,7 @@ test('admin: la ficha del miembro, permisos y vigilados pueden partir textos lar
 test('clan: el encabezado del directorio pasa a dos líneas si no entra', () => {
   assert.match(leer('clan.html'), /\.roster-clan-header\{display:flex; flex-wrap:wrap;/);
 });
+
+test('clan: la descripción del clan sin espacios parte dentro de la tarjeta (§PF752)', () => {
+  assert.match(leer('clan.html'), /#clanDescripcion\{overflow-wrap:anywhere;\}/);
+});
