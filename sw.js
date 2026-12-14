@@ -442,7 +442,8 @@
 // v427 (13-dic-2026): permisos.html cambió (CORE_ASSETS) -- la cabecera de cada administrador ya no ensancha la página a 320 px con un nombre largo y la etiqueta «Tú» (§PF749).
 // v428 (13-dic-2026): admin.html y sorteo.html cambiaron (CORE_ASSETS) -- nombres largos en celular y sugerencias de «Buscar miembro» ya no quedan tapadas (§PF750).
 // v429 (13-dic-2026): admin.html y clan.html cambiaron (CORE_ASSETS) -- textos largos en la ficha del miembro, permisos y vigilados, y «Quitar filtros» en pantallas angostas (§PF751).
-const CACHE_NAME = 'terna-static-v429';
+// v430 (13-dic-2026): noticias.html cambió (CORE_ASSETS) -- los nombres largos ya no se pasan de la caja del panel y las etiquetas de las barras parten en dos líneas en celular (§PF752).
+const CACHE_NAME = 'terna-static-v430';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y
