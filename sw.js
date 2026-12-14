@@ -441,7 +441,8 @@
 // v426 (13-dic-2026): guerra.html cambió (CORE_ASSETS) -- el subtítulo «Día …» sale de ctx.diaLetra en día de guerra, no del reloj del navegador (§PF748).
 // v427 (13-dic-2026): permisos.html cambió (CORE_ASSETS) -- la cabecera de cada administrador ya no ensancha la página a 320 px con un nombre largo y la etiqueta «Tú» (§PF749).
 // v428 (13-dic-2026): admin.html y sorteo.html cambiaron (CORE_ASSETS) -- nombres largos en celular y sugerencias de «Buscar miembro» ya no quedan tapadas (§PF750).
-const CACHE_NAME = 'terna-static-v428';
+// v429 (13-dic-2026): admin.html y clan.html cambiaron (CORE_ASSETS) -- textos largos en la ficha del miembro, permisos y vigilados, y «Quitar filtros» en pantallas angostas (§PF751).
+const CACHE_NAME = 'terna-static-v429';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y
