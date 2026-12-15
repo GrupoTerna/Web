@@ -56,6 +56,15 @@ test('si el backend aún no tiene webLeer (respuesta no JSON) repite por GET una
   assert.equal(llamadas.length, 3, 'la segunda lectura va directo al GET, sin reintentar el POST');
 });
 
+test('§PF759 (H-012): una página HTML de error no activa el respaldo por GET ni pone el token en la URL', async () => {
+  const llamadas = [];
+  const { leer, estado } = armar(async (url, op) => { llamadas.push({ url, op }); return resp('<!DOCTYPE html><html>Error</html>'); });
+  await assert.rejects(() => leer('webAdminVigenteListar', { categoria: 'Sorteo' }, 'TOK'), /Respuesta inesperada/);
+  assert.equal(llamadas.length, 1);
+  assert.ok(!llamadas.some((l) => /sessionToken=/.test(l.url)));
+  assert.equal(estado(), false);
+});
+
 test('una caída de red no activa el respaldo: el error llega a quien llama', async () => {
   const llamadas = [];
   const { leer, estado } = armar(async (url, op) => { llamadas.push(op); throw new TypeError('Failed to fetch'); });

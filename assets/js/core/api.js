@@ -334,9 +334,12 @@ async function _fetchYParsearInterno(url, fetchOpts, maxIntentos){
         const vencio = !!(ctrl && ctrl.signal.aborted);
         throw new Error((vencio || _esErrorDeRed(err)) ? _mensajeErrorRed() : err.message, { cause: err });
       }
+      // §PF759 (H-012): en un POST se guarda una copia para leer el inicio del cuerpo si no es JSON (solo POST: son respuestas pequeñas). _leerConSesionPorPost() lo usa para distinguir un backend viejo (responde «OK») de una página HTML de error.
+      const copiaPost = (fetchOpts && fetchOpts.method === 'POST' && typeof res.clone === 'function') ? res.clone() : null;
       try{
         return await res.json();
       }catch(parseErr){
+        if (copiaPost){ try{ parseErr.cuerpoInicio = String(await copiaPost.text()).slice(0, 200); }catch(_){ /* sin texto: no se activa el respaldo */ } }
         // Si venció el tiempo mientras se leía el cuerpo, no tiene sentido reintentar con la misma espera.
         if (ctrl && ctrl.signal.aborted) throw new Error(_mensajeErrorRed(), { cause: parseErr });
         if (intento >= tope) throw new Error(_mensajeErrorRed(), { cause: parseErr });
@@ -456,7 +459,7 @@ function _mostrarAvisoSesionVencida(){
  * subirBaseDesdeGithub() y se despliega. Un backend sin webLeer cae en su camino del bot y responde el texto «OK», que no es JSON: el
  * parseo falla (SyntaxError). Solo en ese caso se marca _webLeerPorPostNoSoportado (por pestaña, en memoria) y se repite la lectura por GET,
  * como antes. Un fallo de red o un tiempo vencido NO activan el respaldo: se propagan igual que cualquier otra petición. El respaldo y
- * esta bandera se quitan en la versión siguiente, cuando el backend nuevo ya esté desplegado.
+ * esta bandera se quitan en la versión siguiente, cuando el backend nuevo ya esté desplegado. §PF759 (H-012): el respaldo solo se activa si el cuerpo es exactamente «OK».
  * El POST se intenta como máximo 2 veces (una más por si Apps Script devolvió una página HTML suelta, como en _fetchYParsearInterno()).
  */
 let _webLeerPorPostNoSoportado = false;
@@ -476,6 +479,8 @@ async function _leerConSesionPorPost(accion, paramsPlanos, sessionToken, priorid
     }catch(err){
       const causa = err && err.cause;
       if (!(causa && causa.name === 'SyntaxError')) throw err; // red caída o tiempo vencido: no es un backend viejo
+      // §PF759 (H-012): solo el texto «OK» (el camino del bot de un backend sin webLeer) activa el respaldo por GET para toda la página; una página HTML de error u otro texto sube como error y el token no sale por la URL.
+      if (!/^\s*"?OK"?\s*$/i.test(String(causa.cuerpoInicio || ''))) throw err;
       _webLeerPorPostNoSoportado = true;
     }
   }

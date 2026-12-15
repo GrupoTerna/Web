@@ -12,6 +12,10 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 **Los pendientes del frontend ya no se llevan aquí: están en `Pendientes.md` del repo `Backend`** (grupo C, «Solo falta probar en navegador o celular», y los de Apps Script que también tocan a `Web`). Al abrir uno nuevo se agrega allí con su `§PF`; al cerrarlo se borra de allí y se anota en su sección del contexto. La lista anterior de esta sección (93 entradas) sigue en git: `git show 3c35049:CHANGELOG.md`. `[→ Contexto_Base_Web.md §PF547]`
 
+## 14-dic-2026
+
+- **`assets/js/core/api.js` (`_fetchYParsearInterno()`, `_leerConSesionPorPost()`), `sorteo.html` (`leerAdminPorPost()`), `test/api.test.js`, `test/sorteo-lectura-post.test.js` y `sw.js` v434:** el respaldo por GET de las lecturas de admin solo se activa si el backend responde el texto «OK» (backend sin `webLeer`); una página HTML de error ya no lo activa para toda la página ni pone el `sessionToken` en la URL (§PF759, H-012).
+
 ## 13-dic-2026
 
 - **`torneos.html` (CSS de `.rk-victorias-*`), `index.html` (CSS de `.rk-pos`), `test/torneos-index-celular.test.js` (nuevo) y `sw.js` v433:** (1) en celular (hasta 480 px) el «Ranking de victorias» de `torneos.html` dejaba al nombre y al clan en 27 a 49 px de ancho: se partían letra por letra y «torneo(s)» se montaba sobre el nombre; ahora las cifras pasan a una segunda línea. (2) En `index.html` el «10.» de los rankings no cabía en su columna de 18 px y quedaba a ~2 px del nombre; la columna pasa a 26 px. Hallado repasando las páginas con los JSON reales de la rama `data` (el barrido anterior no los usó). [→ Contexto_Base_Web.md §PF753]

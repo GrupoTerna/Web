@@ -980,7 +980,11 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       .then(function(res){ return res.text(); })
       .then(function(texto){
         var data;
-        try { data = JSON.parse(texto); } catch (e) { webLeerNoSoportado = true; return porGet(); }
+        try { data = JSON.parse(texto); } catch (e) {
+          // §PF759 (H-012): solo el texto «OK» (backend sin webLeer) activa el respaldo por GET; una página HTML de error sube como error y el token no sale por la URL.
+          if (!/^\s*"?OK"?\s*$/i.test(String(texto))) throw new Error('Respuesta inesperada del servidor');
+          webLeerNoSoportado = true; return porGet();
+        }
         return data;
       });
   }

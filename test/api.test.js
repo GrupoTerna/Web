@@ -151,7 +151,7 @@ test('apiGet sin sesión sigue siendo un GET con token público y caché', async
 // Respaldo temporal: un backend sin webLeer responde el texto «OK» (no es JSON). Se simula que res.json() lanza SyntaxError.
 function fetchBackendViejo(){
   return async (url, opciones) => {
-    if (opciones && opciones.method === 'POST') return { json: async () => JSON.parse('OK') };
+    if (opciones && opciones.method === 'POST') return { json: async () => JSON.parse('OK'), clone: () => ({ text: async () => 'OK' }) };
     return { json: async () => ({ ok: true, via: 'get' }) };
   };
 }
@@ -183,6 +183,17 @@ test('respaldo: una página HTML suelta una vez (primer POST) se reintenta y NO 
   const data = await apiGetAuth('webAdminX', {});
   assert.equal(data.via, 'post');
   assert.ok(pedidos.every((p) => p.opciones.method === 'POST'), 'todo por POST');
+});
+
+// §PF759 (H-012): una página HTML de error en todos los intentos NO es un backend viejo: el error sube y el sessionToken no sale por la URL.
+test('respaldo: una página HTML de error en cada intento NO activa el respaldo por GET', async () => {
+  const { apiGetAuth, pedidos } = armarApi({ sessionTokenAdmin: 'SESION_ADMIN', fetchPropio: async () => ({
+    json: async () => JSON.parse('<!DOCTYPE html>'),
+    clone: () => ({ text: async () => '<!DOCTYPE html><html>Error de Google</html>' })
+  }) });
+  await assert.rejects(() => apiGetAuth('webAdminX', {}));
+  assert.ok(pedidos.every((p) => p.opciones.method === 'POST'), 'nada por GET');
+  assert.ok(!pedidos.some((p) => /sessionToken=/.test(p.url)), 'el token no va en ninguna URL');
 });
 
 test('respaldo: una caída de red NO activa el respaldo; el error sube y el token no se manda por GET', async () => {

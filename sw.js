@@ -446,7 +446,8 @@
 // v431 (13-dic-2026): clan.html cambió (CORE_ASSETS) -- una descripción de clan sin espacios ya no ensancha la página en celular (§PF752).
 // v432 (13-dic-2026): assets/styles.css cambió (CORE_ASSETS) -- el PDF vertical cabe en una hoja con 48 a 50 miembros y la leyenda del PDF diario ya no se sale del banner (§PF752).
 // v433 (13-dic-2026): torneos.html e index.html cambiaron (CORE_ASSETS) -- el ranking de victorias ya no se aplasta en celular y el «10.» del ranking del inicio cabe en su columna (§PF753).
-const CACHE_NAME = 'terna-static-v433';
+// v434 (14-dic-2026): assets/js/core/api.js y sorteo.html cambiaron (CORE_ASSETS) -- el respaldo por GET de las lecturas de admin solo se activa si el backend responde «OK»; una página HTML de error ya no lo activa (§PF759, H-012).
+const CACHE_NAME = 'terna-static-v434';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y
