@@ -448,8 +448,9 @@
 // v433 (13-dic-2026): torneos.html e index.html cambiaron (CORE_ASSETS) -- el ranking de victorias ya no se aplasta en celular y el «10.» del ranking del inicio cabe en su columna (§PF753).
 // v434 (14-dic-2026): assets/js/core/api.js y sorteo.html cambiaron (CORE_ASSETS) -- el respaldo por GET de las lecturas de admin solo se activa si el backend responde «OK»; una página HTML de error ya no lo activa (§PF759, H-012).
 // v435 (17-dic-2026): assets/js/core/api.js cambió (CORE_ASSETS) -- planificar o registrar torneos y sorteos y guardar un cambio de rango ya no se reenvían solos.
+// v437 (17-dic-2026): admin.html cambió (CORE_ASSETS) -- el atributo data-lunes-iso de las semanas recientes se escapa con esc() (H-036).
 // v436 (17-dic-2026): guerra.html cambió (CORE_ASSETS) -- la recarga automática ya no deja dos temporizadores al volver a la pestaña.
-const CACHE_NAME = 'terna-static-v436';
+const CACHE_NAME = 'terna-static-v437';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y
