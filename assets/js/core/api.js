@@ -573,14 +573,30 @@ function _marcarTokenEnviado(data, tokenEnviado){
 }
 
 
+/* Escrituras que agregan filas sin comprobar si ya existen (H-034): se mandan UNA sola vez. Si la respuesta no llega o no es JSON,
+ * el backend puede haber guardado igual, y reenviar duplicaría el registro. [→ Contexto_Base_Web.md §PF767] */
+const _ACCIONES_POST_SIN_REINTENTO = new Set([
+  'webAdminTorneoPlanificarGuardar', 'webAdminTorneoRegistrar',
+  'webAdminSorteoPlanificarGuardar', 'webAdminSorteoRegistrar',
+  'webCRListaGuardar'
+]);
+const _MENSAJE_GUARDADO_SIN_CONFIRMAR = 'No se pudo confirmar si se guardó. Revisa la lista antes de volver a enviarlo.';
+
 /** POST a una acción del portal (login / acciones de admin). */
 async function apiPost(accion, body){
   const url = `${WEBAPP_URL}?accion=${encodeURIComponent(accion)}`;
-  const data = await _fetchYParsear(url, {
-    method:'POST',
-    cache:'no-store',
-    body: JSON.stringify(body||{})
-  });
+  const unaSolaVez = _ACCIONES_POST_SIN_REINTENTO.has(accion);
+  let data;
+  try{
+    data = await _fetchYParsear(url, {
+      method:'POST',
+      cache:'no-store',
+      body: JSON.stringify(body||{})
+    }, false, unaSolaVez ? 1 : undefined);
+  }catch(err){
+    if (unaSolaVez) throw new Error(_MENSAJE_GUARDADO_SIN_CONFIRMAR, { cause: err });
+    throw err;
+  }
   // Solo si el cuerpo trae sessionToken (acciones de admin); webLogin no lo trae y no se marca.
   return (body && typeof body === 'object' && 'sessionToken' in body) ? _marcarTokenEnviado(data, body.sessionToken) : data;
 }

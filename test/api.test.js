@@ -693,3 +693,22 @@ test('apiPrepararLecturas(): con otros parámetros no usa la respuesta preparada
   api.ctx.apiPrepararLecturas([{ accion: 'webA' }, { accion: 'webB' }]);
   assert.equal((await api.ctx.apiGetAuth('webA', { id: '1' })).de, 'suelta');
 });
+
+// H-034 (§PF767): una escritura que agrega filas no se reenvía aunque la respuesta no sea JSON.
+test('apiPost(): las escrituras que agregan filas salen una sola vez y piden revisar antes de repetir', async () => {
+  const html = async () => ({ json: async () => JSON.parse('<!DOCTYPE html>') });
+  const { ctx, pedidos } = armarApi({ fetchPropio: html });
+  for (const accion of ['webAdminTorneoPlanificarGuardar', 'webAdminTorneoRegistrar', 'webAdminSorteoPlanificarGuardar', 'webAdminSorteoRegistrar', 'webCRListaGuardar']){
+    const antes = pedidos.length;
+    await assert.rejects(ctx.apiPost(accion, { sessionToken: 'S' }), /No se pudo confirmar si se guardó/);
+    assert.equal(pedidos.length - antes, 1, accion);
+  }
+});
+
+test('apiPost(): las demás acciones se siguen reintentando ante una respuesta que no es JSON', async () => {
+  const unaMala = async (url, opciones, n) => ({ json: async () => (n === 1 ? JSON.parse('<') : { ok: true }) });
+  const { ctx, pedidos } = armarApi({ fetchPropio: unaMala });
+  const res = await ctx.apiPost('webAdminGuardarGestion', { sessionToken: 'S' });
+  assert.equal(res.ok, true);
+  assert.equal(pedidos.length, 2);
+});

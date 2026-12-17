@@ -12,6 +12,10 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 **Los pendientes del frontend ya no se llevan aquí: están en `Pendientes.md` del repo `Backend`** (grupo C, «Solo falta probar en navegador o celular», y los de Apps Script que también tocan a `Web`). Al abrir uno nuevo se agrega allí con su `§PF`; al cerrarlo se borra de allí y se anota en su sección del contexto. La lista anterior de esta sección (93 entradas) sigue en git: `git show 3c35049:CHANGELOG.md`. `[→ Contexto_Base_Web.md §PF547]`
 
+## 17-dic-2026
+
+- **`assets/js/core/api.js` (`apiPost()`, `_ACCIONES_POST_SIN_REINTENTO`), `test/api.test.js` y `sw.js` v435:** planificar o registrar un torneo o un sorteo y guardar un cambio de rango se envían una sola vez; si no llega la confirmación, se pide revisar la lista antes de repetir (`§PF767`).
+
 ## 14-dic-2026
 
 - **`assets/js/core/api.js` (`_fetchYParsearInterno()`, `_leerConSesionPorPost()`), `sorteo.html` (`leerAdminPorPost()`), `test/api.test.js`, `test/sorteo-lectura-post.test.js` y `sw.js` v434:** el respaldo por GET de las lecturas de admin solo se activa si el backend responde el texto «OK» (backend sin `webLeer`); una página HTML de error ya no lo activa para toda la página ni pone el `sessionToken` en la URL (§PF759, H-012).
