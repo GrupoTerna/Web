@@ -15,6 +15,7 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 ## 17-dic-2026
 
 - **`assets/js/core/api.js` (`apiPost()`, `_ACCIONES_POST_SIN_REINTENTO`), `test/api.test.js` y `sw.js` v435:** planificar o registrar un torneo o un sorteo y guardar un cambio de rango se envían una sola vez; si no llega la confirmación, se pide revisar la lista antes de repetir (`§PF767`).
+- **`guerra.html` (recarga automática), `test/guerra-recarga-automatica.test.js` y `sw.js` v436:** abrir la página en segundo plano y volver a ella ya no deja dos temporizadores pidiendo datos (`§PF768`).
 
 ## 14-dic-2026
 
