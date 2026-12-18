@@ -4,11 +4,11 @@
 
 | Dato | Valor |
 |---|---|
-| Archivo | [`mensajes.html`](../../mensajes.html) (41 KB, con su JavaScript dentro) |
+| Archivo | [`mensajes.html`](../../mensajes.html) (42 KB, con su JavaScript dentro) |
 | Título | Mensajes — Familia Terna |
 | ¿La indexan los buscadores? | No: `robots.txt` pide que no (`Disallow: /mensajes.html`) |
 | Endpoints del backend | 3 |
-| Última entrada del CHANGELOG | 19-nov-2026 (14 entradas con esta página) |
+| Última entrada del CHANGELOG | 18-dic-2026 (15 entradas con esta página) |
 
 ## Qué hay en la página, sección por sección
 
@@ -100,6 +100,7 @@ Todos tienen su `accion === '…'` en el backend.
 Pruebas de `test/` que nombran esta página (se corren con `npm test`):
 
 - [`test/clanes-por-tag-6c.test.js`](../../test/clanes-por-tag-6c.test.js)
+- [`test/mensajes-doc-original-limpio.test.js`](../../test/mensajes-doc-original-limpio.test.js)
 - [`test/movil-sin-desborde-revision.test.js`](../../test/movil-sin-desborde-revision.test.js)
 - [`test/nav-permisos-dom.test.js`](../../test/nav-permisos-dom.test.js)
 - [`test/noticias-pagina-dom.test.js`](../../test/noticias-pagina-dom.test.js)

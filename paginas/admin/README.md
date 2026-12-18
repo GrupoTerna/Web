@@ -8,7 +8,7 @@
 | Título | Admin — Familia Terna |
 | ¿La indexan los buscadores? | No: `robots.txt` pide que no (`Disallow: /admin.html`) |
 | Endpoints del backend | 50 |
-| Última entrada del CHANGELOG | 17-dic-2026 (210 entradas con esta página) |
+| Última entrada del CHANGELOG | 17-dic-2026 (211 entradas con esta página) |
 
 ## Qué hay en la página, sección por sección
 

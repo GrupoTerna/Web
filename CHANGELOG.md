@@ -12,6 +12,11 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 **Los pendientes del frontend ya no se llevan aquí: están en `Pendientes.md` del repo `Backend`** (grupo C, «Solo falta probar en navegador o celular», y los de Apps Script que también tocan a `Web`). Al abrir uno nuevo se agrega allí con su `§PF`; al cerrarlo se borra de allí y se anota en su sección del contexto. La lista anterior de esta sección (93 entradas) sigue en git: `git show 3c35049:CHANGELOG.md`. `[→ Contexto_Base_Web.md §PF547]`
 
+## 18-dic-2026
+
+- **`.github/workflows/ci.yml`:** el CI ejecuta también `npm run check-changelog`, que comprueba el orden fecha > archivo A-Z de este archivo (`§PF771`, H-038).
+- **`mensajes.html` (`limpiarHtmlDocOriginal()`), `test/mensajes-doc-original-limpio.test.js` y `sw.js` v438:** el HTML del Doc original que muestra «Ver original» se limpia antes de ponerlo en la página: sin `iframe`, `object`, `embed`, `form`, `svg`, atributos `on…` ni enlaces `javascript:` o `data:` (`§PF771`, H-037).
+
 ## 17-dic-2026
 
 - **`admin.html` (`pintarSemanasSelector`, atributo `data-lunes-iso`), `test/admin-semanas-recientes-escapa-lunes.test.js` y `sw.js` v437:** la fecha de lunes de cada semana reciente se escapa antes de ir al atributo, igual que el resto de los datos del backend (`§PF769`, H-036).

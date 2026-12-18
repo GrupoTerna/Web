@@ -259,6 +259,25 @@
 <script src="assets/js/features/timeline-svg.js"></script>
 <script src="assets/common.js"></script>
 <script>
+/* §PF771 (H-037): el HTML del Doc original (webAdminContenidoDocHtml) se limpia antes de ponerlo en la página. El backend solo le quita <script>;
+   aquí se quitan además los elementos que cargan o ejecutan cosas (iframe, object, embed, link, meta, base, form, svg y math), los atributos on…
+   y los enlaces o fuentes que no sean http, https, mailto o tel (las imágenes aceptan además data:image). Se conservan los estilos en línea y <style>, que usa el Doc. */
+function limpiarHtmlDocOriginal(html){
+  const doc = new DOMParser().parseFromString('<!doctype html><body>' + String(html || ''), 'text/html');
+  doc.body.querySelectorAll('script,iframe,object,embed,link,meta,base,form,svg,math,frame,frameset,applet').forEach(function(n){ n.remove(); });
+  doc.body.querySelectorAll('*').forEach(function(n){
+    Array.from(n.attributes).forEach(function(a){
+      const nombre = a.name.toLowerCase();
+      if(nombre.indexOf('on') === 0){ n.removeAttribute(a.name); return; }
+      if(nombre === 'href' || nombre === 'src' || nombre === 'xlink:href' || nombre === 'action' || nombre === 'formaction' || nombre === 'srcset'){
+        const v = a.value.replace(/[\u0000-\u0020]/g, '').toLowerCase();
+        const ok = /^(https?:|mailto:|tel:|#)/.test(v) || (nombre === 'src' && n.tagName === 'IMG' && /^data:image\/(png|jpe?g|gif|webp);/.test(v)) || !/^[a-z][a-z0-9+.-]*:/.test(v);
+        if(!ok || nombre === 'srcset') n.removeAttribute(a.name);
+      }
+    });
+  });
+  return doc.body.innerHTML;
+}
 const SESSION_KEY = 'terna_admin_token';
 const SESSION_ADMIN_KEY = 'terna_admin_info';
 
@@ -667,7 +686,7 @@ function _activarAccionesContenido(root, opciones){
       // no está mostrando el original, no pisar lo que haya ahora.
       if(!item.classList.contains('viendo-original')) return;
       pdfWrap.innerHTML = data.ok
-        ? `<div class="doc-original">${data.html}</div>`
+        ? `<div class="doc-original">${limpiarHtmlDocOriginal(data.html)}</div>`
         : `<div class="msg msg-error">${esc(data.error)}</div>`;
     }catch(err){
       if(item.classList.contains('viendo-original')){

@@ -17,7 +17,7 @@ Cada página es un `.html` de la raíz con su JavaScript dentro; no hay paso de 
 | `directorio.html` | Directorio — Familia Terna | 252 KB | 9 | 5 | [`paginas/directorio/`](paginas/directorio/README.md) |
 | `guerra.html` | Guerra en Vivo — Familia Terna | 195 KB | 12 | 4 | [`paginas/guerra/`](paginas/guerra/README.md) |
 | `index.html` | Familia Terna — Comunidad Clash Royale | 83 KB | 5 | 2 | [`paginas/index/`](paginas/index/README.md) |
-| `mensajes.html` | Mensajes — Familia Terna | 41 KB | 3 | 0 | [`paginas/mensajes/`](paginas/mensajes/README.md) |
+| `mensajes.html` | Mensajes — Familia Terna | 42 KB | 3 | 0 | [`paginas/mensajes/`](paginas/mensajes/README.md) |
 | `noticias.html` | Noticias — Familia Terna | 42 KB | 2 | 0 | [`paginas/noticias/`](paginas/noticias/README.md) |
 | `perfil.html` | Perfil de jugador — Familia Terna | 536 KB | 10 | 2 | [`paginas/perfil/`](paginas/perfil/README.md) |
 | `permisos.html` | Permisos — Familia Terna | 47 KB | 5 | 0 | [`paginas/permisos/`](paginas/permisos/README.md) |
