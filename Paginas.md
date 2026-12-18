@@ -1,6 +1,6 @@
 # Páginas del sitio
 
-> **Generado, no se edita a mano.** Para regenerarlo: `node scripts/generar-paginas.js` (con el repo `Backend` clonado al lado, cruza también los endpoints). Última generación: 3-dic-2026 (Lima).
+> **Generado, no se edita a mano.** Para regenerarlo: `node scripts/generar-paginas.js` (con el repo `Backend` clonado al lado, cruza también los endpoints). Última generación: 18-dic-2026 (Lima).
 
 Cada página es un `.html` de la raíz con su JavaScript dentro; no hay paso de compilación. El detalle de cómo funciona cada una está en [`Contexto_Base_Web.md`](https://github.com/GrupoTerna/Backend/blob/main/Contexto_Base_Web.md) (repo `Backend`) y su historial en [`CHANGELOG.md`](CHANGELOG.md). **Cada página tiene además su propio README en `paginas/<página>/README.md`** (enlazado en la tabla).
 
@@ -11,18 +11,18 @@ Cada página es un `.html` de la raíz con su JavaScript dentro; no hay paso de 
 | Página | Título | Tamaño | Endpoints | Scripts propios | README |
 |---|---|---|---|---|---|
 | `404.html` | Página no encontrada — Familia Terna | 6 KB | 0 | 0 | [`paginas/404/`](paginas/404/README.md) |
-| `admin.html` | Admin — Familia Terna | 553 KB | 45 | 0 | [`paginas/admin/`](paginas/admin/README.md) |
+| `admin.html` | Admin — Familia Terna | 598 KB | 50 | 0 | [`paginas/admin/`](paginas/admin/README.md) |
 | `clan.html` | Clan — Familia Terna | 58 KB | 4 | 4 | [`paginas/clan/`](paginas/clan/README.md) |
 | `comunidad.html` | Comunidad — Familia Terna | 30 KB | 1 | 0 | [`paginas/comunidad/`](paginas/comunidad/README.md) |
-| `directorio.html` | Directorio — Familia Terna | 243 KB | 9 | 5 | [`paginas/directorio/`](paginas/directorio/README.md) |
-| `guerra.html` | Guerra en Vivo — Familia Terna | 193 KB | 12 | 4 | [`paginas/guerra/`](paginas/guerra/README.md) |
+| `directorio.html` | Directorio — Familia Terna | 252 KB | 9 | 5 | [`paginas/directorio/`](paginas/directorio/README.md) |
+| `guerra.html` | Guerra en Vivo — Familia Terna | 195 KB | 12 | 4 | [`paginas/guerra/`](paginas/guerra/README.md) |
 | `index.html` | Familia Terna — Comunidad Clash Royale | 83 KB | 5 | 2 | [`paginas/index/`](paginas/index/README.md) |
 | `mensajes.html` | Mensajes — Familia Terna | 41 KB | 3 | 0 | [`paginas/mensajes/`](paginas/mensajes/README.md) |
-| `noticias.html` | Noticias — Familia Terna | 41 KB | 2 | 0 | [`paginas/noticias/`](paginas/noticias/README.md) |
+| `noticias.html` | Noticias — Familia Terna | 42 KB | 2 | 0 | [`paginas/noticias/`](paginas/noticias/README.md) |
 | `perfil.html` | Perfil de jugador — Familia Terna | 536 KB | 10 | 2 | [`paginas/perfil/`](paginas/perfil/README.md) |
-| `permisos.html` | Permisos — Familia Terna | 46 KB | 5 | 0 | [`paginas/permisos/`](paginas/permisos/README.md) |
-| `sorteo.html` | Ruleta de Sorteo — Familia Terna | 109 KB | 0 | 0 | [`paginas/sorteo/`](paginas/sorteo/README.md) |
-| `torneos.html` | Torneos — Familia Terna | 41 KB | 2 | 1 | [`paginas/torneos/`](paginas/torneos/README.md) |
+| `permisos.html` | Permisos — Familia Terna | 47 KB | 5 | 0 | [`paginas/permisos/`](paginas/permisos/README.md) |
+| `sorteo.html` | Ruleta de Sorteo — Familia Terna | 112 KB | 3 | 0 | [`paginas/sorteo/`](paginas/sorteo/README.md) |
+| `torneos.html` | Torneos — Familia Terna | 42 KB | 2 | 1 | [`paginas/torneos/`](paginas/torneos/README.md) |
 
 ## Una sección por página
 
@@ -38,8 +38,8 @@ Cada página es un `.html` de la raíz con su JavaScript dentro; no hay paso de 
 
 - **Título:** Admin — Familia Terna.
 - **Scripts propios:** ninguno (solo los compartidos).
-- **Secciones (38):** Panel de administración · Resto de #panelSec (lo que queda fuera de los apartados siguientes) · Panel de administración · Tus cuentas · Cuentas a tu cargo · Buscar miembro · Registrar miembro nuevo · Bloque sin título fijo · Datos de gestión · Bloque #infiltradoPanel (su título lo arma el JavaScript) · Bloque #vetarMiembroBox (su título lo arma el JavaScript) · Buscar clan · Bloque sin título fijo · Bloque #clanInfiltradoPanel (su título lo arma el JavaScript) · Bloque #clanVetarBox (su título lo arma el JavaScript) · Clanes externos · Torneos · Torneo vigente · Requisitos para participar en torneos · Ataques mínimos por semana por clan · Ataques a barcos permitidos por semana · Otros criterios · Ganadores del torneo más reciente · Sorteos · Sorteo vigente · Requisitos para participar en sorteos · Ataques mínimos por semana por clan · Ataques a barcos permitidos por semana · Torneos jugados mínimos por clan · Delta · Otros criterios · 🎡 Ruleta de sorteos · Cambio de rango · Cambio de rango vigente · Otros criterios · Otros criterios · Editar autor de ascenso · ventana: Bloque #ceVetoFondo (su título lo arma el JavaScript). El detalle de cada una está en su README.
-- **Endpoints del backend** (45): `webAdminAscensosEditables`, `webAdminBarcosAnterior`, `webAdminBuscarClan`, `webAdminBuscarInfiltrado`, `webAdminBuscarMiembro`, `webAdminBuscarMiembroSugerencias`, `webAdminClanesExternos`, `webAdminClanesFamilia`, `webAdminCuentasDeNomMulti`, `webAdminEditarAutorAscenso`, `webAdminGanadoresTorneoDetalle`, `webAdminGuardarGestion`, `webAdminListaMiembrosClan`, `webAdminMarcarVistoEnGrupo`, `webAdminMisPermisos`, `webAdminNomMultisAdmins`, `webAdminNomMultisExistentes`, `webAdminRegistrarNuevo`, `webAdminRequisitosClanes`, `webAdminRequisitosClanesSorteo`, `webAdminSemanasDeTemporada`, `webAdminSemanasRecientes`, `webAdminSorteoModificar`, `webAdminSorteoPlanificarGuardar`, `webAdminSorteoRegistrar`, `webAdminSorteosHoy`, `webAdminTorneoModificar`, `webAdminTorneoPlanificarGuardar`, `webAdminTorneoRegistrar`, `webAdminTorneoResolucionGuardar`, `webAdminTorneosHoy`, `webAdminUltimoRegistro`, `webAdminVetar`, `webAdminVetarClan`, `webAdminVigenteGuardar`, `webAdminVigenteListar`, `webCRHistorialJugador`, `webCRListaFilaPorId`, `webCRListaGenerarPropuestas`, `webCRListaGuardar`, `webCRListaListar`, `webCRListaPropuestas`, `webCRListaVerificarYMarcar`, `webLogin`, `webMisCuentas`.
+- **Secciones (43):** Panel de administración · Resto de #panelSec (lo que queda fuera de los apartados siguientes) · Panel de administración · Tus cuentas · Cuentas a tu cargo · Buscar miembro · Registrar miembro nuevo · Bloque sin título fijo · Datos de gestión · Bloque #infiltradoPanel (su título lo arma el JavaScript) · Bloque #vetarMiembroBox (su título lo arma el JavaScript) · Buscar clan · Bloque sin título fijo · Bloque #clanInfiltradoPanel (su título lo arma el JavaScript) · Bloque #clanVetarBox (su título lo arma el JavaScript) · Clanes externos · Jugadores vigilados · Vigilar a otro jugador · Faltas · Permisos: no pedir celular · Agregar permiso · Torneos · Torneo vigente · Requisitos para participar en torneos · Ataques mínimos por semana por clan · Ataques a barcos permitidos por semana · Otros criterios · Ganadores del torneo más reciente · Sorteos · Sorteo vigente · Requisitos para participar en sorteos · Ataques mínimos por semana por clan · Ataques a barcos permitidos por semana · Torneos jugados mínimos por clan · Delta · Otros criterios · 🎡 Ruleta de sorteos · Cambio de rango · Cambio de rango vigente · Otros criterios · Otros criterios · Editar autor de ascenso · ventana: Bloque #ceVetoFondo (su título lo arma el JavaScript). El detalle de cada una está en su README.
+- **Endpoints del backend** (50): `webAdminAscensosEditables`, `webAdminBarcosAnterior`, `webAdminBuscarClan`, `webAdminBuscarInfiltrado`, `webAdminBuscarMiembro`, `webAdminBuscarMiembroSugerencias`, `webAdminClanesExternos`, `webAdminClanesFamilia`, `webAdminCuentasDeNomMulti`, `webAdminEditarAutorAscenso`, `webAdminFaltas`, `webAdminFaltasDecidir`, `webAdminGanadoresTorneoDetalle`, `webAdminGuardarGestion`, `webAdminListaMiembrosClan`, `webAdminMarcarVistoEnGrupo`, `webAdminMisPermisos`, `webAdminNomMultisAdmins`, `webAdminNomMultisExistentes`, `webAdminRegistrarNuevo`, `webAdminRequisitosClanes`, `webAdminRequisitosClanesSorteo`, `webAdminSemanasDeTemporada`, `webAdminSemanasRecientes`, `webAdminSorteoModificar`, `webAdminSorteoPlanificarGuardar`, `webAdminSorteoRegistrar`, `webAdminSorteosHoy`, `webAdminTorneoModificar`, `webAdminTorneoPlanificarGuardar`, `webAdminTorneoRegistrar`, `webAdminTorneoResolucionGuardar`, `webAdminTorneosHoy`, `webAdminUltimoRegistro`, `webAdminVetar`, `webAdminVetarClan`, `webAdminVigenteGuardar`, `webAdminVigenteListar`, `webAdminVigiladoActualizar`, `webAdminVigiladoAgregar`, `webAdminVigilados`, `webCRHistorialJugador`, `webCRListaFilaPorId`, `webCRListaGenerarPropuestas`, `webCRListaGuardar`, `webCRListaListar`, `webCRListaPropuestas`, `webCRListaVerificarYMarcar`, `webLogin`, `webMisCuentas`.
 
 ### `clan.html`
 
@@ -116,7 +116,7 @@ Cada página es un `.html` de la raíz con su JavaScript dentro; no hay paso de 
 - **Descripción (meta):** Ruleta de sorteo en vivo de la Familia Terna — herramienta interna para administradores.
 - **Scripts propios:** ninguno (solo los compartidos).
 - **Secciones (1):** Ganadores de hoy 0. El detalle de cada una está en su README.
-- **Endpoints del backend:** ninguno en el HTML.
+- **Endpoints del backend** (3): `webAdminBuscarMiembroSugerencias`, `webAdminVigenteListar`, `webSorteoCalificados`.
 
 ### `torneos.html`
 

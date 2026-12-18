@@ -1,6 +1,6 @@
 # `index.html` — Familia Terna — Comunidad Clash Royale
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 3-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 18-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 Portal de la Familia Terna: 4 clanes de Clash Royale. Consulta el directorio, tu progreso hacia ascensos y torneos, y el estado de guerra en vivo.
 
@@ -10,7 +10,7 @@ Portal de la Familia Terna: 4 clanes de Clash Royale. Consulta el directorio, tu
 | Título | Familia Terna — Comunidad Clash Royale |
 | ¿La indexan los buscadores? | Sí, no está excluida en `robots.txt` |
 | Endpoints del backend | 5 |
-| Última entrada del CHANGELOG | 19-nov-2026 (44 entradas con esta página) |
+| Última entrada del CHANGELOG | 13-dic-2026 (46 entradas con esta página) |
 
 ## Qué hay en la página, sección por sección
 
@@ -132,6 +132,8 @@ Pruebas de `test/` que nombran esta página (se corren con `npm test`):
 - [`test/inactivos-dom.test.js`](../../test/inactivos-dom.test.js)
 - [`test/index-clan-estatico.test.js`](../../test/index-clan-estatico.test.js)
 - [`test/nav-escape-dom.test.js`](../../test/nav-escape-dom.test.js)
+- [`test/sw-cache-tope.test.js`](../../test/sw-cache-tope.test.js)
+- [`test/torneos-index-celular.test.js`](../../test/torneos-index-celular.test.js)
 
 ## Dónde está el detalle
 

@@ -1,16 +1,16 @@
 # `directorio.html` — Directorio
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 3-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 18-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 Los 4 clanes de la Familia Terna: estadísticas en vivo, directorio completo y busca tu progreso hacia el siguiente ascenso.
 
 | Dato | Valor |
 |---|---|
-| Archivo | [`directorio.html`](../../directorio.html) (243 KB, con su JavaScript dentro) |
+| Archivo | [`directorio.html`](../../directorio.html) (252 KB, con su JavaScript dentro) |
 | Título | Directorio — Familia Terna |
 | ¿La indexan los buscadores? | Sí, no está excluida en `robots.txt` |
 | Endpoints del backend | 9 |
-| Última entrada del CHANGELOG | 02-dic-2026 (97 entradas con esta página) |
+| Última entrada del CHANGELOG | 11-dic-2026 (104 entradas con esta página) |
 
 ## Qué hay en la página, sección por sección
 
@@ -70,7 +70,7 @@ Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títu
 - Etiqueta sobre el título: «Directorio en movimiento».
 - Texto de apoyo: «Los miembros más nuevos de cada clan, ordenados por clan y luego por nombre.».
 - Botones: «🔄 Actualizar», «📊 Mostrar gráficas».
-- Zonas que llena el JavaScript al cargar: `ingClanPills`, `nuevosCount`, `ingActualizarEstado`, `ingresosLetraFilter`, `nuevoGrid`, `ingresosChartsWrap`.
+- Zonas que llena el JavaScript al cargar: `ingClanPills`, `nuevosCount`, `ingActualizarEstado`, `ingresosLetraFilter`, `ingresosChartsWrap`.
 - Lo arma o actualiza el JavaScript: `renderNuevoGrid()`, `aplicarFiltroLetraIngresos()`, `actualizarPillsIngresos()`, `reordenarTarjetasIngresos()`, `aplicarFiltroIngresos()`, `inicializarToggleGraficasIngresos()` y 44 más.
   - Botones que dibuja: «Todos», «🛡️ Ocultar admins …», «📱 Ocultar con número …», «⚔️ Ocultar sin pendientes …», «Quitar filtro».
   - Campos que dibuja: «Valor», «Ver solo series con todos sus valores … que».
@@ -119,11 +119,14 @@ Pruebas de `test/` que nombran esta página (se corren con `npm test`):
 - [`test/directorio-clan-por-tag-dom.test.js`](../../test/directorio-clan-por-tag-dom.test.js)
 - [`test/directorio-estatico.test.js`](../../test/directorio-estatico.test.js)
 - [`test/directorio-filtro-accesibilidad-dom.test.js`](../../test/directorio-filtro-accesibilidad-dom.test.js)
+- [`test/directorio-ingreso-reingreso-dom.test.js`](../../test/directorio-ingreso-reingreso-dom.test.js)
 - [`test/directorio-ingreso-vetar-dom.test.js`](../../test/directorio-ingreso-vetar-dom.test.js)
 - [`test/directorio-ingreso-wsp-dom.test.js`](../../test/directorio-ingreso-wsp-dom.test.js)
+- [`test/directorio-ingresos-cargando.test.js`](../../test/directorio-ingresos-cargando.test.js)
 - [`test/directorio-ingresos-clan-query-dom.test.js`](../../test/directorio-ingresos-clan-query-dom.test.js)
 - [`test/directorio-ingresos-guerra-congelada-dom.test.js`](../../test/directorio-ingresos-guerra-congelada-dom.test.js)
 - [`test/directorio-ingresos-orden-dom.test.js`](../../test/directorio-ingresos-orden-dom.test.js)
+- [`test/directorio-ingresos-reorden-minimo-dom.test.js`](../../test/directorio-ingresos-reorden-minimo-dom.test.js)
 - [`test/directorio-ingresos-sin-dato-une-puntos.test.js`](../../test/directorio-ingresos-sin-dato-une-puntos.test.js)
 - [`test/directorio-ocultar-admins-dom.test.js`](../../test/directorio-ocultar-admins-dom.test.js)
 - [`test/directorio-ocultar-clan-dom.test.js`](../../test/directorio-ocultar-clan-dom.test.js)

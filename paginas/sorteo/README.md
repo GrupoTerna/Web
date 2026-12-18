@@ -1,16 +1,16 @@
 # `sorteo.html` — Ruleta de Sorteo
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 3-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 18-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 Ruleta de sorteo en vivo de la Familia Terna — herramienta interna para administradores.
 
 | Dato | Valor |
 |---|---|
-| Archivo | [`sorteo.html`](../../sorteo.html) (109 KB, con su JavaScript dentro) |
+| Archivo | [`sorteo.html`](../../sorteo.html) (112 KB, con su JavaScript dentro) |
 | Título | Ruleta de Sorteo — Familia Terna |
 | ¿La indexan los buscadores? | No: `robots.txt` pide que no (`Disallow: /sorteo.html`) |
-| Endpoints del backend | 0 |
-| Última entrada del CHANGELOG | 06-nov-2026 (44 entradas con esta página) |
+| Endpoints del backend | 3 |
+| Última entrada del CHANGELOG | 14-dic-2026 (49 entradas con esta página) |
 
 ## Qué hay en la página, sección por sección
 
@@ -35,16 +35,25 @@ Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títu
 
 ## Endpoints del backend
 
-Ninguno en el HTML: esta página no llama al Web App de Apps Script con un nombre de acción propio (puede leer los JSON estáticos o los scripts compartidos).
+Nombres de acción que el HTML manda al Web App (`Base/src/38_Web_Endpoints.gs` del repo `Backend`):
+
+- `webAdminBuscarMiembroSugerencias`
+- `webAdminVigenteListar`
+- `webSorteoCalificados`
+
+Todos tienen su `accion === '…'` en el backend.
 
 ## Pruebas
 
 Pruebas de `test/` que nombran esta página (se corren con `npm test`):
 
 - [`test/clanes-por-tag-6c.test.js`](../../test/clanes-por-tag-6c.test.js)
+- [`test/nombres-largos-celular.test.js`](../../test/nombres-largos-celular.test.js)
 - [`test/sorteo-accesibilidad.test.js`](../../test/sorteo-accesibilidad.test.js)
 - [`test/sorteo-exportar-drive.test.js`](../../test/sorteo-exportar-drive.test.js)
 - [`test/sorteo-hora-acta.test.js`](../../test/sorteo-hora-acta.test.js)
+- [`test/sorteo-jugadores-por-tag.test.js`](../../test/sorteo-jugadores-por-tag.test.js)
+- [`test/sorteo-lectura-post.test.js`](../../test/sorteo-lectura-post.test.js)
 - [`test/sorteo-participantes-manuales.test.js`](../../test/sorteo-participantes-manuales.test.js)
 - [`test/sorteo-premios-extra-dom.test.js`](../../test/sorteo-premios-extra-dom.test.js)
 

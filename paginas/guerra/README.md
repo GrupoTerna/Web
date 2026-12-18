@@ -1,16 +1,16 @@
 # `guerra.html` — Guerra en Vivo
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 3-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 18-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 Estado en vivo de la guerra de clanes de la Familia Terna: puntos, ataques restantes y ranking de los 4 clanes actualizados en tiempo real.
 
 | Dato | Valor |
 |---|---|
-| Archivo | [`guerra.html`](../../guerra.html) (193 KB, con su JavaScript dentro) |
+| Archivo | [`guerra.html`](../../guerra.html) (195 KB, con su JavaScript dentro) |
 | Título | Guerra en Vivo — Familia Terna |
 | ¿La indexan los buscadores? | Sí, no está excluida en `robots.txt` |
 | Endpoints del backend | 12 |
-| Última entrada del CHANGELOG | 01-dic-2026 (142 entradas con esta página) |
+| Última entrada del CHANGELOG | 17-dic-2026 (153 entradas con esta página) |
 
 ## Qué hay en la página, sección por sección
 
@@ -79,11 +79,11 @@ Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títu
 ### 8. 🗓️ Valores semanales (`#controlTemporadaSection`)
 
 - Puntos que enumera: «Completo: todas sus semanas ya cerradas en verde (16 ataques, menos 4 por cada día opcion…», «Incompleto: alguna semana cerrada por debajo de eso, es decir, con algún día obligatorio…», «Esta tabla solo trae el total de cada semana, así que no dice qué día falló; para eso mir…», «La semana en curso con ataques pendientes y las semanas en que no estuvo en el clan no cu…».
-- Botones: «📄 PDF», «Todos», «Completos», «Incompletos», «Solo con 0 ataques».
+- Botones: «Todos», «Completos», «Incompletos», «Solo con 0 ataques».
 - Filtro «Año de los valores semanales» (lo llena el JavaScript).
 - Filtro «Temporada de los valores semanales» (lo llena el JavaScript).
 - Zonas que llena el JavaScript al cargar: `controlTemporadaBuscador`, `controlTemporadaClanTabs`, `controlTemporadaLetraFilter`, `controlTemporadaWrap`.
-- Lo arma o actualiza el JavaScript: `pintarSelectoresControlTemporada()`, `actualizarBotonSoloCero()`, `actualizarPastillasAtaques()`, `registrarPdfTemporada()`, `_selectoresTemporadaConDatos()`, `atqFiltroDeGridId()` y 2 más.
+- Lo arma o actualiza el JavaScript: `pintarSelectoresControlTemporada()`, `actualizarBotonSoloCero()`, `actualizarPastillasAtaques()`, `_selectoresTemporadaConDatos()`, `atqFiltroDeGridId()`, `_temporadaSemanalConDatos()` y 1 más.
 
 ### 9. 📜 Log de Guerra (Histórico) (`#guerraLogSection`)
 
@@ -128,12 +128,15 @@ Pruebas de `test/` que nombran esta página (se corren con `npm test`):
 - [`test/buscador-tablas-guerra.test.js`](../../test/buscador-tablas-guerra.test.js)
 - [`test/generar-paginas.test.js`](../../test/generar-paginas.test.js)
 - [`test/guerra-clan-preseleccionado-dom.test.js`](../../test/guerra-clan-preseleccionado-dom.test.js)
+- [`test/guerra-colores-semanales.test.js`](../../test/guerra-colores-semanales.test.js)
 - [`test/guerra-columna-hoy-dom.test.js`](../../test/guerra-columna-hoy-dom.test.js)
 - [`test/guerra-cupos-desglose.test.js`](../../test/guerra-cupos-desglose.test.js)
 - [`test/guerra-dashboard-dom.test.js`](../../test/guerra-dashboard-dom.test.js)
 - [`test/guerra-estatico.test.js`](../../test/guerra-estatico.test.js)
+- [`test/guerra-export-nombre-dom.test.js`](../../test/guerra-export-nombre-dom.test.js)
 - [`test/guerra-filtro-accesibilidad-dom.test.js`](../../test/guerra-filtro-accesibilidad-dom.test.js)
 - [`test/guerra-historial-valores-diarios.test.js`](../../test/guerra-historial-valores-diarios.test.js)
+- [`test/guerra-inactivos-opc-dom.test.js`](../../test/guerra-inactivos-opc-dom.test.js)
 - [`test/guerra-log-aspecto-historial.test.js`](../../test/guerra-log-aspecto-historial.test.js)
 - [`test/guerra-mensajes-frescos-dom.test.js`](../../test/guerra-mensajes-frescos-dom.test.js)
 - [`test/guerra-participacion-wsp-dom.test.js`](../../test/guerra-participacion-wsp-dom.test.js)
@@ -141,6 +144,8 @@ Pruebas de `test/` que nombran esta página (se corren con `npm test`):
 - [`test/guerra-pastillas-ataques-dom.test.js`](../../test/guerra-pastillas-ataques-dom.test.js)
 - [`test/guerra-pestanas-dias-estrechas.test.js`](../../test/guerra-pestanas-dias-estrechas.test.js)
 - [`test/guerra-pronostico-fama-dia-dom.test.js`](../../test/guerra-pronostico-fama-dia-dom.test.js)
+- [`test/guerra-recarga-automatica.test.js`](../../test/guerra-recarga-automatica.test.js)
+- [`test/guerra-subtitulo-dia-guerra.test.js`](../../test/guerra-subtitulo-dia-guerra.test.js)
 - [`test/guerra-valores-dia-tarjetas.test.js`](../../test/guerra-valores-dia-tarjetas.test.js)
 - [`test/mini-historial-wsp.test.js`](../../test/mini-historial-wsp.test.js)
 - [`test/movil-sin-desborde-revision.test.js`](../../test/movil-sin-desborde-revision.test.js)

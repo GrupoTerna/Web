@@ -1,20 +1,20 @@
 # `admin.html` — Admin
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 3-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 18-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 | Dato | Valor |
 |---|---|
-| Archivo | [`admin.html`](../../admin.html) (553 KB, con su JavaScript dentro) |
+| Archivo | [`admin.html`](../../admin.html) (598 KB, con su JavaScript dentro) |
 | Título | Admin — Familia Terna |
 | ¿La indexan los buscadores? | No: `robots.txt` pide que no (`Disallow: /admin.html`) |
-| Endpoints del backend | 45 |
-| Última entrada del CHANGELOG | 24-nov-2026 (182 entradas con esta página) |
+| Endpoints del backend | 50 |
+| Última entrada del CHANGELOG | 17-dic-2026 (210 entradas con esta página) |
 
 ## Qué hay en la página, sección por sección
 
 Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títulos, textos, botones, filtros, campos, listas) y el JavaScript de la página y de sus scripts propios da lo que se dibuja al cargar los datos (columnas de tabla, títulos, botones y los endpoints que pide cada grupo de funciones). **Lo que dibuja el JavaScript sale de leer los textos de sus funciones, así que puede quedar incompleto** (textos armados con piezas sueltas, nombres que vienen de la hoja); ante la duda, el código manda.
 
-- Datos que pide la página y reparte entre varias secciones: `webAdminMisPermisos`, `webAdminBuscarMiembroSugerencias`, `webAdminBuscarMiembro`, `webAdminSemanasRecientes`, `webAdminClanesFamilia`, `webAdminBarcosAnterior`, `webAdminCuentasDeNomMulti`, `webAdminSemanasDeTemporada`, `webCRHistorialJugador`, `webAdminMarcarVistoEnGrupo`.
+- Datos que pide la página y reparte entre varias secciones: `webAdminMisPermisos`, `webAdminSemanasRecientes`, `webAdminClanesFamilia`, `webAdminBuscarMiembroSugerencias`, `webAdminBuscarMiembro`, `webAdminVigiladoActualizar`, `webAdminBarcosAnterior`, `webAdminCuentasDeNomMulti`, `webAdminSemanasDeTemporada`, `webCRHistorialJugador`, `webAdminMarcarVistoEnGrupo`.
 - Funciones que arman varias secciones a la vez: `mostrarPanel()`, `aplicarVisibilidadPorFunciones()`, `buscarMiembro()`, `reiniciarFichaClan()`.
 
 ### 1. Panel de administración (`#loginSec`)
@@ -59,8 +59,8 @@ Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títu
 - Filtro «¿Quién organizó esta corrida?»: «Yo (el admin de esta sesión)», «Ninguna de las anteriores».
 - Campos: «Link del torneo», «Fecha», «tFecha (date)», «Hora», «Minutos», «tHora (time)», «Nombre de quien organizó el torneo», «Link del torneo a modificar», «Nueva fecha», «tFechaMod (date)» y 17 más.
 - Enlaces: «‹ Cambiar».
-- Zonas que llena el JavaScript al cargar: `clanSec`, `tCuentaOrgInfo`, `semanasSelectorReg`, `tAutorSoloLecturaModTexto`, `tCuentaOrgInfoMod`, `semanasSelectorMod`, `premiosEditorMod`, `tCuentaOrgInfoPlan`, `semanasSelectorPlan`, `premiosEditor`, `requisitosTorneoBox`, `torneoPrincipalElegidoMsg`, `registrarTorneoMsg`, `modificarTorneoMsg` y 21 más.
-- Lo arma o actualiza el JavaScript: `mostrarLogin()`, `renderMiembro()`, `buscarClan()`, `_ceEnlaceClanInterno()`, `abrirClanEnBuscar()`, `repintarSelectoresSemanas()` y 96 más.
+- Zonas que llena el JavaScript al cargar: `clanSec`, `cardVigilados`, `cardCelulares`, `tCuentaOrgInfo`, `semanasSelectorReg`, `tAutorSoloLecturaModTexto`, `tCuentaOrgInfoMod`, `semanasSelectorMod`, `premiosEditorMod`, `tCuentaOrgInfoPlan`, `semanasSelectorPlan`, `premiosEditor`, `requisitosTorneoBox`, `torneoPrincipalElegidoMsg` y 23 más.
+- Lo arma o actualiza el JavaScript: `mostrarLogin()`, `renderMiembro()`, `buscarClan()`, `_ceEnlaceClanInterno()`, `abrirClanEnBuscar()`, `repintarSelectoresSemanas()` y 100 más.
   - Columnas de las tablas que dibuja: «Nombre», «Tag», «Clan», «Rango actual», «Tipo», «Ataques», «Medallas», «Barcos», «Detalle».
   - Títulos que dibuja: «Aplicados conforme a la propuesta (…)».
   - Botones que dibuja: «Elegir este torneo principal», «Elegir este sorteo principal», «Reintentar», «Seleccionar todo», «Desmarcar todo», «Cancelar», «Aceptar», «✕ Quitar orden».
@@ -89,7 +89,7 @@ Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títu
 - Botones: «Tag o nombre», «Buscar en Directorio», «Buscar miembro».
 - Filtro «Clan» (lo llena el JavaScript).
 - Filtro «Filtrar por Rango»: «Todos los rangos», «Líder», «Colíder», «Veterano», «Miembro».
-- Filtro «Filtrar por celular»: «Todos», «Con celular registrado», «Sin celular registrado».
+- Filtro «Filtrar por contacto de WhatsApp»: «Todos», «Con celular o usuario de WhatsApp», «Sin celular ni usuario de WhatsApp».
 - Campos: «Buscar por nombre, Nom_Multi o tag».
 - Zonas que llena el JavaScript al cargar: `buscarSugerencias`, `nmDirListaMsg`, `nmDirLista`, `buscarMsg`, `nmVerificarMsg`.
 - Lo arma o actualiza el JavaScript: `renderSugerenciasMiembro()`, `invalidarRegistroNuevo()`, `mostrarRegistroNuevo()`, `actualizarModoBuscarMiembro()`, `initModoDirectorioNM()`, `cargarMiembrosClanNM()` y 5 más.
@@ -99,7 +99,7 @@ Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títu
 
 - Botones: «Guardar registro».
 - Filtro «Nombre multicuenta»: «Cargando…».
-- Campos: «Nombre de la multicuenta nueva», «Prefijo (país)», «Celular».
+- Campos: «Nombre de la multicuenta nueva», «Prefijo (país)», «Celular», «Usuario de WhatsApp (opcional si pones el celular)».
 - Zonas que llena el JavaScript al cargar: `nmGuardarMsg`.
 - Lo arma o actualiza el JavaScript: `invalidarRegistroNuevo()`, `mostrarRegistroNuevo()`, `cargarNomMultisExistentes()`, `adminPuedeRegistrar()`, `manejarRespuestaAuth()`.
 - Datos que pide al backend: `webAdminNomMultisExistentes`.
@@ -113,7 +113,7 @@ Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títu
 ### 9. Datos de gestión
 
 - Botones: «Guardar cambios».
-- Campos: «Prefijo (país)», «Celular», «Nombre multicuenta», «Préstamo».
+- Campos: «Prefijo (país)», «Celular», «Usuario de WhatsApp (basta con el celular o el usuario)», «Nombre multicuenta», «Préstamo».
 - Zonas que llena el JavaScript al cargar: `guardarMsg`.
 - Lo arma o actualiza el JavaScript: `renderMiembro()`.
 
@@ -181,10 +181,58 @@ Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títu
   - Campos que dibuja: «Buscar valor…».
 - Datos que pide al backend: `webAdminClanesExternos`.
 
-### 17. Torneos
+### 17. Jugadores vigilados
+
+- Texto de apoyo: «Jugadores que entran y salen de nuestros clanes. Se revisa su clan y su rol cada hora, se anota cada cambio y se avisa aquí cuando entran a un clan Terna. Si s…».
+- Botones: «Cargar lista».
+- Zonas que llena el JavaScript al cargar: `vigMsg`.
+- Lo arma o actualiza el JavaScript: `_vigMsg()`, `cargarVigilados()`, `manejarRespuestaAuth()`.
+- Datos que pide al backend: `webAdminVigilados`.
+
+### 18. Vigilar a otro jugador (`#vigAgregarBox`)
+
+- Botones: «Vigilar».
+- Filtro «Razón del veto»: «Conducta inapropiada», «NARANJA x», «Vetado por clan», «Incumplimiento de ataques», «Inactividad prolongada», «Solicitud propia».
+- Campos: «Tag del jugador a vigilar», «Motivo de la vigilancia», «Avisar si entra (checkbox)», «Vetar al entrar (checkbox)».
+- Zonas que llena el JavaScript al cargar: `vigLista`, `vigEventos`.
+- Lo arma o actualiza el JavaScript: `pintarVigilados()`, `agregarVigilado()`, `_vigEnviar()`, `manejarRespuestaAuth()`.
+  - Títulos que dibuja: «Últimos movimientos».
+- Datos que pide al backend: `webAdminVigiladoAgregar`.
+
+### 19. Faltas (`#cardFaltas`)
+
+- Texto de apoyo: «Días de guerra en que un miembro no hizo sus 4 ataques, por clan. "Justificado" vuelve opcional solo ese día (no se le exigen sus ataques ni sus medallas, tamp…».
+- Botones: «Cargar faltas».
+- Filtro «Temporada» (lo llena el JavaScript).
+- Filtro «Filtrar por decisión»: «Todas las decisiones», «Sin revisar», «Incumplimiento», «Justificado».
+- Campos: «Filtrar por nombre o Tag».
+- Zonas que llena el JavaScript al cargar: `juMsg`, `juClanes`, `juLista`.
+- Lo arma o actualiza el JavaScript: `_juFiltradas()`, `pintarFaltas()`, `cargarFaltas()`, `repintarFaltasSinSaltar()`, `_juBloqueFalta()`, `manejarRespuestaAuth()`.
+  - Campos que dibuja: «Motivo (opcional)».
+- Datos que pide al backend: `webAdminFaltas`.
+
+### 20. Permisos: no pedir celular
+
+- Texto de apoyo: «A los miembros de esta lista el sistema deja de reclamarles el celular. Para agregar a alguien, el desplegable muestra solo a quienes no dejaron celular ni usu…».
+- Botones: «Cargar lista».
+- Zonas que llena el JavaScript al cargar: `juCelCarga`.
+- Lo arma o actualiza el JavaScript: `cargarCelulares()`, `manejarRespuestaAuth()`.
+- Datos que pide al backend: `webAdminFaltas`.
+
+### 21. Agregar permiso (`#juCelCuerpo`)
+
+- Botones: «Agregar».
+- Filtro «Miembro sin celular ni usuario de WhatsApp» (lo llena el JavaScript).
+- Campos: «Motivo (opcional)».
+- Zonas que llena el JavaScript al cargar: `juCelLista`, `juCelMsg`.
+- Lo arma o actualiza el JavaScript: `pintarCelularesFaltas()`, `cargarCelulares()`, `cambiarCelularFaltas()`, `manejarRespuestaAuth()`.
+  - Botones que dibuja: «Quitar».
+- Datos que pide al backend: `webAdminFaltas`, `webAdminFaltasDecidir`.
+
+### 22. Torneos
 
 
-### 18. Torneo vigente
+### 23. Torneo vigente
 
 - Texto de apoyo: «Define cuál torneo usan los cálculos automáticos (Barcos, requisitos, calificados) que no reciben un torneo puntual elegido en su propio formulario. "Ninguno"…».
 - Botones: «Guardar», «Planificar», «Registrar», «Modificar», «Continuar».
@@ -196,24 +244,24 @@ Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títu
 - Lo arma o actualiza el JavaScript: `initTorneoWizard()`, `aplicarTipoModificar()`, `renderTorneoPrincipalLista()`, `idsVigente()`, `poblarPremiosEditor()`, `enfocarPrimerControl()` y 1 más.
   - Botones que dibuja: «Elegir este torneo principal».
 
-### 19. Requisitos para participar en torneos
+### 24. Requisitos para participar en torneos
 
 - Texto de apoyo: «Requerimiento mínimo de medallas de guerra para mantenerse en cada clan.».
 - Zonas que llena el JavaScript al cargar: `reqTrofeosGuerraGrid`.
 
-### 20. Ataques mínimos por semana por clan
+### 25. Ataques mínimos por semana por clan
 
 - Texto de apoyo: «Cantidad mínima de ataques de guerra por semana requerida en cada clan.».
 - Zonas que llena el JavaScript al cargar: `reqAtaquesSemanaGrid`.
 
-### 21. Ataques a barcos permitidos por semana
+### 26. Ataques a barcos permitidos por semana
 
 - Texto de apoyo: «Es un promedio semanal, no la cantidad acumulada. Si no se desea excluir a nadie por ataques a barcos, selecciona 16. Si no se desea permitir ningún ataque a b…».
 - Filtro «Ataques a barcos permitidos por semana»: «0», «1», «2», «3», «4», «5», «6», «7» y 9 más.
 - Lo arma o actualiza el JavaScript: `cargarRequisitosPorClan()`, `marcarCargaRequisitos()`, `armarPayloadRequisitos()`, `manejarRespuestaAuth()`, `barcosInicial()`, `idInputMiles()` y 2 más.
 - Datos que pide al backend: `webAdminRequisitosClanes`, `webAdminBarcosAnterior`.
 
-### 22. Otros criterios
+### 27. Otros criterios
 
 - Filtro «Miembro activo»: «Sí», «No».
 - Filtro «Reacción»: «Sí», «No».
@@ -221,7 +269,7 @@ Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títu
 - Lo arma o actualiza el JavaScript: `cargarRequisitosPorClan()`, `marcarCargaRequisitos()`, `armarPayloadRequisitos()`, `manejarRespuestaAuth()`, `barcosInicial()`, `idInputMiles()` y 2 más.
 - Datos que pide al backend: `webAdminRequisitosClanes`, `webAdminBarcosAnterior`.
 
-### 23. Ganadores del torneo más reciente
+### 28. Ganadores del torneo más reciente
 
 - Botones: «Guardar resolución», «Cancelar».
 - Filtro «Tipo de resolución»: «Descalificado», «Empate - Reparto de premio», «Empate - Partida de desempate», «Cuenta prestada — premio a quien jugó».
@@ -234,10 +282,10 @@ Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títu
   - Títulos que dibuja: «Ver lista completa (…)».
 - Datos que pide al backend: `webAdminGanadoresTorneoDetalle`.
 
-### 24. Sorteos
+### 29. Sorteos
 
 
-### 25. Sorteo vigente
+### 30. Sorteo vigente
 
 - Texto de apoyo: «Define cuál sorteo usan los cálculos automáticos que no reciben un sorteo puntual elegido en su propio formulario. "Ninguno" = usar el más reciente por fecha (…».
 - Botones: «Guardar», «Planificar», «Registrar», «Modificar», «Continuar».
@@ -249,37 +297,37 @@ Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títu
 - Lo arma o actualiza el JavaScript: `idsVigente()`, `mostrarPaso3Sorteo()`, `renderSorteoPrincipalLista()`, `aplicarTipoModificarSorteo()`, `poblarPremiosEditor()`, `parsearPremiosCSV()`.
   - Botones que dibuja: «Elegir este sorteo principal».
 
-### 26. Requisitos para participar en sorteos
+### 31. Requisitos para participar en sorteos
 
 - Texto de apoyo: «Requerimiento mínimo de medallas de guerra para mantenerse en cada clan.».
 - Zonas que llena el JavaScript al cargar: `reqTrofeosGuerraGridSorteo`.
 
-### 27. Ataques mínimos por semana por clan
+### 32. Ataques mínimos por semana por clan
 
 - Texto de apoyo: «Cantidad mínima de ataques de guerra por semana requerida en cada clan.».
 - Zonas que llena el JavaScript al cargar: `reqAtaquesSemanaGridSorteo`.
 
-### 28. Ataques a barcos permitidos por semana
+### 33. Ataques a barcos permitidos por semana
 
 - Texto de apoyo: «Es un promedio semanal, no la cantidad acumulada. Si no se desea excluir a nadie por ataques a barcos, selecciona 16. Si no se desea permitir ningún ataque a b…».
 - Filtro «Ataques a barcos permitidos por semana»: «0», «1», «2», «3», «4», «5», «6», «7» y 9 más.
 - Lo arma o actualiza el JavaScript: `cargarRequisitosSorteoPorClan()`, `armarPayloadRequisitosSorteo()`, `manejarRespuestaAuth()`, `barcosInicial()`, `idInputMiles()`, `formatoMiles()` y 1 más.
 - Datos que pide al backend: `webAdminRequisitosClanesSorteo`, `webAdminBarcosAnterior`.
 
-### 29. Torneos jugados mínimos por clan
+### 34. Torneos jugados mínimos por clan
 
 - Texto de apoyo: «Cantidad mínima de torneos jugados requerida en cada clan — este requisito es exclusivo de Sorteos, Torneos no lo tiene. Es obligatorio llenar los 4 clanes: si…».
 - Zonas que llena el JavaScript al cargar: `reqTorneosGridSorteo`.
 - Lo arma o actualiza el JavaScript: `validarTorneosJugadosSorteo()`, `idInputMiles()`.
 
-### 30. Delta
+### 35. Delta
 
 - Texto de apoyo: «Escalón de medallas extra que suma un ticket adicional en la ruleta — un solo valor para los 4 clanes (no hay Delta por clan, ver sección 5.1.1 del consolidado…».
 - Campos: «Delta».
 - Lo arma o actualiza el JavaScript: `cargarRequisitosSorteoPorClan()`, `armarPayloadRequisitosSorteo()`, `manejarRespuestaAuth()`, `barcosInicial()`, `idInputMiles()`, `formatoMiles()` y 1 más.
 - Datos que pide al backend: `webAdminRequisitosClanesSorteo`, `webAdminBarcosAnterior`.
 
-### 31. Otros criterios
+### 36. Otros criterios
 
 - Filtro «Miembro activo»: «Sí», «No».
 - Filtro «Reacción»: «Sí», «No».
@@ -287,15 +335,15 @@ Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títu
 - Lo arma o actualiza el JavaScript: `cargarRequisitosSorteoPorClan()`, `armarPayloadRequisitosSorteo()`, `manejarRespuestaAuth()`, `barcosInicial()`, `idInputMiles()`, `formatoMiles()` y 1 más.
 - Datos que pide al backend: `webAdminRequisitosClanesSorteo`, `webAdminBarcosAnterior`.
 
-### 32. 🎡 Ruleta de sorteos
+### 37. 🎡 Ruleta de sorteos
 
 - Texto de apoyo: «Sorteo en vivo con ruleta, lista de participantes y exportación del acta a Word.».
 - Botones: «Abrir Ruleta de Sorteos».
 
-### 33. Cambio de rango
+### 38. Cambio de rango
 
 
-### 34. Cambio de rango vigente
+### 39. Cambio de rango vigente
 
 - Texto de apoyo: «Define qué par de Ascenso y Descenso usan los documentos de cambio de rango (cambios aplicados, calificados y no calificados) y los mínimos de G que se leen de…».
 - Botones: «Guardar», «Nueva corrida», «Editar», «Ver propuestas», «Verificar», «Continuar».
@@ -305,7 +353,7 @@ Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títu
 - Lo arma o actualiza el JavaScript: `actualizarTextoPropuestasSinGuardar()`, `cargarVigenteCR()`, `guardarVigenteCR()`, `manejarRespuestaAuth()`, `etiquetaParCR()`.
 - Datos que pide al backend: `webAdminVigenteListar`, `webAdminVigenteGuardar`.
 
-### 35. Otros criterios (`#crRequisitosAscenso`)
+### 40. Otros criterios (`#crRequisitosAscenso`)
 
 - Texto de apoyo: «Medallas mínimas y ataques mínimos de guerra requeridos por clan y por rol (Miembro/Veterano/Colíder) para calificar en esta corrida.», «Es el máximo permitido sobre la SUMA de ataques a barcos de todas las semanas evaluadas, no un promedio: el valor se compara tal cual, sin multiplicarlo por la…».
 - Botones: «Continuar».
@@ -317,7 +365,7 @@ Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títu
 - Lo arma o actualiza el JavaScript: `pintarGridCR()`, `mostrarRequisitosAscensoCR()`, `mostrarRequisitosDescensoCR()`, `cargarClanesFamilia()`, `idCeldaCR()`, `initInputMiles()` y 1 más.
 - Datos que pide al backend: `webAdminClanesFamilia`.
 
-### 36. Otros criterios (`#crRequisitosDescenso`)
+### 41. Otros criterios (`#crRequisitosDescenso`)
 
 - Texto de apoyo: «‹ Volver a Requisitos de Ascenso», «Medallas mínimas y ataques mínimos de guerra requeridos por clan y por rol (Miembro/Veterano/Colíder) para calificar en esta corrida.», «Es el máximo permitido sobre la SUMA de ataques a barcos de todas las semanas evaluadas, no un promedio: el valor se compara tal cual, sin multiplicarlo por la…».
 - Botones: «Guardar corrida».
@@ -330,7 +378,7 @@ Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títu
 - Lo arma o actualiza el JavaScript: `pintarGridCR()`, `mostrarRequisitosAscensoCR()`, `mostrarRequisitosDescensoCR()`, `limpiarFormularioCR()`, `cargarClanesFamilia()`, `idCeldaCR()` y 6 más.
 - Datos que pide al backend: `webAdminClanesFamilia`, `webAdminBarcosAnterior`.
 
-### 37. Editar autor de ascenso
+### 42. Editar autor de ascenso (`#ascEditDetalle`)
 
 - Texto de apoyo: «Corrige quién figura como autor de un cambio de rango. El cambio queda registrado en el Comentario de ese mismo registro (autor anterior, autor nuevo y quién l…».
 - Botones: «↻ Refrescar».
@@ -341,7 +389,7 @@ Sale de leer el propio código (no se escribe a mano): el HTML da lo fijo (títu
   - Campos que dibuja: «Nombre de quien corresponde», «Nuevo autor».
 - Datos que pide al backend: `webAdminAscensosEditables`, `webAdminEditarAutorAscenso`.
 
-### 38. Ventana emergente: Bloque #ceVetoFondo (su título lo arma el JavaScript) (`#ceVetoFondo`)
+### 43. Ventana emergente: Bloque #ceVetoFondo (su título lo arma el JavaScript) (`#ceVetoFondo`)
 
 - Botones: «Cerrar», «Vetar».
 - Filtro «Razón» (lo llena el JavaScript).
@@ -369,6 +417,8 @@ Nombres de acción que el HTML manda al Web App (`Base/src/38_Web_Endpoints.gs` 
 - `webAdminClanesFamilia`
 - `webAdminCuentasDeNomMulti`
 - `webAdminEditarAutorAscenso`
+- `webAdminFaltas`
+- `webAdminFaltasDecidir`
 - `webAdminGanadoresTorneoDetalle`
 - `webAdminGuardarGestion`
 - `webAdminListaMiembrosClan`
@@ -395,6 +445,9 @@ Nombres de acción que el HTML manda al Web App (`Base/src/38_Web_Endpoints.gs` 
 - `webAdminVetarClan`
 - `webAdminVigenteGuardar`
 - `webAdminVigenteListar`
+- `webAdminVigiladoActualizar`
+- `webAdminVigiladoAgregar`
+- `webAdminVigilados`
 - `webCRHistorialJugador`
 - `webCRListaFilaPorId`
 - `webCRListaGenerarPropuestas`
@@ -417,19 +470,27 @@ Pruebas de `test/` que nombran esta página (se corren con `npm test`):
 - [`test/admin-buscar-registrar-integrado-dom.test.js`](../../test/admin-buscar-registrar-integrado-dom.test.js)
 - [`test/admin-clanes-externos-dom.test.js`](../../test/admin-clanes-externos-dom.test.js)
 - [`test/admin-encabezado-tablas-opaco.test.js`](../../test/admin-encabezado-tablas-opaco.test.js)
+- [`test/admin-faltas-permisos-dom.test.js`](../../test/admin-faltas-permisos-dom.test.js)
 - [`test/admin-ficha-clan-aspecto.test.js`](../../test/admin-ficha-clan-aspecto.test.js)
 - [`test/admin-infiltrado-en-ficha-dom.test.js`](../../test/admin-infiltrado-en-ficha-dom.test.js)
+- [`test/admin-jugadores-vigilados-dom.test.js`](../../test/admin-jugadores-vigilados-dom.test.js)
 - [`test/admin-relogin-sesion-vencida.test.js`](../../test/admin-relogin-sesion-vencida.test.js)
+- [`test/admin-semanas-recientes-escapa-lunes.test.js`](../../test/admin-semanas-recientes-escapa-lunes.test.js)
 - [`test/admin-tres-tarjetas-torneos-sorteos-rango.test.js`](../../test/admin-tres-tarjetas-torneos-sorteos-rango.test.js)
 - [`test/admin-vetar-en-ficha-dom.test.js`](../../test/admin-vetar-en-ficha-dom.test.js)
+- [`test/admin-visibilidad-tarjetas-dom.test.js`](../../test/admin-visibilidad-tarjetas-dom.test.js)
 - [`test/api.test.js`](../../test/api.test.js)
 - [`test/barcos-registro-anterior-dom.test.js`](../../test/barcos-registro-anterior-dom.test.js)
+- [`test/cambio-rango-avisos-dom.test.js`](../../test/cambio-rango-avisos-dom.test.js)
+- [`test/cambio-rango-cambios-corrida-dom.test.js`](../../test/cambio-rango-cambios-corrida-dom.test.js)
+- [`test/cambio-rango-desglose-clanes-dom.test.js`](../../test/cambio-rango-desglose-clanes-dom.test.js)
 - [`test/cambio-rango-historial-dom.test.js`](../../test/cambio-rango-historial-dom.test.js)
 - [`test/cambio-rango-verificar-dom.test.js`](../../test/cambio-rango-verificar-dom.test.js)
 - [`test/clan-datos-ficha.test.js`](../../test/clan-datos-ficha.test.js)
 - [`test/clan-ranking-roster.test.js`](../../test/clan-ranking-roster.test.js)
 - [`test/clanes-por-tag-6e-enlaces.test.js`](../../test/clanes-por-tag-6e-enlaces.test.js)
 - [`test/clanes-por-tag-6f.test.js`](../../test/clanes-por-tag-6f.test.js)
+- [`test/fichas-textos-largos-celular.test.js`](../../test/fichas-textos-largos-celular.test.js)
 - [`test/foco-p4-dom.test.js`](../../test/foco-p4-dom.test.js)
 - [`test/foco-resolucion-dom.test.js`](../../test/foco-resolucion-dom.test.js)
 - [`test/generar-paginas.test.js`](../../test/generar-paginas.test.js)
@@ -437,8 +498,10 @@ Pruebas de `test/` que nombran esta página (se corren con `npm test`):
 - [`test/modificar-torneo-flujo-dom.test.js`](../../test/modificar-torneo-flujo-dom.test.js)
 - [`test/modificar-torneo-precarga-dom.test.js`](../../test/modificar-torneo-precarga-dom.test.js)
 - [`test/nav-permisos-dom.test.js`](../../test/nav-permisos-dom.test.js)
+- [`test/nombres-largos-celular.test.js`](../../test/nombres-largos-celular.test.js)
 - [`test/noticias-pagina-dom.test.js`](../../test/noticias-pagina-dom.test.js)
 - [`test/organizador-sorteos-nom-multi-dom.test.js`](../../test/organizador-sorteos-nom-multi-dom.test.js)
+- [`test/sw-cache-tope.test.js`](../../test/sw-cache-tope.test.js)
 - [`test/torneo-principal-planificados-dom.test.js`](../../test/torneo-principal-planificados-dom.test.js)
 - [`test/torneos-minimos-sorteo-obligatorio-dom.test.js`](../../test/torneos-minimos-sorteo-obligatorio-dom.test.js)
 

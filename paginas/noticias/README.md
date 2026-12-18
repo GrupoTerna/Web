@@ -1,14 +1,14 @@
 # `noticias.html` — Noticias
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 3-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 18-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 | Dato | Valor |
 |---|---|
-| Archivo | [`noticias.html`](../../noticias.html) (41 KB, con su JavaScript dentro) |
+| Archivo | [`noticias.html`](../../noticias.html) (42 KB, con su JavaScript dentro) |
 | Título | Noticias — Familia Terna |
 | ¿La indexan los buscadores? | No: `robots.txt` pide que no (`Disallow: /noticias.html`) |
 | Endpoints del backend | 2 |
-| Última entrada del CHANGELOG | 18-nov-2026 (4 entradas con esta página) |
+| Última entrada del CHANGELOG | 13-dic-2026 (5 entradas con esta página) |
 
 ## Qué hay en la página, sección por sección
 
@@ -52,6 +52,7 @@ Pruebas de `test/` que nombran esta página (se corren con `npm test`):
 - [`test/clanes-por-tag-6d.test.js`](../../test/clanes-por-tag-6d.test.js)
 - [`test/clanes-por-tag-6e.test.js`](../../test/clanes-por-tag-6e.test.js)
 - [`test/noticias-pagina-dom.test.js`](../../test/noticias-pagina-dom.test.js)
+- [`test/noticias-textos-largos-celular.test.js`](../../test/noticias-textos-largos-celular.test.js)
 - [`test/resalte-serie-grafica.test.js`](../../test/resalte-serie-grafica.test.js)
 
 ## Dónde está el detalle

@@ -1,14 +1,14 @@
 # `permisos.html` — Permisos
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 3-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 18-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 | Dato | Valor |
 |---|---|
-| Archivo | [`permisos.html`](../../permisos.html) (46 KB, con su JavaScript dentro) |
+| Archivo | [`permisos.html`](../../permisos.html) (47 KB, con su JavaScript dentro) |
 | Título | Permisos — Familia Terna |
 | ¿La indexan los buscadores? | No: `robots.txt` pide que no (`Disallow: /permisos.html`) |
 | Endpoints del backend | 5 |
-| Última entrada del CHANGELOG | 02-dic-2026 (22 entradas con esta página) |
+| Última entrada del CHANGELOG | 13-dic-2026 (26 entradas con esta página) |
 
 ## Qué hay en la página, sección por sección
 
@@ -66,6 +66,7 @@ Pruebas de `test/` que nombran esta página (se corren con `npm test`):
 - [`test/nav-permisos-dom.test.js`](../../test/nav-permisos-dom.test.js)
 - [`test/permisos-accesos-dom.test.js`](../../test/permisos-accesos-dom.test.js)
 - [`test/permisos-aviso-distintos-dom.test.js`](../../test/permisos-aviso-distintos-dom.test.js)
+- [`test/permisos-cabecera-sin-desborde.test.js`](../../test/permisos-cabecera-sin-desborde.test.js)
 - [`test/permisos-manual-dom.test.js`](../../test/permisos-manual-dom.test.js)
 
 ## Dónde está el detalle

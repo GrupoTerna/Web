@@ -1,16 +1,16 @@
 # `torneos.html` — Torneos
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 3-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 18-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 Torneos de la Familia Terna: calendario, resultados y ganadores de cada edición. Las inscripciones se comparten solo en nuestros grupos de WhatsApp.
 
 | Dato | Valor |
 |---|---|
-| Archivo | [`torneos.html`](../../torneos.html) (41 KB, con su JavaScript dentro) |
+| Archivo | [`torneos.html`](../../torneos.html) (42 KB, con su JavaScript dentro) |
 | Título | Torneos — Familia Terna |
 | ¿La indexan los buscadores? | Sí, no está excluida en `robots.txt` |
 | Endpoints del backend | 2 |
-| Última entrada del CHANGELOG | 19-nov-2026 (21 entradas con esta página) |
+| Última entrada del CHANGELOG | 13-dic-2026 (23 entradas con esta página) |
 
 ## Qué hay en la página, sección por sección
 
@@ -71,6 +71,7 @@ Pruebas de `test/` que nombran esta página (se corren con `npm test`):
 - [`test/movil-sin-desborde-revision.test.js`](../../test/movil-sin-desborde-revision.test.js)
 - [`test/torneos-continuacion-dom.test.js`](../../test/torneos-continuacion-dom.test.js)
 - [`test/torneos-dom.test.js`](../../test/torneos-dom.test.js)
+- [`test/torneos-index-celular.test.js`](../../test/torneos-index-celular.test.js)
 - [`test/torneos-minimos-sorteo-obligatorio-dom.test.js`](../../test/torneos-minimos-sorteo-obligatorio-dom.test.js)
 
 ## Dónde está el detalle

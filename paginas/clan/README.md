@@ -1,6 +1,6 @@
 # `clan.html` — Clan
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 3-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 18-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 Dashboard de un clan de la Familia Terna: información general, roster completo y el resumen de guerra de esta semana.
 
@@ -10,7 +10,7 @@ Dashboard de un clan de la Familia Terna: información general, roster completo 
 | Título | Clan — Familia Terna |
 | ¿La indexan los buscadores? | Sí, no está excluida en `robots.txt` |
 | Endpoints del backend | 4 |
-| Última entrada del CHANGELOG | 24-nov-2026 (27 entradas con esta página) |
+| Última entrada del CHANGELOG | 13-dic-2026 (31 entradas con esta página) |
 
 ## Qué hay en la página, sección por sección
 
@@ -104,8 +104,11 @@ Pruebas de `test/` que nombran esta página (se corren con `npm test`):
 - [`test/clan-datos-ficha.test.js`](../../test/clan-datos-ficha.test.js)
 - [`test/clan-directorio-por-clan-dom.test.js`](../../test/clan-directorio-por-clan-dom.test.js)
 - [`test/clan-ranking-roster.test.js`](../../test/clan-ranking-roster.test.js)
+- [`test/fichas-textos-largos-celular.test.js`](../../test/fichas-textos-largos-celular.test.js)
 - [`test/grafica-lienzo-movil.test.js`](../../test/grafica-lienzo-movil.test.js)
+- [`test/html-scripts-sin-indefinidos.test.js`](../../test/html-scripts-sin-indefinidos.test.js)
 - [`test/index-clan-estatico.test.js`](../../test/index-clan-estatico.test.js)
+- [`test/sw-cache-tope.test.js`](../../test/sw-cache-tope.test.js)
 - [`test/vista-grafica-otras-paginas.test.js`](../../test/vista-grafica-otras-paginas.test.js)
 
 ## Dónde está el detalle

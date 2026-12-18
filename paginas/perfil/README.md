@@ -1,6 +1,6 @@
 # `perfil.html` — Perfil de jugador
 
-> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 3-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
+> **Generado, no se edita a mano.** Se regenera con `node scripts/generar-paginas.js` (desde la raíz de `Web`, con `Backend` clonado al lado). Última generación: 18-dic-2026 (Lima). Índice de todas las páginas: [`Paginas.md`](../../Paginas.md).
 
 Perfil detallado de un jugador de la Familia Terna: estadísticas, progreso de ascenso, torneos y ranking en el clan.
 
@@ -10,7 +10,7 @@ Perfil detallado de un jugador de la Familia Terna: estadísticas, progreso de a
 | Título | Perfil de jugador — Familia Terna |
 | ¿La indexan los buscadores? | Sí, no está excluida en `robots.txt` |
 | Endpoints del backend | 10 |
-| Última entrada del CHANGELOG | 02-dic-2026 (162 entradas con esta página) |
+| Última entrada del CHANGELOG | 03-dic-2026 (165 entradas con esta página) |
 
 ## Qué hay en la página, sección por sección
 
@@ -282,6 +282,7 @@ Pruebas de `test/` que nombran esta página (se corren con `npm test`):
 - [`test/perfil-vista-grafica.test.js`](../../test/perfil-vista-grafica.test.js)
 - [`test/promedio-general-guerra-paridad.test.js`](../../test/promedio-general-guerra-paridad.test.js)
 - [`test/resalte-serie-grafica.test.js`](../../test/resalte-serie-grafica.test.js)
+- [`test/sw-cache-tope.test.js`](../../test/sw-cache-tope.test.js)
 
 ## Dónde está el detalle
 
