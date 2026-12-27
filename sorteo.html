@@ -962,6 +962,16 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
   // no maneja. Respaldo al GET solo si el backend responde algo que no es JSON (aún sin webLeer, falta subirBaseDesdeGithub()); una caída de red no lo activa.
   // Mismo criterio que _leerConSesionPorPost() de assets/js/core/api.js (sorteo.html es standalone y no carga ese archivo).
   var webLeerNoSoportado = false;
+  // PF817: toda llamada al backend tiene tiempo máximo (cubre también la lectura del cuerpo), como en assets/js/core/api.js.
+  var TOPE_FETCH_MS = 90000;
+  function fetchConTope(url, opciones, leer){
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ ctrl.abort(); }, TOPE_FETCH_MS);
+    return fetch(url, Object.assign({}, opciones, { signal: ctrl.signal }))
+      .then(leer)
+      .finally(function(){ clearTimeout(timer); });
+  }
+  function leerJson(res){ return res.json(); }
   function leerAdminPorPost(accion, params, token){
     var parametros = {};
     Object.keys(params || {}).forEach(function(k){ if (k !== 'accion' && k !== 'sessionToken') parametros[k] = params[k]; });
@@ -969,15 +979,14 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       var url = WEBAPP_URL + '?accion=' + encodeURIComponent(accion);
       Object.keys(parametros).forEach(function(k){ url += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(parametros[k]); });
       url += '&sessionToken=' + encodeURIComponent(token);
-      return fetch(url, { cache: 'no-store' }).then(function(res){ return res.json(); });
+      return fetchConTope(url, { cache: 'no-store' }, leerJson);
     }
     if (webLeerNoSoportado) return porGet();
-    return fetch(WEBAPP_URL + '?accion=webLeer', {
+    return fetchConTope(WEBAPP_URL + '?accion=webLeer', {
       method: 'POST',
       cache: 'no-store',
       body: JSON.stringify({ accion: accion, params: parametros, sessionToken: token })
-    })
-      .then(function(res){ return res.text(); })
+    }, function(res){ return res.text(); })
       .then(function(texto){
         var data;
         try { data = JSON.parse(texto); } catch (e) {
@@ -1626,7 +1635,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
 
     var url = WEBAPP_URL + '?accion=webAdminSorteoResolucionGuardar';
 // Sin header Content-Type explícito a propósito: el body igual llega como texto plano (JSON) a doPost()/e.postData.contents, y así se evita el preflight OPTIONS que Apps Script Web Apps no maneja bien -- mismo motivo por el que el resto del sitio no fija…
-    fetch(url, {
+    fetchConTope(url, {
       method: 'POST',
       body: JSON.stringify({
         sessionToken: token,
@@ -1642,8 +1651,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
           participantesManuales: participantesManualesParaGuardar(w)
         }
       })
-    })
-      .then(function(res){ return res.json(); })
+    }, leerJson)
       .then(function(data){
         btnGuardarResolucionGanador.disabled = false;
         btnGuardarResolucionGanador.textContent = 'Guardar resolución';
@@ -1662,10 +1670,12 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
         winnerResolucionForm.style.display = 'none';
         renderWinners();
       })
-      .catch(function(){
+      .catch(function(err){
         btnGuardarResolucionGanador.disabled = false;
         btnGuardarResolucionGanador.textContent = 'Guardar resolución';
-        showWinnerResGuardarStatus('Error de conexión al guardar. Inténtalo de nuevo.', 'err');
+        showWinnerResGuardarStatus((err && err.name === 'AbortError')
+          ? 'El servidor no respondió a tiempo. Puede que sí se haya guardado: revísalo antes de volver a intentarlo.'
+          : 'Error de conexión al guardar. Inténtalo de nuevo.', 'err');
       });
   }
   btnGuardarResolucionGanador.addEventListener('click', guardarResolucionGanador);
@@ -1928,11 +1938,10 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       // PF228: el documento de Drive lleva a todos los ganadores de la ruleta (también a quien aún no se guardó): se mandan nombre, hora, premio, tickets y clan.
       ganadores: winners.map(function(w){ return { nombre: w.editedName, hora: w.time, premio: w.premio || '', tickets: (typeof w.tickets === 'number' ? w.tickets : null), clan: w.clan || '' }; })
     };
-    fetch(WEBAPP_URL + '?accion=webAdminSorteoActualizarDocGanadores', {
+    fetchConTope(WEBAPP_URL + '?accion=webAdminSorteoActualizarDocGanadores', {
       method: 'POST',
       body: JSON.stringify({ sessionToken: token, extra: extra, descargar: true })
-    })
-      .then(function(res){ return res.json(); })
+    }, leerJson)
       .then(function(data){
         if (!data || !data.ok){
           respaldoLocal('No se pudo actualizar el documento de Drive: ' + ((data && data.error) || 'error desconocido') + '.');
@@ -1945,8 +1954,10 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
         descargarBlobComo(base64ABlob(data.docxBase64, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'), slugify(title) + '.docx');
         mostrar('Documento de Drive actualizado y descargado (.docx) ✓', 'var(--ok)');
       })
-      .catch(function(){
-        respaldoLocal('Error de conexión con el servidor.');
+      .catch(function(err){
+        respaldoLocal((err && err.name === 'AbortError')
+          ? 'El servidor no respondió a tiempo; puede que el documento de Drive sí se haya actualizado.'
+          : 'Error de conexión con el servidor.');
       });
   }
 

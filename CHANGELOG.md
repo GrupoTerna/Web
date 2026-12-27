@@ -12,6 +12,10 @@ Lista corta de lo que se hizo, de más reciente a más antiguo y, dentro de cada
 
 **Los pendientes del frontend ya no se llevan aquí: están en `Pendientes.md` del repo `Backend`** (grupo C, «Solo falta probar en navegador o celular», y los de Apps Script que también tocan a `Web`). Al abrir uno nuevo se agrega allí con su `§PF`; al cerrarlo se borra de allí y se anota en su sección del contexto. La lista anterior de esta sección (93 entradas) sigue en git: `git show 3c35049:CHANGELOG.md`. `[→ Contexto_Base_Web.md §PF547]`
 
+## 26-dic-2026
+
+- **`sorteo.html` (`fetchConTope()`, `leerAdminPorPost()`, `guardarResolucionGanador()`), `test/sorteo-tope-fetch.test.js` y `sw.js` v439:** las llamadas al servidor se cortan a los 90 s y avisan; antes podían quedar esperando sin fin (`§PF817`).
+
 ## 18-dic-2026
 
 - **`.github/workflows/ci.yml`:** el CI ejecuta también `npm run check-changelog`, que comprueba el orden fecha > archivo A-Z de este archivo (`§PF771`, H-038).

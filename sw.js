@@ -451,7 +451,8 @@
 // v438 (18-dic-2026): mensajes.html cambió (CORE_ASSETS) -- el HTML del Doc original se limpia antes de mostrarse (H-037).
 // v437 (17-dic-2026): admin.html cambió (CORE_ASSETS) -- el atributo data-lunes-iso de las semanas recientes se escapa con esc() (H-036).
 // v436 (17-dic-2026): guerra.html cambió (CORE_ASSETS) -- la recarga automática ya no deja dos temporizadores al volver a la pestaña.
-const CACHE_NAME = 'terna-static-v438';
+// v439 (26-dic-2026): sorteo.html cambió (CORE_ASSETS) -- las llamadas a Apps Script se abortan a los 90 s (§PF817).
+const CACHE_NAME = 'terna-static-v439';
 
 // Shell mínimo precacheado en la instalación — páginas públicas más
 // visitadas y los assets que usa prácticamente toda la web. admin.html y

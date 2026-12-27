@@ -26,6 +26,8 @@ function correr({ token = 'tk', respuesta }) {
   const fetch = (url, opt) => { llamadas.pedidos.push({ url, body: JSON.parse(opt.body) }); return respuesta(); };
   const f = new Function('document', 'localStorage', 'SESSION_KEY_SORTEO', 'WEBAPP_URL', 'prizeLimit', 'participants', 'winners', 'fetch',
     'exportDocLocal', 'descargarBlobComo', 'base64ABlob', 'slugify',
+    // §PF817: exportDoc() llama por fetchConTope(); aquí basta el mismo encadenado sin el reloj.
+    'function fetchConTope(u, o, leer){ return fetch(u, o).then(leer); } function leerJson(r){ return r.json(); }' +
     codigo + '; return exportDoc;');
   const exportDoc = f(document, { getItem: () => token }, 'k', 'https://backend.test/exec', () => 3, [1, 2, 3, 4], winners, fetch,
     () => { llamadas.local++; }, (blob, nombre) => { llamadas.descargas.push(nombre); }, (b64) => b64, (t) => t.toLowerCase().replace(/\s+/g, '-'));
